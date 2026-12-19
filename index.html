@@ -1342,6 +1342,8 @@
     rot: 0, targetRot: 0,
     tilt3D: false,
     tiltFactor: 0, // 0 = pure 2D, 1 = 3D tilted perspective
+    pitch3D: 1.02, // ~58 deg interactive 3D elevation angle
+    targetPitch3D: 1.02,
 
     // Time
     live: true,
@@ -1548,20 +1550,30 @@
   window.addEventListener('resize', resize);
   resize();
 
-  // --- Screen <-> World Transform (supports 3D tilt compression on Y) ---
-  function getTiltScaleY() {
-    return 1 - state.tiltFactor * 0.36; // 1.0 in 2D, 0.64 in 3D tilted view
+  // --- Screen <-> 3D World Transform (supports interactive 3D tilt & dome height wz) ---
+  function getTiltAngle() {
+    return state.tiltFactor * state.pitch3D;
   }
 
-  function worldToScreen(wx, wy) {
+  function getTiltScaleY() {
+    return Math.cos(getTiltAngle());
+  }
+
+  function worldToScreen(wx, wy, wz = 0) {
     const cos = Math.cos(state.rot);
     const sin = Math.sin(state.rot);
-    const rx = (wx * cos - wy * sin) * state.zoom;
-    const ry = (wx * sin + wy * cos) * state.zoom * getTiltScaleY();
+    const rx = wx * cos - wy * sin;
+    const ry = wx * sin + wy * cos;
+    const tilt = getTiltAngle();
     return {
-      x: W * 0.5 + state.x + rx,
-      y: H * 0.5 + state.y + ry
+      x: W * 0.5 + state.x + rx * state.zoom,
+      y: H * 0.5 + state.y + (ry * Math.cos(tilt) - wz * Math.sin(tilt)) * state.zoom
     };
+  }
+
+  function domeHeightAt(r, R) {
+    const u = Math.min(1, r / R);
+    return R * 0.68 * Math.sqrt(Math.max(0, 1 - u * u));
   }
 
   // --- Drawing Helpers ---
@@ -1651,6 +1663,7 @@
     state.y += (state.targetY - state.y) * ease;
     state.zoom += (state.targetZoom - state.zoom) * ease;
     state.rot += (state.targetRot - state.rot) * ease;
+    state.pitch3D += (state.targetPitch3D - state.pitch3D) * ease;
     const targetTilt = state.tilt3D ? 1 : 0;
     state.tiltFactor += (targetTilt - state.tiltFactor) * ease;
 
@@ -1842,8 +1855,8 @@
       drawEccentricZodiacRing(R, astro);
     }
 
-    // 8b. Rotating Celestial Constellations & Navigation Stars
-    if (state.layers.stars) {
+    // 8b. Rotating Celestial Constellations & Navigation Stars (flat in 2D; on 3D dome in 3D)
+    if (state.layers.stars && state.tiltFactor < 0.05) {
       drawConstellations(R, astro);
     }
 
@@ -1852,8 +1865,8 @@
       drawLatinZones(R, astro);
     }
 
-    // 8d. 7 Classical Wandering Planets (Mercury - Saturn)
-    if (state.layers.planets) {
+    // 8d. 7 Classical Wandering Planets (flat in 2D; floating inside dome in 3D)
+    if (state.layers.planets && state.tiltFactor < 0.05) {
       drawClassicalPlanets(R, astro);
     }
 
@@ -1862,16 +1875,23 @@
       drawDragonHand(R, astro);
     }
 
-    // 9. Sun Hand & Moon Hand (Orloj Mechanics)
-    if (state.layers.orloj) {
+    // 9. Sun Hand & Moon Hand (flat in 2D; orbiting inside 3D firmament dome in 3D)
+    if (state.layers.orloj && state.tiltFactor < 0.05) {
       drawMoonHand(R, astro);
       drawSunHand(R, astro);
     }
 
-    // 10. Polaris Hub (Center North Pole)
-    drawPolarisHub(R, tSec);
+    // 10. Polaris Hub (flat in 2D; at crown of dome in 3D)
+    if (state.tiltFactor < 0.05) {
+      drawPolarisHub(R, tSec);
+    }
 
     ctx.restore(); // Exit Disc Space
+
+    // 10b. Interactive 3D Firmament Dome + Sun, Moon, Planets & Stars spinning INSIDE the dome
+    if (state.tiltFactor >= 0.05) {
+      draw3DFirmamentScene(R, astro, tSec);
+    }
 
     // 11. Interactive City & Ancient Site Markers (drawn in crisp screen space)
     screenCities = [];
@@ -2580,6 +2600,293 @@
     ctx.restore();
   }
 
+  // --- 3D Firmament Dome & Celestial Bodies Orbiting Inside ---
+  function draw3DFirmamentScene(R, astro, tSec) {
+    const tf = state.tiltFactor;
+    const domeH = R * 0.68 * tf;
+
+    // 1. Back hemisphere dome ribs & latitude rings
+    ctx.save();
+    const ribCount = 12;
+    for (let i = 0; i < ribCount; i++) {
+      const a = (i / ribCount) * Math.PI * 2;
+      ctx.beginPath();
+      for (let s = 0; s <= 24; s++) {
+        const frac = s / 24;
+        const r = R * Math.cos(frac * Math.PI * 0.5);
+        const z = domeH * Math.sin(frac * Math.PI * 0.5);
+        const pt = worldToScreen(Math.cos(a) * r, Math.sin(a) * r, z);
+        if (s === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = `rgba(140, 205, 255, ${(0.11 * tf).toFixed(3)})`;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+    }
+
+    // Horizontal dome altitude rings
+    for (const elev of [0.28, 0.56, 0.80]) {
+      const rRing = R * Math.cos(elev * Math.PI * 0.5);
+      const zRing = domeH * Math.sin(elev * Math.PI * 0.5);
+      ctx.beginPath();
+      for (let s = 0; s <= 64; s++) {
+        const a = (s / 64) * Math.PI * 2;
+        const pt = worldToScreen(Math.cos(a) * rRing, Math.sin(a) * rRing, zRing);
+        if (s === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = `rgba(212, 175, 55, ${(0.14 * tf).toFixed(3)})`;
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+    }
+
+    // 2. Vertical Golden Axis from North Pole to Polaris at Dome Crown
+    const poleBase = worldToScreen(0, 0, 0);
+    const poleTop = worldToScreen(0, 0, domeH);
+    const axisGrad = ctx.createLinearGradient(poleBase.x, poleBase.y, poleTop.x, poleTop.y);
+    axisGrad.addColorStop(0, 'rgba(245, 215, 127, 0.08)');
+    axisGrad.addColorStop(1, 'rgba(255, 244, 195, 0.55)');
+    ctx.strokeStyle = axisGrad;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(poleBase.x, poleBase.y);
+    ctx.lineTo(poleTop.x, poleTop.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 3. Constellations & Bright Stars curving along the inner surface of the dome
+    if (state.layers.stars) {
+      const sid = astro.siderealAngle;
+      const cosS = Math.cos(sid), sinS = Math.sin(sid);
+      const toDomeStar = (ra, dec) => {
+        const p = latLonToDisc(dec, ra * 15, R * 0.96);
+        const wx = p.x * cosS - p.y * sinS;
+        const wy = p.x * sinS + p.y * cosS;
+        const wz = domeHeightAt(p.r, R) * tf * 0.96;
+        return worldToScreen(wx, wy, wz);
+      };
+
+      for (const c of CONSTELLATIONS) {
+        const pts = c.stars.map(([ra, dec]) => toDomeStar(ra, dec));
+        ctx.strokeStyle = 'rgba(155, 212, 255, 0.36)';
+        ctx.lineWidth = 0.95;
+        ctx.setLineDash([3, 3]);
+        for (const [i, j] of c.lines) {
+          ctx.beginPath();
+          ctx.moveTo(pts[i].x, pts[i].y);
+          ctx.lineTo(pts[j].x, pts[j].y);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        for (const pt of pts) {
+          ctx.fillStyle = '#eef6ff';
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 1.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (const st of BRIGHT_STARS) {
+        const pt = toDomeStar(st.ra, st.dec);
+        ctx.fillStyle = st.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(235, 244, 255, 0.72)';
+        ctx.font = '400 9.5px "Inter", sans-serif';
+        ctx.fillText(st.name, pt.x + 5, pt.y + 3);
+      }
+    }
+
+    // 4. Classical Planets floating inside the 3D dome
+    if (state.layers.planets) {
+      const j2000 = Date.UTC(2000, 0, 1, 12, 0, 0);
+      const days = (state.simTime.getTime() - j2000) / 86400000;
+      for (const pl of CLASSICAL_PLANETS) {
+        const eclLon = (pl.phase0 + (days / pl.periodDays) * 360) % 360;
+        const decl = 22.5 * Math.sin(eclLon * Math.PI / 180);
+        const lon = astro.sunLon + (eclLon - astro.eclipticLon);
+        const p = latLonToDisc(decl, lon, R);
+        const zPl = domeHeightAt(p.r, R) * tf * 0.72;
+        const sPl = worldToScreen(p.x, p.y, zPl);
+        const sGround = worldToScreen(p.x, p.y, 0);
+
+        ctx.strokeStyle = 'rgba(245, 215, 127, 0.16)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(sGround.x, sGround.y);
+        ctx.lineTo(sPl.x, sPl.y);
+        ctx.stroke();
+
+        ctx.fillStyle = pl.color;
+        ctx.beginPath();
+        ctx.arc(sPl.x, sPl.y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '600 10.5px serif';
+        ctx.fillText(`${pl.sym} ${pl.name}`, sPl.x + 7, sPl.y + 3);
+      }
+    }
+
+    // 5. Moon orbiting inside the 3D dome
+    if (state.layers.orloj) {
+      const mPos = latLonToDisc(astro.moonDecl * 0.85, astro.moonLon, R);
+      const mZ = domeHeightAt(mPos.r, R) * tf * 0.56;
+      const mScr = worldToScreen(mPos.x, mPos.y, mZ);
+      const mGnd = worldToScreen(mPos.x, mPos.y, 0);
+
+      // Subtle moonlight beam to ground
+      const mBeam = ctx.createLinearGradient(mScr.x, mScr.y, mGnd.x, mGnd.y);
+      mBeam.addColorStop(0, 'rgba(180, 215, 255, 0.35)');
+      mBeam.addColorStop(1, 'rgba(180, 215, 255, 0)');
+      ctx.strokeStyle = mBeam;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(mScr.x, mScr.y);
+      ctx.lineTo(mGnd.x, mGnd.y);
+      ctx.stroke();
+
+      // Moon 3D orbit ring inside dome
+      ctx.beginPath();
+      for (let s = 0; s <= 64; s++) {
+        const a = (s / 64) * Math.PI * 2;
+        const pt = worldToScreen(Math.cos(a) * mPos.r, Math.sin(a) * mPos.r, mZ);
+        if (s === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(180, 210, 245, 0.22)';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      // Moon sphere with phase
+      const mr = 8.5 * Math.min(1.4, Math.max(0.85, state.zoom));
+      ctx.fillStyle = '#151926';
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(mScr.x, mScr.y, mr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(mScr.x, mScr.y, mr - 0.8, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = '#e8f0ff';
+      const p = astro.moonPhase;
+      const waxing = p < 0.5;
+      const phaseCos = Math.cos(p * Math.PI * 2);
+      ctx.beginPath();
+      ctx.arc(mScr.x, mScr.y, mr, waxing ? -Math.PI / 2 : Math.PI / 2, waxing ? Math.PI / 2 : -Math.PI / 2, false);
+      ctx.ellipse(mScr.x, mScr.y, Math.abs(phaseCos) * mr, mr, 0, waxing ? Math.PI / 2 : -Math.PI / 2, waxing ? -Math.PI / 2 : Math.PI / 2, phaseCos > 0);
+      ctx.fill();
+      ctx.restore();
+
+      // 6. Sun orbiting inside the 3D dome
+      const sPos = latLonToDisc(astro.decl, astro.sunLon, R);
+      const sZ = domeHeightAt(sPos.r, R) * tf * 0.62;
+      const sScr = worldToScreen(sPos.x, sPos.y, sZ);
+      const sGnd = worldToScreen(sPos.x, sPos.y, 0);
+
+      // Soft golden sunlight cone onto Earth disc
+      const coneGrad = ctx.createLinearGradient(sScr.x, sScr.y, sGnd.x, sGnd.y);
+      coneGrad.addColorStop(0, 'rgba(255, 224, 120, 0.32)');
+      coneGrad.addColorStop(1, 'rgba(255, 200, 80, 0.02)');
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(sScr.x, sScr.y);
+      ctx.lineTo(sGnd.x - 28 * state.zoom, sGnd.y);
+      ctx.lineTo(sGnd.x + 28 * state.zoom, sGnd.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sun 3D orbital track inside dome
+      ctx.beginPath();
+      for (let s = 0; s <= 64; s++) {
+        const a = (s / 64) * Math.PI * 2;
+        const pt = worldToScreen(Math.cos(a) * sPos.r, Math.sin(a) * sPos.r, sZ);
+        if (s === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(255, 215, 110, 0.30)';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      // Glowing 3D Sun orb
+      const sunGlowR = 26 * Math.min(1.4, Math.max(0.85, state.zoom));
+      const sGlow = ctx.createRadialGradient(sScr.x, sScr.y, 2, sScr.x, sScr.y, sunGlowR);
+      sGlow.addColorStop(0, 'rgba(255, 250, 210, 1)');
+      sGlow.addColorStop(0.35, 'rgba(255, 205, 70, 0.72)');
+      sGlow.addColorStop(1, 'rgba(255, 165, 20, 0)');
+      ctx.fillStyle = sGlow;
+      ctx.beginPath();
+      ctx.arc(sScr.x, sScr.y, sunGlowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fff7cc';
+      ctx.strokeStyle = '#dfb655';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(sScr.x, sScr.y, 8 * Math.min(1.3, Math.max(0.85, state.zoom)), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 7. Polaris Star at the Crown of the Firmament Dome
+    const pulse = 1 + 0.12 * Math.sin(tSec * 2.6);
+    const pGlow = ctx.createRadialGradient(poleTop.x, poleTop.y, 1, poleTop.x, poleTop.y, 20 * pulse);
+    pGlow.addColorStop(0, 'rgba(255, 252, 225, 1)');
+    pGlow.addColorStop(0.4, 'rgba(245, 215, 127, 0.65)');
+    pGlow.addColorStop(1, 'rgba(212, 175, 55, 0)');
+    ctx.fillStyle = pGlow;
+    ctx.beginPath();
+    ctx.arc(poleTop.x, poleTop.y, 20 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff9df';
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const rad = i % 2 === 0 ? 8.5 : 2.8;
+      if (i === 0) ctx.moveTo(poleTop.x + Math.cos(a) * rad, poleTop.y + Math.sin(a) * rad);
+      else ctx.lineTo(poleTop.x + Math.cos(a) * rad, poleTop.y + Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // 8. Translucent Crystalline Firmament Glass Shell (outer silhouette arch)
+    const leftEdge = worldToScreen(-R * Math.cos(state.rot), R * Math.sin(state.rot), 0);
+    const rightEdge = worldToScreen(R * Math.cos(state.rot), -R * Math.sin(state.rot), 0);
+    const domeCenterX = (leftEdge.x + rightEdge.x) * 0.5;
+    const domeBaseY = (leftEdge.y + rightEdge.y) * 0.5;
+    const rxDome = R * state.zoom;
+    const ryDome = domeH * Math.sin(getTiltAngle()) * state.zoom;
+
+    const glassGrad = ctx.createRadialGradient(
+      domeCenterX - rxDome * 0.25, domeBaseY - ryDome * 0.6, rxDome * 0.08,
+      domeCenterX, domeBaseY, rxDome * 1.05
+    );
+    glassGrad.addColorStop(0, `rgba(180, 228, 255, ${(0.12 * tf).toFixed(3)})`);
+    glassGrad.addColorStop(0.65, `rgba(100, 175, 255, ${(0.05 * tf).toFixed(3)})`);
+    glassGrad.addColorStop(1, `rgba(212, 175, 55, ${(0.14 * tf).toFixed(3)})`);
+
+    ctx.fillStyle = glassGrad;
+    ctx.beginPath();
+    ctx.ellipse(domeCenterX, domeBaseY, rxDome, Math.max(1, ryDome), 0, Math.PI, 0, false);
+    ctx.fill();
+
+    // Glowing crystalline dome rim arch
+    ctx.strokeStyle = `rgba(165, 220, 255, ${(0.48 * tf).toFixed(3)})`;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(domeCenterX, domeBaseY, rxDome, Math.max(1, ryDome), 0, Math.PI, 0, false);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   // --- Polaris Hub (Center Axis) ---
   function drawPolarisHub(R, tSec) {
     const pulse = 1 + 0.12 * Math.sin(tSec * 2.6);
@@ -2800,7 +3107,7 @@
   let dragging = false;
   let rotating = false;
   let dragStartX = 0, dragStartY = 0;
-  let startCamX = 0, startCamY = 0, startRot = 0;
+  let startCamX = 0, startCamY = 0, startRot = 0, startPitch = 1.02;
   let movedDist = 0;
   let activePointers = new Map();
   let pinchStartDist = 0, pinchStartZoom = 1;
@@ -2827,6 +3134,7 @@
     startCamX = state.targetX;
     startCamY = state.targetY;
     startRot = state.targetRot;
+    startPitch = state.targetPitch3D;
     canvas.classList.add('dragging');
   });
 
@@ -2853,6 +3161,9 @@
       movedDist = Math.hypot(dx, dy);
       if (rotating) {
         state.targetRot = startRot + dx * 0.008;
+        if (state.tilt3D) {
+          state.targetPitch3D = Math.max(0.45, Math.min(1.38, startPitch + dy * 0.006));
+        }
       } else {
         state.targetX = startCamX + dx;
         state.targetY = startCamY + dy;
@@ -2910,6 +3221,7 @@
     state.targetY = 0;
     state.targetZoom = 1;
     state.targetRot = 0;
+    state.targetPitch3D = 1.02;
     state.pinnedCity = null;
   }
 
