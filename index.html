@@ -618,27 +618,31 @@
     transform: scale(1.15);
   }
 
-  /* Marker Tooltip / Info Card */
+  /* Marker Tooltip / Info Card (docked off-map in bottom-left) */
   #marker-card {
     position: fixed;
+    left: 16px;
+    bottom: 16px;
     pointer-events: none;
     opacity: 0;
-    transform: translate(-50%, -115%) scale(0.95);
+    transform: translateY(10px) scale(0.97);
     transition: opacity 0.16s ease, transform 0.16s ease;
     background: rgba(9, 12, 23, 0.9);
     backdrop-filter: blur(14px);
     border: 1px solid rgba(245, 215, 127, 0.5);
     border-radius: 12px;
     padding: 10px 13px;
-    width: 248px;
+    width: 268px;
     max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
     min-width: 195px;
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
     z-index: 35;
   }
   #marker-card.visible {
     opacity: 1;
-    transform: translate(-50%, -118%) scale(1);
+    transform: translateY(0) scale(1);
   }
   #marker-card.pinned {
     pointer-events: auto;
@@ -649,6 +653,35 @@
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 4px;
+  }
+  .mc-head-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .mc-close {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mc-close:hover {
+    color: var(--gold-bright);
+    border-color: rgba(248, 222, 139, 0.48);
+    background: rgba(229, 190, 90, 0.16);
+  }
+  #marker-card.pinned .mc-close {
+    display: inline-flex;
   }
   .mc-name {
     font-family: 'Cinzel', Georgia, serif;
@@ -692,7 +725,7 @@
     font-size: 9.5px;
     line-height: 1.4;
     color: #9aa6c2;
-    max-width: 225px;
+    max-width: 100%;
   }
 
   /* Eclipse / Lunar Node Banner (shown when Dragon Hand active) */
@@ -1199,6 +1232,17 @@
     .nav-btn { width: 35px; height: 35px; font-size: 14px; }
     #compass-btn { width: 38px; height: 38px; }
     #help-popover { right: 60px; bottom: 10px; width: min(250px, calc(100vw - 80px)); }
+    #marker-card {
+      left: 10px;
+      top: 64px;
+      bottom: auto;
+      width: min(268px, calc(100vw - 20px));
+      max-height: calc(100vh - 190px);
+    }
+    body.zen-mode #marker-card {
+      top: 14px;
+      max-height: calc(100vh - 76px);
+    }
   }
 </style>
 </head>
@@ -1471,7 +1515,10 @@
 <div id="marker-card">
   <div class="mc-head">
     <span class="mc-name" id="mc-name">Prag</span>
-    <span class="mc-badge day" id="mc-badge">Dag</span>
+    <div class="mc-head-right">
+      <span class="mc-badge day" id="mc-badge">Dag</span>
+      <button type="button" class="mc-close" id="mc-close" aria-label="Stäng">✕</button>
+    </div>
   </div>
   <div class="mc-sub" id="mc-sub">Prags astronomiska ur (Orloj)</div>
   <div class="mc-grid">
@@ -5260,14 +5307,16 @@
 
   // --- Marker Info Card ---
   const markerCard = document.getElementById('marker-card');
+  document.getElementById('mc-close').addEventListener('click', e => {
+    e.stopPropagation();
+    state.pinnedCity = null;
+  });
   function updateMarkerCard(astro) {
     const city = state.zenMode ? state.pinnedCity : (state.pinnedCity || state.hoveredCity);
     if (!city || (!city.isUserLocation && !state.layers.cities && !state.layers.ancient)) {
       markerCard.classList.remove('visible', 'pinned');
       return;
     }
-    const found = screenCities.find(c => c.city === city);
-    if (!found) return;
 
     const tr = t();
     const alt = solarAltitudeDeg(city.lat, city.lon, astro.decl, astro.sunLon);
@@ -5330,8 +5379,6 @@
         `<div class="mc-s-item"><span class="mc-s-k">✦ ${tr.mcBearingPolaris}</span><span class="mc-s-v">${formatBearing(azPol)}</span></div>`;
     }
 
-    markerCard.style.left = `${Math.max(135, Math.min(W - 135, found.sx))}px`;
-    markerCard.style.top = `${Math.max(295, Math.min(H - 24, found.sy))}px`;
     markerCard.classList.add('visible');
     markerCard.classList.toggle('pinned', Boolean(state.pinnedCity));
   }
@@ -5804,6 +5851,7 @@
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       if (state.zenMode) setZenMode(false);
+      else if (state.pinnedCity) state.pinnedCity = null;
       guideBackdrop.classList.remove('open');
       helpPopover.classList.remove('open');
       btnHelp.classList.remove('active');
