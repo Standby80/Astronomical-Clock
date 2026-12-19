@@ -629,6 +629,8 @@
     border: 1px solid rgba(245, 215, 127, 0.5);
     border-radius: 12px;
     padding: 10px 13px;
+    width: 248px;
+    max-width: calc(100vw - 24px);
     min-width: 195px;
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
     z-index: 35;
@@ -848,6 +850,184 @@
     color: var(--gold-bright);
     text-align: right;
     font-size: 11px;
+  }
+
+  /* Celestial Events section inside Calendar Panel */
+  .cal-events-box {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .cal-events-title {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-main);
+    margin-bottom: 6px;
+  }
+  .cal-events-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .cal-ev-btn {
+    padding: 5px 7px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-main);
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    transition: all 0.16s var(--ease-out);
+  }
+  .cal-ev-btn:hover {
+    border-color: rgba(248, 222, 139, 0.5);
+    background: rgba(235, 195, 92, 0.14);
+  }
+  .cal-ev-lbl {
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cal-ev-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    color: var(--gold-bright);
+    white-space: nowrap;
+  }
+
+  /* Time Capsule selector & notice pill */
+  #time-capsule-select {
+    max-width: 162px;
+    text-overflow: ellipsis;
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 12px;
+  }
+  #time-capsule-select option {
+    background: #0d1222;
+    color: #f4f6fb;
+  }
+  #capsule-note {
+    left: 50%;
+    bottom: 138px;
+    transform: translateX(-50%);
+    max-width: min(560px, calc(100vw - 140px));
+    padding: 7px 10px 7px 13px;
+    border-radius: 14px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+    line-height: 1.38;
+    color: #eef2fc;
+    z-index: 21;
+  }
+  #capsule-note.visible {
+    display: flex;
+  }
+
+  /* Local Orloj Solar Curve inside Marker Card */
+  .mc-solar-box {
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(212, 175, 55, 0.18);
+  }
+  #mc-solar-svg {
+    width: 100%;
+    height: 54px;
+    display: block;
+    border-radius: 6px;
+    background: rgba(4, 7, 15, 0.55);
+  }
+  .mc-solar-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px 6px;
+    margin-top: 5px;
+    font-size: 9.5px;
+  }
+  .mc-s-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .mc-s-item.wide {
+    grid-column: span 2;
+  }
+  .mc-s-k { color: var(--text-muted); font-size: 9px; }
+  .mc-s-v { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; color: var(--text-main); font-size: 10px; }
+
+  /* Zen / Screensaver Mode */
+  body.zen-mode #hud-header,
+  body.zen-mode #hud-layers,
+  body.zen-mode #hud-calendars,
+  body.zen-mode #hud-time,
+  body.zen-mode #hud-nav,
+  body.zen-mode #eclipse-banner,
+  body.zen-mode #help-popover,
+  body.zen-mode #marker-card,
+  body.zen-mode #capsule-note {
+    display: none !important;
+  }
+  #zen-hud {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(8, 12, 22, 0.42);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(244, 246, 251, 0.85);
+    z-index: 25;
+  }
+  body.zen-mode #zen-hud {
+    display: flex;
+  }
+  #zen-clock {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    color: var(--gold-bright);
+    letter-spacing: 0.04em;
+  }
+  #zen-date {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  #btn-zen-exit {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-main);
+    font-size: 10.5px;
+    cursor: pointer;
+    opacity: 0.45;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+  }
+  #btn-zen-exit:hover, #btn-zen-exit:focus {
+    opacity: 1;
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
+  @media (max-width: 860px) {
+    #capsule-note { bottom: 204px; max-width: calc(100vw - 82px); left: 10px; transform: none; }
   }
 
   /* Guide / Explanations Modal */
@@ -1130,7 +1310,17 @@
     </div>
   </div>
   <div id="cal-list"></div>
+  <div class="cal-events-box">
+    <div class="cal-events-title" data-i18n="nextEventsTitle">✦ Nästa himmelska händelser</div>
+    <div class="cal-events-grid" id="cal-events-grid"></div>
+  </div>
 </aside>
+
+<!-- Time Capsule Notice Pill -->
+<div id="capsule-note" class="hud-panel" role="status" aria-live="polite">
+  <span id="capsule-note-text"></span>
+  <button class="guide-close" id="btn-capsule-close" type="button" style="width:22px;height:22px;font-size:11px;flex-shrink:0;" aria-label="Stäng">✕</button>
+</div>
 
 <!-- Bottom-Center: Time & Date Controls -->
 <section id="hud-time" class="hud-panel">
@@ -1173,6 +1363,7 @@
     <button class="season-btn" data-day="172" data-i18n="sSummer">☀ Sommarsolstånd</button>
     <button class="season-btn" data-day="266" data-i18n="sAutumn">🍂 Höstdagjämning</button>
     <button class="season-btn" data-day="355" data-i18n="sWinter">❄ Vintersolstånd</button>
+    <select id="time-capsule-select" class="season-btn" aria-label="Tidskapsel"></select>
   </div>
 </section>
 
@@ -1192,6 +1383,7 @@
   <button class="nav-btn" id="btn-zoom-out" title="Zooma ut">−</button>
   <button class="nav-btn text-btn" id="btn-reset" title="Centrera på Polaris">✦</button>
   <div class="nav-sep"></div>
+  <button class="nav-btn text-btn" id="btn-zen" aria-pressed="false" title="Zen-läge / Skärmsläckare (Z)">◯</button>
   <button class="nav-btn text-btn" id="btn-help" aria-expanded="false" title="Visa styrning &amp; kortkommandon">?</button>
 </nav>
 
@@ -1217,7 +1409,18 @@
     <div><div class="mc-k" data-i18n="mcDist">Avst. Polaris</div><div class="mc-v" id="mc-dist">4 438 km</div></div>
     <div><div class="mc-k" data-i18n="mcAlt">Solhöjd</div><div class="mc-v" id="mc-alt">+45°</div></div>
   </div>
+  <div class="mc-solar-box">
+    <svg id="mc-solar-svg" viewBox="0 0 220 54" aria-hidden="true"></svg>
+    <div class="mc-solar-stats" id="mc-solar-stats"></div>
+  </div>
   <div class="mc-note" data-i18n="mcNote">Modellnotis: Avståndet till Polaris följer azimutal skivgeometri, medan solhöjd &amp; terminator beräknas från sfärisk efemerid.</div>
+</div>
+
+<!-- Minimal Zen / Screensaver HUD -->
+<div id="zen-hud" role="status" aria-live="off">
+  <span id="zen-clock">—</span>
+  <span id="zen-date">—</span>
+  <button id="btn-zen-exit" type="button" data-i18n="zenExit">Avsluta Zen</button>
 </div>
 
 <!-- Guide & Explanations Modal -->
@@ -1340,12 +1543,28 @@
       hint1: 'Dra: Panorera · Scroll / nyp: Zooma',
       hint2: '↻ Rotera-läge eller Högerklick/Shift+dra: Rotera (i 3D även luta)',
       hint3: 'Klicka på stad/plats för soltid · Kompass centrerar på Polaris',
-      hint4: 'Esc: Stäng öppna fönster',
+      hint4: 'Esc: Stäng öppna fönster · Z: Zen-läge',
       tipRotate: 'Växla Rotera-läge (dra med ett finger eller mus för att rotera/luta)',
       tipHelp: 'Visa styrning & kortkommandon',
       tipCalFmt: 'Växla mellan kort och långt datumformat',
       mcDay: '☀ Dag', mcNight: '☾ Natt', mcTime: 'Lokal soltid', mcCoords: 'Koordinater', mcDist: 'Avst. Polaris', mcAlt: 'Solhöjd',
       mcNote: 'Modellnotis: Avståndet till Polaris följer azimutal skivgeometri, medan solhöjd & terminator beräknas från sfärisk efemerid.',
+      mcSunrise: 'Uppgång', mcZenith: 'Zenit', mcSunset: 'Nedgång',
+      mcTwilight: 'Gryning/Skym.', mcDaylight: 'Dagslängd',
+      mcPolarDay: 'Midnattssol', mcPolarNight: 'Polarnatt',
+      nextEventsTitle: '✦ Nästa himmelska händelser',
+      evNewMoon: '🌑 Nymåne', evFullMoon: '🌕 Fullmåne',
+      evSolarEclipse: '☀ Solförmörkelse', evLunarEclipse: '☾ Månförmörkelse',
+      evJumpTip: 'Hoppa till denna händelse',
+      capsulePlaceholder: '⏳ Tidskapsel…',
+      capsules: [
+        { title: '1410 · Prags Orloj', note: '9 okt 1410 — Mikuláš av Kadaň färdigställer det astronomiska uret Orloj i Prag.' },
+        { title: '1851 · Foucaults pendel', note: '8 jan 1851 — Léon Foucault visar jordens rotation med sin pendel i Paris.' },
+        { title: '1954 · Total solförmörkelse (SE)', note: '30 jun 1954 — Total solförmörkelse sveper över södra Sverige (bl.a. Jönköping & Öland).' },
+        { title: '1969 · Månlandningen', note: '20 jul 1969 20:17 UTC — Apollo 11 och Eagle landar på månen.' },
+        { title: '2026 · Solförmörkelse Europa', note: '12 aug 2026 — Total solförmörkelse över Grönland, Island och norra Spanien.' }
+      ],
+      tipZen: 'Zen-läge / Skärmsläckare (Z)', zenExit: 'Avsluta Zen',
       ecSafe: '🐉 Drakvisare aktiv', ecSeason: '⚠ Förmörkelsesäsong',
       ecSolar: '☀ Solförmörkelse nära!', ecLunar: '☾ Månförmörkelse nära!',
       ecLabelSun: 'Sol–knut', ecLabelMoon: 'Måne–knut',
@@ -1414,12 +1633,28 @@
       hint1: 'Drag: Pan · Scroll / pinch: Zoom',
       hint2: '↻ Rotate mode or Right-click/Shift+drag: Rotate (tilt in 3D)',
       hint3: 'Click city/site for solar time · Compass centers on Polaris',
-      hint4: 'Esc: Close open dialogs',
+      hint4: 'Esc: Close open dialogs · Z: Zen mode',
       tipRotate: 'Toggle Rotate mode (drag with one finger or mouse to rotate/tilt)',
       tipHelp: 'Show controls & shortcuts',
       tipCalFmt: 'Toggle short vs. long date format',
       mcDay: '☀ Day', mcNight: '☾ Night', mcTime: 'Local Solar Time', mcCoords: 'Coordinates', mcDist: 'Dist. Polaris', mcAlt: 'Sun Altitude',
       mcNote: 'Model note: Distance to Polaris uses azimuthal disc geometry, while solar altitude & terminator follow spherical ephemeris.',
+      mcSunrise: 'Sunrise', mcZenith: 'Zenith', mcSunset: 'Sunset',
+      mcTwilight: 'Dawn/Dusk', mcDaylight: 'Daylight',
+      mcPolarDay: 'Midnight sun', mcPolarNight: 'Polar night',
+      nextEventsTitle: '✦ Next Celestial Events',
+      evNewMoon: '🌑 New Moon', evFullMoon: '🌕 Full Moon',
+      evSolarEclipse: '☀ Solar Eclipse', evLunarEclipse: '☾ Lunar Eclipse',
+      evJumpTip: 'Jump to this event',
+      capsulePlaceholder: '⏳ Time Capsule…',
+      capsules: [
+        { title: '1410 · Prague Orloj', note: 'Oct 9, 1410 — Mikuláš of Kadaň completes the Prague Astronomical Clock.' },
+        { title: '1851 · Foucault Pendulum', note: 'Jan 8, 1851 — Léon Foucault demonstrates Earth’s rotation with his pendulum in Paris.' },
+        { title: '1954 · Sweden Solar Eclipse', note: 'Jun 30, 1954 — Total solar eclipse crosses southern Sweden.' },
+        { title: '1969 · Moon Landing', note: 'Jul 20, 1969 20:17 UTC — Apollo 11 lunar module Eagle touches down on the Moon.' },
+        { title: '2026 · Europe Solar Eclipse', note: 'Aug 12, 2026 — Total solar eclipse over Greenland, Iceland, and northern Spain.' }
+      ],
+      tipZen: 'Zen Mode / Screensaver (Z)', zenExit: 'Exit Zen',
       ecSafe: '🐉 Dragon Hand active', ecSeason: '⚠ Eclipse season',
       ecSolar: '☀ Solar eclipse near!', ecLunar: '☾ Lunar eclipse near!',
       ecLabelSun: 'Sun–node', ecLabelMoon: 'Moon–node',
@@ -1488,12 +1723,28 @@
       hint1: 'Ziehen: Schwenken · Scrollen / Pinch: Zoomen',
       hint2: '↻ Drehen-Modus oder Rechtsklick/Shift: Drehen (in 3D neigen)',
       hint3: 'Stadt anklicken für Sonnenzeit · Kompass zentriert Polaris',
-      hint4: 'Esc: Geöffnete Fenster schließen',
+      hint4: 'Esc: Geöffnete Fenster schließen · Z: Zen-Modus',
       tipRotate: 'Drehen-Modus umschalten',
       tipHelp: 'Steuerung & Kurzbefehle anzeigen',
       tipCalFmt: 'Kurzes / langes Datumsformat umschalten',
       mcDay: '☀ Tag', mcNight: '☾ Nacht', mcTime: 'Orts-Sonnenzeit', mcCoords: 'Koordinaten', mcDist: 'Entf. Polaris', mcAlt: 'Sonnenhöhe',
       mcNote: 'Modellhinweis: Distanz zu Polaris nutzt azimutale Scheibengeometrie; Sonnenhöhe & Terminator folgen sphärischer Ephemeride.',
+      mcSunrise: 'Aufgang', mcZenith: 'Zenit', mcSunset: 'Untergang',
+      mcTwilight: 'Dämmerung', mcDaylight: 'Tageslänge',
+      mcPolarDay: 'Polartag', mcPolarNight: 'Polarnacht',
+      nextEventsTitle: '✦ Nächste Himmelsereignisse',
+      evNewMoon: '🌑 Neumond', evFullMoon: '🌕 Vollmond',
+      evSolarEclipse: '☀ Sonnenfinsternis', evLunarEclipse: '☾ Mondfinsternis',
+      evJumpTip: 'Zu diesem Ereignis springen',
+      capsulePlaceholder: '⏳ Zeitkapsel…',
+      capsules: [
+        { title: '1410 · Prager Orloj', note: '9. Okt. 1410 — Mikuláš von Kadaň vollendet die Prager Astronomische Uhr.' },
+        { title: '1851 · Foucaultsches Pendel', note: '8. Jan. 1851 — Léon Foucault zeigt die Erdrotation in Paris.' },
+        { title: '1954 · Finsternis Schweden', note: '30. Jun. 1954 — Totale Sonnenfinsternis über Südschweden.' },
+        { title: '1969 · Mondlandung', note: '20. Jul. 1969 20:17 UTC — Apollo 11 landet auf dem Mond.' },
+        { title: '2026 · Finsternis Europa', note: '12. Aug. 2026 — Totale Sonnenfinsternis über Grönland, Island und Nordspanien.' }
+      ],
+      tipZen: 'Zen-Modus / Bildschirmschoner (Z)', zenExit: 'Zen beenden',
       ecSafe: '🐉 Drachenzeiger aktiv', ecSeason: '⚠ Finsternis-Saison',
       ecSolar: '☀ Sonnenfinsternis nahe!', ecLunar: '☾ Mondfinsternis nahe!',
       ecLabelSun: 'Sonne–Knoten', ecLabelMoon: 'Mond–Knoten',
@@ -1562,12 +1813,28 @@
       hint1: 'Arrastrar: Mover · Rueda / pellizco: Zoom',
       hint2: '↻ Modo Rotar o Clic der./Shift: Rotar (inclinar en 3D)',
       hint3: 'Clic en ciudad para hora solar · Brújula centra en Polaris',
-      hint4: 'Esc: Cerrar ventanas abiertas',
+      hint4: 'Esc: Cerrar ventanas abiertas · Z: Modo Zen',
       tipRotate: 'Alternar modo Rotar',
       tipHelp: 'Mostrar controles y atajos',
       tipCalFmt: 'Cambiar formato corto / largo',
       mcDay: '☀ Día', mcNight: '☾ Noche', mcTime: 'Hora Solar Local', mcCoords: 'Coordenadas', mcDist: 'Dist. Polaris', mcAlt: 'Altura Solar',
       mcNote: 'Nota de modelo: La distancia a Polaris usa geometría azimutal; altura solar y terminador siguen efemérides esféricas.',
+      mcSunrise: 'Salida', mcZenith: 'Cenit', mcSunset: 'Puesta',
+      mcTwilight: 'Alba/Ocaso', mcDaylight: 'Luz solar',
+      mcPolarDay: 'Sol de med.', mcPolarNight: 'Noche polar',
+      nextEventsTitle: '✦ Próximos eventos celestes',
+      evNewMoon: '🌑 Luna nueva', evFullMoon: '🌕 Luna llena',
+      evSolarEclipse: '☀ Eclipse solar', evLunarEclipse: '☾ Eclipse lunar',
+      evJumpTip: 'Ir a este evento',
+      capsulePlaceholder: '⏳ Cápsula del tiempo…',
+      capsules: [
+        { title: '1410 · Orloj de Praga', note: '9 oct 1410 — Mikuláš de Kadaň completa el Reloj Astronómico de Praga.' },
+        { title: '1851 · Péndulo de Foucault', note: '8 ene 1851 — Léon Foucault demuestra la rotación terrestre en París.' },
+        { title: '1954 · Eclipse en Suecia', note: '30 jun 1954 — Eclipse solar total sobre el sur de Suecia.' },
+        { title: '1969 · Alunizaje', note: '20 jul 1969 20:17 UTC — El módulo Eagle del Apolo 11 aterriza en la Luna.' },
+        { title: '2026 · Eclipse en Europa', note: '12 ago 2026 — Eclipse solar total en Groenlandia, Islandia y norte de España.' }
+      ],
+      tipZen: 'Modo Zen / Salvapantallas (Z)', zenExit: 'Salir de Zen',
       ecSafe: '🐉 Dragón activo', ecSeason: '⚠ Temporada de eclipses',
       ecSolar: '☀ ¡Eclipse solar cercano!', ecLunar: '☾ ¡Eclipse lunar cercano!',
       ecLabelSun: 'Sol–nodo', ecLabelMoon: 'Luna–nodo',
@@ -1636,12 +1903,28 @@
       hint1: 'Glisser : Déplacer · Molette / pincer : Zoom',
       hint2: '↻ Mode Rotation ou Clic droit/Shift : Pivoter (incliner en 3D)',
       hint3: 'Cliquer une ville pour l’heure solaire · Boussole centre sur Polaris',
-      hint4: 'Esc : Fermer les fenêtres',
+      hint4: 'Esc : Fermer les fenêtres · Z : Mode Zen',
       tipRotate: 'Activer/désactiver le mode Rotation',
       tipHelp: 'Afficher les commandes',
       tipCalFmt: 'Basculer format court / long',
       mcDay: '☀ Jour', mcNight: '☾ Nuit', mcTime: 'Heure Solaire', mcCoords: 'Coordonnées', mcDist: 'Dist. Polaris', mcAlt: 'Hauteur Soleil',
       mcNote: 'Note modèle : La distance à Polaris suit la géométrie azimutale ; hauteur solaire et terminateur suivent l’éphéméride sphérique.',
+      mcSunrise: 'Lever', mcZenith: 'Zénith', mcSunset: 'Coucher',
+      mcTwilight: 'Aube/Crépusc.', mcDaylight: 'Durée jour',
+      mcPolarDay: 'Soleil minuit', mcPolarNight: 'Nuit polaire',
+      nextEventsTitle: '✦ Prochains événements célestes',
+      evNewMoon: '🌑 Nouv. lune', evFullMoon: '🌕 Pleine lune',
+      evSolarEclipse: '☀ Éclipse solaire', evLunarEclipse: '☾ Éclipse lunaire',
+      evJumpTip: 'Aller à cet événement',
+      capsulePlaceholder: '⏳ Capsule temporelle…',
+      capsules: [
+        { title: '1410 · Orloj de Prague', note: '9 oct. 1410 — Mikuláš de Kadaň achève l’horloge astronomique de Prague.' },
+        { title: '1851 · Pendule de Foucault', note: '8 jan. 1851 — Léon Foucault démontre la rotation de la Terre à Paris.' },
+        { title: '1954 · Éclipse en Suède', note: '30 juin 1954 — Éclipse solaire totale au sud de la Suède.' },
+        { title: '1969 · Alunissage', note: '20 juil. 1969 20:17 UTC — Apollo 11 se pose sur la Lune.' },
+        { title: '2026 · Éclipse en Europe', note: '12 août 2026 — Éclipse totale sur le Groenland, l’Islande et le nord de l’Espagne.' }
+      ],
+      tipZen: 'Mode Zen / Écran de veille (Z)', zenExit: 'Quitter Zen',
       ecSafe: '🐉 Dragon actif', ecSeason: '⚠ Saison d’éclipses',
       ecSolar: '☀ Éclipse solaire proche !', ecLunar: '☾ Éclipse lunaire proche !',
       ecLabelSun: 'Soleil–nœud', ecLabelMoon: 'Lune–nœud',
@@ -1710,12 +1993,28 @@
       hint1: 'Tažení: Posun · Kolečko / gesto: Zoom',
       hint2: '↻ Režim otáčení nebo Pravé tl./Shift: Otočit (ve 3D naklonit)',
       hint3: 'Klik na město pro sluneční čas · Kompas vycentruje Polárku',
-      hint4: 'Esc: Zavřít otevřená okna',
+      hint4: 'Esc: Zavřít otevřená okna · Z: Zen režim',
       tipRotate: 'Přepnout režim otáčení',
       tipHelp: 'Zobrazit ovládání a zkratky',
       tipCalFmt: 'Přepnout krátký / dlouhý formát',
       mcDay: '☀ Den', mcNight: '☾ Noc', mcTime: 'Místní slun. čas', mcCoords: 'Souřadnice', mcDist: 'Vzdál. Polárka', mcAlt: 'Výška Slunce',
       mcNote: 'Poznámka k modelu: Vzdálenost k Polárce vychází z azimutální geometrie; výška Slunce a terminátor ze sférické efemeridy.',
+      mcSunrise: 'Východ', mcZenith: 'Zenit', mcSunset: 'Západ',
+      mcTwilight: 'Úsvit/Soumr.', mcDaylight: 'Délka dne',
+      mcPolarDay: 'Polární den', mcPolarNight: 'Polární noc',
+      nextEventsTitle: '✦ Další nebeské úkazy',
+      evNewMoon: '🌑 Nov', evFullMoon: '🌕 Úplněk',
+      evSolarEclipse: '☀ Zatmění Slunce', evLunarEclipse: '☾ Zatmění Měsíce',
+      evJumpTip: 'Přejít na tuto událost',
+      capsulePlaceholder: '⏳ Časová kapsle…',
+      capsules: [
+        { title: '1410 · Pražský orloj', note: '9. říj. 1410 — Mikuláš z Kadaně dokončuje Pražský astronomický orloj.' },
+        { title: '1851 · Foucaultovo kyvadlo', note: '8. led. 1851 — Léon Foucault dokazuje rotaci Země v Paříži.' },
+        { title: '1954 · Zatmění Švédsko', note: '30. čvn. 1954 — Úplné zatmění Slunce nad jižním Švédskem.' },
+        { title: '1969 · Přistání na Měsíci', note: '20. čvc. 1969 20:17 UTC — Apollo 11 přistává na Měsíci.' },
+        { title: '2026 · Zatmění Evropa', note: '12. srp. 2026 — Úplné zatmění nad Grónskem, Islandem a severním Španělskem.' }
+      ],
+      tipZen: 'Zen režim / Spořič (Z)', zenExit: 'Ukončit Zen',
       ecSafe: '🐉 Dračí ručička aktivní', ecSeason: '⚠ Období zatmění',
       ecSolar: '☀ Blízko zatmění Slunce!', ecLunar: '☾ Blízko zatmění Měsíce!',
       ecLabelSun: 'Slunce–uzel', ecLabelMoon: 'Měsíc–uzel',
@@ -1863,6 +2162,9 @@
 
     // Calendar UI
     calLongFormat: false,
+
+    // Zen / Screensaver mode
+    zenMode: false,
 
     // Layers
     layers: { ...DEFAULT_LAYERS },
@@ -2028,6 +2330,7 @@
       eclipticLon,
       zodiacIndex,
       nodeLon,
+      moonEclLon,
       sunNodeDist,
       moonNodeDist,
       eclipseStatus
@@ -2444,6 +2747,11 @@
     if (state.layers.terminator) {
       updateTerminatorTexture(astro.decl, astro.sunLon, fastPlayback);
       ctx.drawImage(termCanvas, -R, -R, R * 2, R * 2);
+    }
+
+    // 7b. Solar Eclipse Umbra & Penumbra Shadow on Map
+    if (astro.eclipseStatus === 'solar') {
+      drawSolarEclipseShadow(R, astro);
     }
 
     ctx.restore(); // End Disc Clip
@@ -3510,6 +3818,34 @@
     ctx.restore();
   }
 
+  // --- Solar Eclipse Umbra & Penumbra Shadow on Disc ---
+  function drawSolarEclipseShadow(R, astro) {
+    const latShift = Math.sin(((astro.moonEclLon - astro.nodeLon) * Math.PI) / 180) * 5.14;
+    const ecLat = Math.max(-85, Math.min(85, astro.decl + latShift * 2.6));
+    const p = latLonToDisc(ecLat, astro.sunLon, R);
+
+    // Outer penumbra
+    const penR = R * 0.14;
+    const penGrad = ctx.createRadialGradient(p.x, p.y, R * 0.015, p.x, p.y, penR);
+    penGrad.addColorStop(0, 'rgba(8, 6, 18, 0.72)');
+    penGrad.addColorStop(0.45, 'rgba(14, 12, 32, 0.34)');
+    penGrad.addColorStop(1, 'rgba(14, 12, 32, 0)');
+    ctx.fillStyle = penGrad;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, penR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner umbra core with subtle warm corona rim
+    const umbR = R * 0.028;
+    ctx.fillStyle = 'rgba(4, 3, 10, 0.94)';
+    ctx.strokeStyle = 'rgba(255, 224, 150, 0.72)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, umbR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
   // --- Polaris Hub (Center Axis) ---
   function drawPolarisHub(R, tSec) {
     const pulse = 1 + 0.12 * Math.sin(tSec * 2.6);
@@ -3697,11 +4033,104 @@
     return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  // --- Time Capsule Historical Presets ---
+  const TIME_CAPSULES = [
+    { iso: '1410-10-09T12:00:00Z', eclipse: false },
+    { iso: '1851-01-08T02:00:00Z', eclipse: false },
+    { iso: '1954-06-30T12:48:00Z', eclipse: true },
+    { iso: '1969-07-20T20:17:40Z', eclipse: false },
+    { iso: '2026-08-12T17:47:00Z', eclipse: true }
+  ];
+
+  // --- Next Celestial Events (New Moon, Full Moon, Solar & Lunar Eclipses) ---
+  const calEventsGrid = document.getElementById('cal-events-grid');
+  let lastEventsKey = '';
+
+  function findNextCelestialEvents(fromDate) {
+    const synodicMonth = 29.53058867;
+    const refNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const minMs = fromDate.getTime() + 60000;
+    const kStart = Math.floor((minMs - refNewMoon) / (synodicMonth * 86400000));
+
+    let nextNew = null;
+    let nextFull = null;
+    let nextSolar = null;
+    let nextLunar = null;
+
+    for (let k = kStart; k <= kStart + 26; k++) {
+      const nmMs = refNewMoon + k * synodicMonth * 86400000;
+      if (nmMs > minMs) {
+        if (!nextNew) nextNew = new Date(nmMs);
+        if (!nextSolar) {
+          const d = new Date(nmMs);
+          if (getAstro(d).sunNodeDist < 16.5) nextSolar = d;
+        }
+      }
+      const fmMs = refNewMoon + (k + 0.5) * synodicMonth * 86400000;
+      if (fmMs > minMs) {
+        if (!nextFull) nextFull = new Date(fmMs);
+        if (!nextLunar) {
+          const d = new Date(fmMs);
+          if (getAstro(d).sunNodeDist < 12.2) nextLunar = d;
+        }
+      }
+      if (nextNew && nextFull && nextSolar && nextLunar) break;
+    }
+    return { nextNew, nextFull, nextSolar, nextLunar };
+  }
+
+  function updateCelestialEventsUI(date, force = false) {
+    if (!hudCalendars.classList.contains('open')) return;
+    const key = `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}-${date.getUTCHours()}-${currentLang}`;
+    if (!force && key === lastEventsKey) return;
+    lastEventsKey = key;
+
+    const tr = t();
+    const ev = findNextCelestialEvents(date);
+    const fmtDate = d => d ? `${d.getUTCDate()} ${tr.months[d.getUTCMonth()]} ${d.getUTCFullYear()}` : '—';
+    const items = [
+      { label: tr.evNewMoon, date: ev.nextNew, eclipse: false },
+      { label: tr.evFullMoon, date: ev.nextFull, eclipse: false },
+      { label: tr.evSolarEclipse, date: ev.nextSolar, eclipse: true },
+      { label: tr.evLunarEclipse, date: ev.nextLunar, eclipse: true }
+    ];
+    calEventsGrid.innerHTML = items.map(it => {
+      const iso = it.date ? it.date.toISOString() : '';
+      return `<button type="button" class="cal-ev-btn" data-ts="${iso}" data-eclipse="${it.eclipse ? '1' : '0'}" title="${escapeAttr(tr.evJumpTip)}">` +
+        `<span class="cal-ev-lbl">${it.label}</span><span class="cal-ev-date">${fmtDate(it.date)}</span></button>`;
+    }).join('');
+  }
+
+  calEventsGrid.addEventListener('click', e => {
+    const btn = e.target.closest('.cal-ev-btn[data-ts]');
+    if (!btn || !btn.dataset.ts) return;
+    const d = new Date(btn.dataset.ts);
+    if (Number.isNaN(d.getTime())) return;
+    setManualMode();
+    state.playing = false;
+    btnPlay.classList.remove('active');
+    btnPlay.textContent = t().play;
+    state.simTime = d;
+    if (btn.dataset.eclipse === '1') {
+      state.layers.dragon = true;
+      const chkDr = document.getElementById('chk-dragon');
+      if (chkDr) chkDr.checked = true;
+    }
+    hideCapsuleNote();
+    updateHUD(getAstro(d));
+    updateHistoricalCalendars(d, true);
+    updateCelestialEventsUI(d, true);
+    scheduleURLSync();
+  });
+
   function updateHistoricalCalendars(date, force = false) {
     if (!hudCalendars.classList.contains('open')) return;
     const fmt = state.calLongFormat ? 'long' : 'short';
     const key = `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}-${currentLang}-${fmt}`;
-    if (!force && key === lastCalDayKey) return;
+    if (!force && key === lastCalDayKey) {
+      updateCelestialEventsUI(date, force);
+      return;
+    }
     lastCalDayKey = key;
 
     const tr = t();
@@ -3709,8 +4138,9 @@
     const m = date.getUTCMonth();
     const d = date.getUTCDate();
 
-    // Julian calendar (13 days behind Gregorian in 1900-2099)
-    const julDate = new Date(date.getTime() - 13 * 86400000);
+    // Historically accurate Julian lag (e.g. 9 days in 1410, 12 in 1851, 13 in 1900–2099)
+    const julianLag = Math.max(0, Math.floor(y / 100) - Math.floor(y / 400) - 2);
+    const julDate = new Date(date.getTime() - julianLag * 86400000);
     const julStr = `${julDate.getUTCDate()} ${tr.months[julDate.getUTCMonth()]} ${julDate.getUTCFullYear()}`;
     const gregStr = `${d} ${tr.months[m]} ${y}`;
     const byzYear = m >= 8 ? y + 5509 : y + 5508;
@@ -3750,6 +4180,7 @@
         return `<div class="cal-row" title="${escapeAttr(tip)}"><span class="cal-name">${name}</span><span class="cal-val">${shortVals[i]}</span></div>`;
       })
       .join('');
+    updateCelestialEventsUI(date, force);
   }
 
   function updateEclipseBanner(astro) {
@@ -3815,6 +4246,100 @@
     const doy = Math.max(1, Math.min(365, Math.floor(astro.dayOfYear)));
     if (document.activeElement !== elSliderDay) elSliderDay.value = doy;
     elLblDay.textContent = `${tr.dayPrefix} ${doy}`;
+
+    if (state.zenMode) {
+      elZenClock.textContent = `${hh}:${mm}:${ss} UTC`;
+      elZenDate.textContent = `${d.getUTCDate()} ${tr.months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    }
+  }
+
+  // --- Local Orloj 24h Solar Curve Calculation & SVG Renderer ---
+  const mcSolarSvg = document.getElementById('mc-solar-svg');
+  const mcSolarStats = document.getElementById('mc-solar-stats');
+  let lastSolarDayKey = '';
+  let cachedSolarDay = null;
+
+  function formatSolarHHMM(h) {
+    if (h == null || !Number.isFinite(h)) return '—';
+    const norm = ((h % 24) + 24) % 24;
+    const totalM = Math.round(norm * 60) % 1440;
+    return `${String(Math.floor(totalM / 60)).padStart(2, '0')}:${String(totalM % 60).padStart(2, '0')}`;
+  }
+
+  function findDayCrossings(lat, decl, targetDeg) {
+    let rise = null, set = null, aboveCount = 0;
+    const steps = 96;
+    const dtH = 24 / steps;
+    let prevAlt = solarAltitudeDeg(lat, 0, decl, 180); // local solar hour 0
+    for (let i = 1; i <= steps; i++) {
+      const h = i * dtH;
+      const sunLon = (12 - h) * 15; // relative to city lon=0
+      const alt = solarAltitudeDeg(lat, 0, decl, sunLon);
+      if (alt >= targetDeg) aboveCount++;
+      if (prevAlt < targetDeg && alt >= targetDeg && rise === null) {
+        rise = h - dtH + dtH * ((targetDeg - prevAlt) / (alt - prevAlt));
+      } else if (prevAlt >= targetDeg && alt < targetDeg && set === null) {
+        set = h - dtH + dtH * ((targetDeg - prevAlt) / (alt - prevAlt));
+      }
+      prevAlt = alt;
+    }
+    const durationMin = (rise !== null && set !== null)
+      ? Math.round(((set - rise + 24) % 24) * 60)
+      : (aboveCount === steps ? 1440 : 0);
+    return { rise, set, durationMin, polarDay: aboveCount === steps, polarNight: aboveCount === 0 };
+  }
+
+  function computeCitySolarDay(city, date) {
+    const decl = getAstro(date).decl;
+    const prevDecl = getAstro(new Date(date.getTime() - 86400000)).decl;
+    const pts = [];
+    for (let i = 0; i <= 96; i++) {
+      const h = (i / 96) * 24;
+      const alt = solarAltitudeDeg(city.lat, 0, decl, (12 - h) * 15);
+      pts.push({ h, alt });
+    }
+    const sun = findDayCrossings(city.lat, decl, -0.83);
+    const civil = findDayCrossings(city.lat, decl, -6);
+    const prevSun = findDayCrossings(city.lat, prevDecl, -0.83);
+    const maxAlt = solarAltitudeDeg(city.lat, 0, decl, 0);
+    return {
+      pts,
+      sunrise: sun.rise,
+      sunset: sun.set,
+      dawn: civil.rise,
+      dusk: civil.set,
+      maxAlt,
+      daylightMin: sun.durationMin,
+      diffMin: sun.durationMin - prevSun.durationMin,
+      polarDay: sun.polarDay,
+      polarNight: sun.polarNight
+    };
+  }
+
+  function renderSolarCurveSVG(dayData, localSolarH) {
+    const w = 220, h = 54;
+    const altToY = a => Math.max(2, Math.min(h - 2, (h - 2) - ((a + 90) / 180) * (h - 4)));
+    const hToX = hr => (hr / 24) * w;
+    const y0 = altToY(0);
+    const yTw = altToY(-6);
+
+    const pathPts = dayData.pts.map(p => `${hToX(p.h).toFixed(1)},${altToY(p.alt).toFixed(1)}`);
+    const curveD = `M ${pathPts.join(' L ')}`;
+    const fillD = `${curveD} L ${w},${y0.toFixed(1)} L 0,${y0.toFixed(1)} Z`;
+
+    const curX = hToX(localSolarH);
+    const curAlt = dayData.pts[Math.min(96, Math.max(0, Math.round((localSolarH / 24) * 96)))].alt;
+    const curY = altToY(curAlt);
+    const dotColor = curAlt >= 0 ? '#ffe07d' : '#85d0ff';
+
+    mcSolarSvg.innerHTML =
+      `<defs><clipPath id="mc-day-clip"><rect x="0" y="0" width="${w}" height="${y0.toFixed(1)}"/></clipPath></defs>` +
+      `<rect x="0" y="${y0.toFixed(1)}" width="${w}" height="${Math.max(1, yTw - y0).toFixed(1)}" fill="rgba(120,160,255,0.16)"/>` +
+      `<line x1="0" y1="${y0.toFixed(1)}" x2="${w}" y2="${y0.toFixed(1)}" stroke="rgba(245,215,127,0.38)" stroke-width="0.8" stroke-dasharray="3,2"/>` +
+      `<path d="${fillD}" fill="rgba(245,215,127,0.22)" clip-path="url(#mc-day-clip)"/>` +
+      `<path d="${curveD}" fill="none" stroke="rgba(212,175,55,0.85)" stroke-width="1.4"/>` +
+      `<line x1="${curX.toFixed(1)}" y1="0" x2="${curX.toFixed(1)}" y2="${h}" stroke="rgba(255,255,255,0.18)" stroke-width="0.8"/>` +
+      `<circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="3.2" fill="${dotColor}" stroke="#0b0f1b" stroke-width="1.1"/>`;
   }
 
   // --- Marker Info Card ---
@@ -3828,6 +4353,7 @@
     const found = screenCities.find(c => c.city === city);
     if (!found) return;
 
+    const tr = t();
     const alt = solarAltitudeDeg(city.lat, city.lon, astro.decl, astro.sunLon);
     const isDay = alt > 0;
     const localSolarH = ((astro.utcHours + city.lon / 15) % 24 + 24) % 24;
@@ -3838,7 +4364,7 @@
     document.getElementById('mc-name').textContent = city.name;
     document.getElementById('mc-sub').textContent = city.sub;
     const badge = document.getElementById('mc-badge');
-    badge.textContent = isDay ? t().mcDay : t().mcNight;
+    badge.textContent = isDay ? tr.mcDay : tr.mcNight;
     badge.className = `mc-badge ${isDay ? 'day' : 'night'}`;
     document.getElementById('mc-time').textContent = `${lh}:${lm}`;
     document.getElementById('mc-coords').textContent =
@@ -3846,8 +4372,32 @@
     document.getElementById('mc-dist').textContent = `${distKm.toLocaleString('sv-SE')} km`;
     document.getElementById('mc-alt').textContent = `${alt >= 0 ? '+' : ''}${alt.toFixed(1)}°`;
 
-    markerCard.style.left = `${Math.max(110, Math.min(W - 110, found.sx))}px`;
-    markerCard.style.top = `${Math.max(110, found.sy)}px`;
+    // Local 24h Orloj solar curve & stats
+    const sKey = `${city.name}_${state.simTime.getUTCFullYear()}_${state.simTime.getUTCMonth()}_${state.simTime.getUTCDate()}`;
+    if (sKey !== lastSolarDayKey || !cachedSolarDay) {
+      lastSolarDayKey = sKey;
+      cachedSolarDay = computeCitySolarDay(city, state.simTime);
+    }
+    renderSolarCurveSVG(cachedSolarDay, localSolarH);
+    const dayH = Math.floor(cachedSolarDay.daylightMin / 60);
+    const dayM = cachedSolarDay.daylightMin % 60;
+    const diffSign = cachedSolarDay.diffMin > 0 ? '+' : '';
+    const daylightStr = cachedSolarDay.polarDay ? tr.mcPolarDay
+      : cachedSolarDay.polarNight ? tr.mcPolarNight
+      : `${dayH}h ${dayM}m (${diffSign}${cachedSolarDay.diffMin}m)`;
+    const twStr = (cachedSolarDay.dawn != null && cachedSolarDay.dusk != null)
+      ? `${formatSolarHHMM(cachedSolarDay.dawn)}–${formatSolarHHMM(cachedSolarDay.dusk)}`
+      : '—';
+
+    mcSolarStats.innerHTML =
+      `<div class="mc-s-item"><span class="mc-s-k">${tr.mcSunrise}</span><span class="mc-s-v">${formatSolarHHMM(cachedSolarDay.sunrise)}</span></div>` +
+      `<div class="mc-s-item"><span class="mc-s-k">${tr.mcZenith}</span><span class="mc-s-v">${cachedSolarDay.maxAlt.toFixed(1)}°</span></div>` +
+      `<div class="mc-s-item"><span class="mc-s-k">${tr.mcSunset}</span><span class="mc-s-v">${formatSolarHHMM(cachedSolarDay.sunset)}</span></div>` +
+      `<div class="mc-s-item wide"><span class="mc-s-k">${tr.mcDaylight}</span><span class="mc-s-v">${daylightStr}</span></div>` +
+      `<div class="mc-s-item"><span class="mc-s-k">${tr.mcTwilight}</span><span class="mc-s-v">${twStr}</span></div>`;
+
+    markerCard.style.left = `${Math.max(135, Math.min(W - 135, found.sx))}px`;
+    markerCard.style.top = `${Math.max(255, Math.min(H - 24, found.sy))}px`;
     markerCard.classList.add('visible');
     markerCard.classList.toggle('pinned', Boolean(state.pinnedCity));
   }
@@ -4142,6 +4692,72 @@
     });
   });
 
+  // Time Capsule UI
+  const capsuleSelect = document.getElementById('time-capsule-select');
+  const capsuleNote = document.getElementById('capsule-note');
+  const capsuleNoteText = document.getElementById('capsule-note-text');
+  let activeCapsuleIdx = -1;
+
+  function hideCapsuleNote() {
+    activeCapsuleIdx = -1;
+    capsuleNote.classList.remove('visible');
+    if (capsuleSelect) capsuleSelect.value = '';
+  }
+
+  function populateCapsules() {
+    const tr = t();
+    capsuleSelect.innerHTML =
+      `<option value="">${tr.capsulePlaceholder}</option>` +
+      tr.capsules.map((c, i) => `<option value="${i}">${c.title}</option>`).join('');
+    if (activeCapsuleIdx >= 0 && tr.capsules[activeCapsuleIdx]) {
+      capsuleSelect.value = String(activeCapsuleIdx);
+      capsuleNoteText.textContent = tr.capsules[activeCapsuleIdx].note;
+    }
+  }
+
+  capsuleSelect.addEventListener('change', () => {
+    const idx = capsuleSelect.value === '' ? -1 : Number(capsuleSelect.value);
+    if (idx < 0 || !TIME_CAPSULES[idx]) {
+      hideCapsuleNote();
+      return;
+    }
+    const cap = TIME_CAPSULES[idx];
+    activeCapsuleIdx = idx;
+    setManualMode();
+    state.playing = false;
+    btnPlay.classList.remove('active');
+    btnPlay.textContent = t().play;
+    state.simTime = new Date(cap.iso);
+    if (cap.eclipse) {
+      state.layers.dragon = true;
+      const chkDr = document.getElementById('chk-dragon');
+      if (chkDr) chkDr.checked = true;
+    }
+    capsuleNoteText.textContent = t().capsules[idx].note;
+    capsuleNote.classList.add('visible');
+    updateHUD(getAstro(state.simTime));
+    updateHistoricalCalendars(state.simTime, true);
+    scheduleURLSync();
+  });
+  document.getElementById('btn-capsule-close').addEventListener('click', hideCapsuleNote);
+
+  // Zen / Screensaver Mode
+  const btnZen = document.getElementById('btn-zen');
+  const btnZenExit = document.getElementById('btn-zen-exit');
+  const elZenClock = document.getElementById('zen-clock');
+  const elZenDate = document.getElementById('zen-date');
+
+  function setZenMode(enabled) {
+    state.zenMode = Boolean(enabled);
+    document.body.classList.toggle('zen-mode', state.zenMode);
+    btnZen.classList.toggle('active', state.zenMode);
+    btnZen.setAttribute('aria-pressed', String(state.zenMode));
+    if (state.zenMode) updateHUD(getAstro(state.simTime));
+    scheduleURLSync();
+  }
+  btnZen.addEventListener('click', () => setZenMode(!state.zenMode));
+  btnZenExit.addEventListener('click', () => setZenMode(false));
+
   // Guide / Explanations Modal
   const guideBackdrop = document.getElementById('guide-backdrop');
   document.getElementById('btn-guide').addEventListener('click', () => {
@@ -4155,10 +4771,16 @@
   });
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (state.zenMode) setZenMode(false);
       guideBackdrop.classList.remove('open');
       helpPopover.classList.remove('open');
       btnHelp.classList.remove('active');
       btnHelp.setAttribute('aria-expanded', 'false');
+    } else if ((e.key === 'z' || e.key === 'Z') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      if (tag !== 'input' && tag !== 'select' && tag !== 'textarea') {
+        setZenMode(!state.zenMode);
+      }
     }
   });
 
@@ -4179,6 +4801,7 @@
     btnLive.classList.add('active');
     btnPlay.classList.remove('active');
     btnPlay.textContent = t().play;
+    hideCapsuleNote();
     updateTimeStatusUI();
     scheduleURLSync();
   });
@@ -4221,6 +4844,7 @@
     params.set('layers', activeLayerKeys.join(','));
     if (hudCalendars.classList.contains('open')) params.set('cal', '1');
     if (state.calLongFormat) params.set('calfmt', 'long');
+    if (state.zenMode) params.set('zen', '1');
     params.set('v', state.tilt3D ? '3d' : '2d');
     if (Math.abs(state.targetZoom - 1) > 0.01) params.set('z', state.targetZoom.toFixed(2));
     if (Math.abs(state.targetRot) > 0.01) params.set('r', state.targetRot.toFixed(2));
@@ -4275,6 +4899,12 @@
       }
 
       if (params.get('calfmt') === 'long') state.calLongFormat = true;
+      if (params.get('zen') === '1') {
+        state.zenMode = true;
+        document.body.classList.add('zen-mode');
+        btnZen.classList.add('active');
+        btnZen.setAttribute('aria-pressed', 'true');
+      }
       if (params.get('cal') === '1') {
         hudCalendars.classList.add('open');
         chkHistCal.checked = true;
@@ -4356,6 +4986,8 @@
     btnCalFmt.title = tr.tipCalFmt;
     btnRotateMode.title = tr.tipRotate;
     btnHelp.title = tr.tipHelp;
+    btnZen.title = tr.tipZen;
+    populateCapsules();
 
     guideGrid.innerHTML = tr.guideCards
       .map(([h, p]) => `<div class="guide-card"><h3>${h}</h3><p>${p}</p></div>`)
@@ -4372,6 +5004,7 @@
 
   elSliderHour.addEventListener('input', e => {
     setManualMode();
+    hideCapsuleNote();
     const mins = Number(e.target.value);
     const d = new Date(state.simTime.getTime());
     d.setUTCHours(Math.floor(mins / 60), mins % 60, 0, 0);
@@ -4381,6 +5014,7 @@
 
   elSliderDay.addEventListener('input', e => {
     setManualMode();
+    hideCapsuleNote();
     const day = Number(e.target.value);
     const year = state.simTime.getUTCFullYear();
     const d = new Date(Date.UTC(year, 0, day, state.simTime.getUTCHours(), state.simTime.getUTCMinutes(), 0));
