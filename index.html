@@ -1358,6 +1358,18 @@
           <input type="checkbox" id="chk-cities" checked />
         </label>
         <label class="layer-row">
+          <span data-i18n="lAurora">Norrsken &amp; sydsken</span>
+          <input type="checkbox" id="chk-aurora" checked />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lCurrents">Vind- &amp; havsströmmar</span>
+          <input type="checkbox" id="chk-currents" checked />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lGlint">Nattljus &amp; solglitter</span>
+          <input type="checkbox" id="chk-glint" checked />
+        </label>
+        <label class="layer-row">
           <span data-i18n="lAnnot">Förklaringar på kartan</span>
           <input type="checkbox" id="chk-annotations" />
         </label>
@@ -1635,7 +1647,7 @@
       grpCore: 'Kärna & Urverk', grpMap: 'Karta & Navigation',
       lOrloj: 'Orloj-urtavla & visare', lDegrees: 'Gradskiva (0°–360°)', lZodiac: 'Zodiakring', lStars: 'Stjärnbilder & stjärnor',
       lTerm: 'Dag/natt-skugga', lGrid: 'Lat/Long-rutnät', lTz: 'Tidszoner (UTC)',
-      lClouds: 'Moln & atmosfär', lCities: 'Stadsnamn & markörer', lAnnot: 'Förklaringar på kartan',
+      lClouds: 'Moln & atmosfär', lCities: 'Stadsnamn & markörer', lAurora: 'Norrsken & sydsken', lCurrents: 'Vind- & havsströmmar', lGlint: 'Nattljus & solglitter', lAnnot: 'Förklaringar på kartan',
       histSection: 'Historiska Orloj-lager', lPlanets: '7 klassiska planeter',
       lDragon: 'Drakvisare (Förmörkelser)', lBabylon: 'Babyloniska timmar',
       lBohemian: 'Gammalböhmisk tid', lLatin: 'Latinska zoner (Ortus)',
@@ -1742,7 +1754,7 @@
       grpCore: 'Core & Clockwork', grpMap: 'Map & Navigation',
       lOrloj: 'Orloj Dial & Hands', lDegrees: 'Degree Ring (0°–360°)', lZodiac: 'Zodiac Ring', lStars: 'Constellations & Stars',
       lTerm: 'Day/Night Shadow', lGrid: 'Lat/Lon Graticule', lTz: 'Time Zones (UTC)',
-      lClouds: 'Clouds & Atmosphere', lCities: 'Cities & Markers', lAnnot: 'On-Map Explanations',
+      lClouds: 'Clouds & Atmosphere', lCities: 'Cities & Markers', lAurora: 'Aurora Borealis & Australis', lCurrents: 'Wind & Ocean Currents', lGlint: 'Night Lights & Solar Glint', lAnnot: 'On-Map Explanations',
       histSection: 'Historical Orloj Layers', lPlanets: '7 Classical Planets',
       lDragon: 'Dragon Hand (Eclipses)', lBabylon: 'Babylonian Hours',
       lBohemian: 'Old Bohemian Time', lLatin: 'Latin Zones (Ortus)',
@@ -1849,7 +1861,7 @@
       grpCore: 'Kern & Uhrwerk', grpMap: 'Karte & Navigation',
       lOrloj: 'Orloj-Zifferblatt & Zeiger', lDegrees: 'Gradskala (0°–360°)', lZodiac: 'Tierkreisring', lStars: 'Sternbilder & Sterne',
       lTerm: 'Tag/Nacht-Schatten', lGrid: 'Gradnetz', lTz: 'Zeitzonen (UTC)',
-      lClouds: 'Wolken & Atmosphäre', lCities: 'Städte & Marker', lAnnot: 'Karten-Erklärungen',
+      lClouds: 'Wolken & Atmosphäre', lCities: 'Städte & Marker', lAurora: 'Polarlichter (Aurora)', lCurrents: 'Wind- & Meeresströmungen', lGlint: 'Nachtlichter & Sonnenglanz', lAnnot: 'Karten-Erklärungen',
       histSection: 'Historische Orloj-Ebenen', lPlanets: '7 Klassische Planeten',
       lDragon: 'Drachenzeiger (Finsternisse)', lBabylon: 'Babylonische Stunden',
       lBohemian: 'Altböhmische Zeit', lLatin: 'Lateinische Zonen',
@@ -1956,7 +1968,7 @@
       grpCore: 'Núcleo y Mecanismo', grpMap: 'Mapa y Navegación',
       lOrloj: 'Esfera y Manecillas Orloj', lDegrees: 'Anillo de Grados (0°–360°)', lZodiac: 'Anillo Zodiacal', lStars: 'Constelaciones y Estrellas',
       lTerm: 'Sombra Día/Noche', lGrid: 'Cuadrícula Lat/Lon', lTz: 'Zonas Horarias (UTC)',
-      lClouds: 'Nubes y Atmósfera', lCities: 'Ciudades y Marcadores', lAnnot: 'Explicaciones en Mapa',
+      lClouds: 'Nubes y Atmósfera', lCities: 'Ciudades y Marcadores', lAurora: 'Auroras Polares', lCurrents: 'Vientos y Corrientes', lGlint: 'Luces Nocturnas y Brillo Solar', lAnnot: 'Explicaciones en Mapa',
       histSection: 'Capas Históricas Orloj', lPlanets: '7 Planetas Clásicos',
       lDragon: 'Manecilla Dragón (Eclipses)', lBabylon: 'Horas Babilónicas',
       lBohemian: 'Hora Bohemia Antigua', lLatin: 'Zonas Latinas (Ortus)',
@@ -2063,7 +2075,7 @@
       grpCore: 'Cœur & Mécanisme', grpMap: 'Carte & Navigation',
       lOrloj: 'Cadran & Aiguilles Orloj', lDegrees: 'Cercle Gradué (0°–360°)', lZodiac: 'Anneau Zodiacal', lStars: 'Constellations & Étoiles',
       lTerm: 'Ombre Jour/Nuit', lGrid: 'Grille Lat/Lon', lTz: 'Fuseaux Horaires (UTC)',
-      lClouds: 'Nuages & Atmosphère', lCities: 'Villes & Repères', lAnnot: 'Explications sur Carte',
+      lClouds: 'Nuages & Atmosphère', lCities: 'Villes & Repères', lAurora: 'Aurores Polaires', lCurrents: 'Vents & Courants Marins', lGlint: 'Lumières Nocturnes & Reflet', lAnnot: 'Explications sur Carte',
       histSection: 'Calques Historiques Orloj', lPlanets: '7 Planètes Classiques',
       lDragon: 'Aiguille Dragon (Éclipses)', lBabylon: 'Heures Babyloniennes',
       lBohemian: 'Heure Bohémienne', lLatin: 'Zones Latines (Ortus)',
@@ -2170,7 +2182,7 @@
       grpCore: 'Jádro & Strojek', grpMap: 'Mapa & Navigace',
       lOrloj: 'Ciferník a ručičky Orloje', lDegrees: 'Stupňový kruh (0°–360°)', lZodiac: 'Zvěrokruhový prstenec', lStars: 'Souhvězdí a hvězdy',
       lTerm: 'Stín dne a noci', lGrid: 'Zeměpisná síť', lTz: 'Časová pásma (UTC)',
-      lClouds: 'Oblaka a atmosféra', lCities: 'Města a body', lAnnot: 'Popisky na mapě',
+      lClouds: 'Oblaka a atmosféra', lCities: 'Města a body', lAurora: 'Polární záře (Aurora)', lCurrents: 'Větry a oceánské proudy', lGlint: 'Noční světla a sluneční lesk', lAnnot: 'Popisky na mapě',
       histSection: 'Historické vrstvy Orloje', lPlanets: '7 klasických planet',
       lDragon: 'Dračí ručička (Zatmění)', lBabylon: 'Babylonské hodiny',
       lBohemian: 'Staročeský čas', lLatin: 'Latinské zóny (Ortus)',
@@ -2535,6 +2547,9 @@
     timezones: true,
     clouds: false,
     cities: true,
+    aurora: true,
+    currents: true,
+    glint: true,
     annotations: false,
     planets: false,
     dragon: false,
@@ -2819,6 +2834,94 @@
     const p = latLonToDisc(lat, lon, 1);
     return { x: p.x, y: p.y, lat, lon, w };
   });
+
+  // --- Precomputed Living Earth Data (deterministic, allocation-free) ---
+  const WIND_STREAMS = (() => {
+    let seed = 13379;
+    const rnd = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    const belts = [
+      { count: 10, latMin: 74, latMax: 81, dir: -1, spdMin: 5.5, spdMax: 8.5, lenMin: 18, lenMax: 26, ampMin: 1.0, ampMax: 1.8, width: 0.9, alpha: 0.24 },
+      { count: 16, latMin: 38, latMax: 56, dir: 1, spdMin: 8.5, spdMax: 13.5, lenMin: 20, lenMax: 30, ampMin: 2.2, ampMax: 3.8, width: 1.15, alpha: 0.28 },
+      { count: 14, latMin: 8, latMax: 23, dir: -1, spdMin: 6.5, spdMax: 10.5, lenMin: 16, lenMax: 24, ampMin: 0.8, ampMax: 1.8, width: 1.0, alpha: 0.22 },
+      { count: 14, latMin: -23, latMax: -8, dir: -1, spdMin: 6.5, spdMax: 10.5, lenMin: 16, lenMax: 24, ampMin: 0.8, ampMax: 1.8, width: 1.0, alpha: 0.20 },
+      { count: 12, latMin: -57, latMax: -42, dir: 1, spdMin: 9.0, spdMax: 13.0, lenMin: 18, lenMax: 28, ampMin: 1.4, ampMax: 2.6, width: 1.1, alpha: 0.24 }
+    ];
+    const out = [];
+    for (const b of belts) {
+      for (let i = 0; i < b.count; i++) {
+        out.push({
+          lat: b.latMin + rnd() * (b.latMax - b.latMin),
+          lon0: (i / b.count) * 360 + rnd() * (360 / b.count),
+          dir: b.dir,
+          speed: b.spdMin + rnd() * (b.spdMax - b.spdMin),
+          len: b.lenMin + rnd() * (b.lenMax - b.lenMin),
+          amp: b.ampMin + rnd() * (b.ampMax - b.ampMin),
+          freq: 2 + Math.floor(rnd() * 3),
+          phase: rnd() * Math.PI * 2,
+          lifeSpeed: 0.10 + rnd() * 0.12,
+          lifeOffset: rnd(),
+          width: b.width,
+          alpha: b.alpha
+        });
+      }
+    }
+    return out;
+  })();
+
+  const OCEAN_CURRENTS = (() => {
+    const resampleCatmull = (ctrl, samples = 28, closed = false) => {
+      const n = ctrl.length;
+      const getPt = idx => {
+        if (closed) return ctrl[(idx + n) % n];
+        return ctrl[Math.max(0, Math.min(n - 1, idx))];
+      };
+      const pts = [];
+      const segs = closed ? n : n - 1;
+      for (let i = 0; i < samples; i++) {
+        const f = (i / (closed ? samples : samples - 1)) * segs;
+        const idx = Math.min(segs - 1, Math.floor(f));
+        const u = f - idx;
+        const u2 = u * u, u3 = u2 * u;
+        const p0 = getPt(idx - 1), p1 = getPt(idx), p2 = getPt(idx + 1), p3 = getPt(idx + 2);
+        const lat = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3);
+        const lon = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3);
+        const d = latLonToDisc(lat, lon, 1);
+        pts.push({ x: d.x, y: d.y });
+      }
+      return pts;
+    };
+    const accCtrl = [];
+    for (let i = 0; i < 36; i++) accCtrl.push([-56.5 + Math.sin(i * 0.7) * 1.6, i * 10]);
+    const specs = [
+      { ctrl: [[25, -80], [31, -77], [37, -71], [43, -55], [50, -34], [58, -14], [65, 4]], warm: true, speed: 0.14, count: 3, frac: 0.20 },
+      { ctrl: [[16, 125], [24, 123], [33, 137], [39, 153], [42, 175], [43, 205]], warm: true, speed: 0.13, count: 3, frac: 0.19 },
+      { ctrl: [[15, -22], [14, -42], [15, -62], [20, -75]], warm: true, speed: 0.15, count: 2, frac: 0.22 },
+      { ctrl: [[12, -108], [11, -140], [11, -172], [12, -204], [15, -230]], warm: true, speed: 0.11, count: 3, frac: 0.16 },
+      { ctrl: [[-6, -84], [-9, -118], [-11, -152], [-13, -186], [-16, -205]], warm: false, speed: 0.11, count: 3, frac: 0.16 },
+      { ctrl: [[-14, 44], [-23, 37], [-32, 29], [-37, 19]], warm: true, speed: 0.15, count: 2, frac: 0.22 },
+      { ctrl: [[-9, -33], [-18, -37], [-26, -44], [-36, -51]], warm: true, speed: 0.14, count: 2, frac: 0.22 },
+      { ctrl: accCtrl, warm: false, speed: 0.055, count: 4, frac: 0.11, closed: true }
+    ];
+    return specs.map(s => ({
+      pts: resampleCatmull(s.ctrl, s.closed ? 72 : 30, Boolean(s.closed)),
+      warm: s.warm,
+      speed: s.speed,
+      count: s.count,
+      frac: s.frac,
+      closed: Boolean(s.closed)
+    }));
+  })();
+
+  const SOLAR_GLINT_SPARKLES = Array.from({ length: 14 }, (_, i) => ({
+    ang: i * 2.399963,
+    rad: 0.025 + ((i * 37) % 100) / 100 * 0.135,
+    spd: 0.9 + (i % 5) * 0.34,
+    ph: i * 1.17,
+    size: 1.4 + (i % 3) * 0.75
+  }));
 
   // --- Coordinate Helpers ---
   // Azimuthal Equidistant centered on North Pole (90°N).
@@ -3281,29 +3384,236 @@
     }
   }
 
-  function drawNightCityLights(R, astro) {
+  function drawNightCityLights(R, astro, tSec = 0) {
     ctx.save();
     for (let i = 0; i < NIGHT_LIGHTS.length; i++) {
       const pt = NIGHT_LIGHTS[i];
       const alt = solarAltitudeDeg(pt.lat, pt.lon, astro.decl, astro.sunLon);
       if (alt >= -2) continue;
-      const k = Math.min(1, (-alt - 2) / 10) * pt.w;
+      const twinkle = 0.72 + 0.28 * Math.sin(tSec * (1.35 + (i % 7) * 0.34) + i * 2.39996);
+      const k = Math.min(1, (-alt - 2) / 10) * pt.w * twinkle;
       const x = pt.x * R;
       const y = pt.y * R;
-      const haloR = 2.6 + pt.w * 2.4;
+      const haloR = (2.8 + pt.w * 2.6) * (pt.w >= 1.15 ? 1.22 : 1);
       const g = ctx.createRadialGradient(x, y, 0.1, x, y, haloR);
-      g.addColorStop(0, `rgba(255, 228, 152, ${(0.32 * k).toFixed(3)})`);
-      g.addColorStop(0.45, `rgba(255, 192, 88, ${(0.14 * k).toFixed(3)})`);
+      g.addColorStop(0, `rgba(255, 228, 152, ${(0.36 * k).toFixed(3)})`);
+      g.addColorStop(0.45, `rgba(255, 192, 88, ${(0.16 * k).toFixed(3)})`);
       g.addColorStop(1, 'rgba(255, 175, 64, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(x, y, haloR, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = `rgba(255, 242, 198, ${(0.62 * k).toFixed(3)})`;
+      ctx.fillStyle = `rgba(255, 245, 206, ${(0.72 * k).toFixed(3)})`;
       ctx.beginPath();
-      ctx.arc(x, y, 0.8 + pt.w * 0.45, 0, Math.PI * 2);
+      ctx.arc(x, y, 0.85 + pt.w * 0.45, 0, Math.PI * 2);
       ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawSolarGlint(R, astro, tSec) {
+    const s = latLonToDisc(astro.decl, astro.sunLon, R);
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+
+    const glowR = R * 0.25 * (1 + 0.04 * Math.sin(tSec * 1.4));
+    const g = ctx.createRadialGradient(s.x, s.y, R * 0.01, s.x, s.y, glowR);
+    g.addColorStop(0, 'rgba(255, 244, 198, 0.22)');
+    g.addColorStop(0.42, 'rgba(255, 214, 128, 0.08)');
+    g.addColorStop(1, 'rgba(255, 200, 100, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, glowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let i = 0; i < SOLAR_GLINT_SPARKLES.length; i++) {
+      const sp = SOLAR_GLINT_SPARKLES[i];
+      const spark = Math.pow(Math.max(0, Math.sin(tSec * sp.spd + sp.ph)), 4);
+      if (spark < 0.06) continue;
+      const ang = sp.ang + Math.sin(tSec * 0.25 + sp.ph) * 0.12;
+      const rr = sp.rad * R * (0.94 + 0.08 * Math.cos(tSec * 0.6 + sp.ph));
+      const sx = s.x + Math.cos(ang) * rr;
+      const sy = s.y + Math.sin(ang) * rr;
+      const sr = sp.size * (0.7 + spark * 0.9);
+      ctx.fillStyle = `rgba(255, 250, 224, ${(spark * 0.55).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - sr * 1.8);
+      ctx.lineTo(sx + sr * 0.42, sy - sr * 0.42);
+      ctx.lineTo(sx + sr * 1.8, sy);
+      ctx.lineTo(sx + sr * 0.42, sy + sr * 0.42);
+      ctx.lineTo(sx, sy + sr * 1.8);
+      ctx.lineTo(sx - sr * 0.42, sy + sr * 0.42);
+      ctx.lineTo(sx - sr * 1.8, sy);
+      ctx.lineTo(sx - sr * 0.42, sy - sr * 0.42);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawAuroraOvals(R, astro, tSec) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.lineCap = 'round';
+    const ovals = [
+      { baseLat: 69.5, segs: 72, haloW: R * 0.024, coreW: R * 0.0085, amp: 1.35, phaseShift: 0 },
+      { baseLat: -68.5, segs: 96, haloW: R * 0.017, coreW: R * 0.0065, amp: 1.1, phaseShift: 2.1 }
+    ];
+    for (let o = 0; o < ovals.length; o++) {
+      const ov = ovals[o];
+      for (let i = 0; i < ov.segs; i++) {
+        const lon0 = (i / ov.segs) * 360;
+        const lon1 = ((i + 1) / ov.segs) * 360;
+        const lonRad0 = lon0 * Math.PI / 180;
+        const lonRad1 = lon1 * Math.PI / 180;
+        const alt = solarAltitudeDeg(ov.baseLat, (lon0 + lon1) * 0.5, astro.decl, astro.sunLon);
+        const nightK = Math.max(0, Math.min(1, (-alt - 1) / 14));
+        if (nightK < 0.02) continue;
+
+        const w0 = Math.sin(lonRad0 * 5 + tSec * 0.72 + ov.phaseShift) * ov.amp
+                 + Math.cos(lonRad0 * 9 - tSec * 1.12) * (ov.amp * 0.55)
+                 + Math.sin(lonRad0 * 13 + tSec * 0.45) * (ov.amp * 0.30);
+        const w1 = Math.sin(lonRad1 * 5 + tSec * 0.72 + ov.phaseShift) * ov.amp
+                 + Math.cos(lonRad1 * 9 - tSec * 1.12) * (ov.amp * 0.55)
+                 + Math.sin(lonRad1 * 13 + tSec * 0.45) * (ov.amp * 0.30);
+        const p0 = latLonToDisc(ov.baseLat + w0, lon0, R);
+        const p1 = latLonToDisc(ov.baseLat + w1, lon1, R);
+        const shimmer = 0.52 + 0.48 * Math.sin(lonRad0 * 6 - tSec * 1.55 + ov.phaseShift);
+
+        // Soft emerald-teal outer glow
+        ctx.strokeStyle = `rgba(46, 238, 174, ${(nightK * shimmer * 0.30).toFixed(3)})`;
+        ctx.lineWidth = ov.haloW;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+
+        // Bright emerald-to-violet ribbon core
+        const vMix = Math.max(0, Math.sin(lonRad0 * 4 + tSec * 0.85));
+        const cr = Math.round(76 + vMix * 80);
+        const cg = Math.round(255 - vMix * 137);
+        const cb = Math.round(196 + vMix * 59);
+        ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${(nightK * shimmer * 0.52).toFixed(3)})`;
+        ctx.lineWidth = ov.coreW;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+
+        // Subtle poleward curtain rays on bright northern crests
+        if (ov.baseLat > 0 && i % 3 === 0 && nightK * shimmer > 0.48) {
+          const rayLen = 0.014 * R;
+          const dist = Math.hypot(p0.x, p0.y) || 1;
+          const ux = -p0.x / dist;
+          const uy = -p0.y / dist;
+          ctx.strokeStyle = `rgba(116, 232, 224, ${(0.24 * nightK * shimmer).toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.8, R * 0.004);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p0.x + ux * rayLen, p0.y + uy * rayLen);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawLivingCurrents(R, astro, tSec) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 1. Animated planetary wind filaments
+    for (let i = 0; i < WIND_STREAMS.length; i++) {
+      const s = WIND_STREAMS[i];
+      const life = (tSec * s.lifeSpeed + s.lifeOffset) % 1;
+      const fade = Math.sin(life * Math.PI);
+      if (fade < 0.04) continue;
+
+      const headLon = s.lon0 + s.dir * tSec * s.speed;
+      const segs = 7;
+      let prev = null;
+      let tail = null;
+      let head = null;
+      ctx.beginPath();
+      for (let k = segs; k >= 0; k--) {
+        const frac = k / segs;
+        const lon = headLon - s.dir * s.len * frac;
+        const lonRad = lon * Math.PI / 180;
+        const lat = s.lat + Math.sin(lonRad * s.freq + s.phase + tSec * 0.25) * s.amp;
+        const pt = latLonToDisc(lat, lon, R);
+        if (k === segs) {
+          tail = pt;
+          ctx.moveTo(pt.x, pt.y);
+        } else {
+          ctx.lineTo(pt.x, pt.y);
+        }
+        if (k === 0) head = pt;
+        prev = pt;
+      }
+      if (!tail || !head) continue;
+      const grad = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+      grad.addColorStop(0, 'rgba(178, 226, 255, 0)');
+      grad.addColorStop(0.65, `rgba(178, 226, 255, ${(s.alpha * fade * 0.72).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(210, 240, 255, ${(s.alpha * fade).toFixed(3)})`);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = s.width;
+      ctx.stroke();
+    }
+
+    // 2. Flowing major ocean currents (Gulf Stream, Kuroshio, Equatorial, Agulhas, ACC)
+    for (let i = 0; i < OCEAN_CURRENTS.length; i++) {
+      const cur = OCEAN_CURRENTS[i];
+      const pts = cur.pts;
+      const n = pts.length;
+      const baseRGB = cur.warm ? '92, 232, 212' : '96, 204, 248';
+      const trailLen = Math.max(3, Math.round(n * cur.frac));
+      for (let c = 0; c < cur.count; c++) {
+        const u = (tSec * cur.speed + c / cur.count) % 1;
+        const fade = cur.closed ? 0.85 : Math.sin(u * Math.PI);
+        if (fade < 0.05) continue;
+        const headIdx = cur.closed ? u * n : u * (n + trailLen - 1);
+        const steps = 10;
+        let first = null, last = null;
+        ctx.beginPath();
+        let moved = false;
+        for (let k = steps; k >= 0; k--) {
+          let idxF = headIdx - (k / steps) * trailLen;
+          if (cur.closed) {
+            idxF = ((idxF % n) + n) % n;
+          } else if (idxF < 0 || idxF > n - 1) {
+            continue;
+          }
+          const i0 = Math.floor(idxF) % n;
+          const i1 = (i0 + 1) % n;
+          const f = idxF - Math.floor(idxF);
+          const x = (pts[i0].x + (pts[i1].x - pts[i0].x) * f) * R;
+          const y = (pts[i0].y + (pts[i1].y - pts[i0].y) * f) * R;
+          if (!moved) {
+            ctx.moveTo(x, y);
+            first = { x, y };
+            moved = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+          last = { x, y };
+        }
+        if (!moved || !first || !last) continue;
+        const cg = ctx.createLinearGradient(first.x, first.y, last.x, last.y);
+        cg.addColorStop(0, `rgba(${baseRGB}, 0)`);
+        cg.addColorStop(0.7, `rgba(${baseRGB}, ${(0.42 * fade).toFixed(3)})`);
+        cg.addColorStop(1, `rgba(${baseRGB}, ${(0.72 * fade).toFixed(3)})`);
+        ctx.strokeStyle = cg;
+        ctx.lineWidth = cur.warm ? 1.55 : 1.3;
+        ctx.stroke();
+
+        // Luminous head dot
+        ctx.fillStyle = `rgba(${baseRGB}, ${(0.78 * fade).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(last.x, last.y, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.restore();
   }
@@ -3554,7 +3864,7 @@
       ctx.restore();
     }
 
-    // 7. Dynamic Day/Night Terminator Shadow & Nocturnal City Lights
+    // 7. Dynamic Day/Night Terminator Shadow & Living Earth Effects
     if (state.layers.terminator) {
       updateTerminatorTexture(astro.decl, astro.sunLon, fastPlayback);
       ctx.save();
@@ -3568,10 +3878,25 @@
       ctx.drawImage(dayLightCanvas, -R, -R, R * 2, R * 2);
       ctx.restore();
       ctx.drawImage(termCanvas, -R, -R, R * 2, R * 2);
-      drawNightCityLights(R, astro);
     }
 
-    // 7b. Solar Eclipse Umbra & Penumbra Shadow on Map (coupled to Dragon Hand layer)
+    // 7a. Living Wind & Ocean Currents
+    if (state.layers.currents) {
+      drawLivingCurrents(R, astro, tSec);
+    }
+
+    // 7b. Undulating Aurora Borealis & Australis (night side)
+    if (state.layers.aurora) {
+      drawAuroraOvals(R, astro, tSec);
+    }
+
+    // 7c. Twinkling Nocturnal City Lights & Subsolar Glint
+    if (state.layers.glint && state.layers.terminator) {
+      drawSolarGlint(R, astro, tSec);
+      drawNightCityLights(R, astro, tSec);
+    }
+
+    // 7d. Solar Eclipse Umbra & Penumbra Shadow on Map (coupled to Dragon Hand layer)
     if (state.layers.dragon && astro.eclipseStatus === 'solar') {
       drawSolarEclipseShadow(R, astro);
     }
@@ -5681,6 +6006,9 @@
     'chk-timezones': 'timezones',
     'chk-clouds': 'clouds',
     'chk-cities': 'cities',
+    'chk-aurora': 'aurora',
+    'chk-currents': 'currents',
+    'chk-glint': 'glint',
     'chk-annotations': 'annotations',
     'chk-planets': 'planets',
     'chk-dragon': 'dragon',
