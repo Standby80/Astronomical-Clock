@@ -1278,7 +1278,7 @@
         </label>
         <label class="layer-row">
           <span data-i18n="lZodiac">Zodiakring</span>
-          <input type="checkbox" id="chk-zodiac" checked />
+          <input type="checkbox" id="chk-zodiac" />
         </label>
         <label class="layer-row">
           <span data-i18n="lStars">Stjärnbilder &amp; stjärnor</span>
@@ -1290,7 +1290,7 @@
         </label>
         <label class="layer-row">
           <span data-i18n="lClouds">Moln &amp; atmosfär</span>
-          <input type="checkbox" id="chk-clouds" checked />
+          <input type="checkbox" id="chk-clouds" />
         </label>
       </div>
     </div>
@@ -1307,7 +1307,7 @@
         </label>
         <label class="layer-row">
           <span data-i18n="lTz">Tidszoner (UTC)</span>
-          <input type="checkbox" id="chk-timezones" />
+          <input type="checkbox" id="chk-timezones" checked />
         </label>
         <label class="layer-row">
           <span data-i18n="lCities">Stadsnamn &amp; markörer</span>
@@ -1348,15 +1348,15 @@
         </label>
         <label class="layer-row">
           <span data-i18n="lWinds">Vindros &amp; portolanlinjer</span>
-          <input type="checkbox" id="chk-winds" />
+          <input type="checkbox" id="chk-winds" checked />
         </label>
         <label class="layer-row">
           <span data-i18n="lAncient">Forntida platser</span>
-          <input type="checkbox" id="chk-ancient" />
+          <input type="checkbox" id="chk-ancient" checked />
         </label>
         <label class="layer-row">
           <span data-i18n="lHistCal">Historiska kalendrar</span>
-          <input type="checkbox" id="chk-histcal" />
+          <input type="checkbox" id="chk-histcal" checked />
         </label>
       </div>
     </div>
@@ -1364,11 +1364,11 @@
 </aside>
 
 <!-- Left: Historical & Religious Calendars Panel -->
-<aside id="hud-calendars" class="hud-panel" aria-label="Historiska och religiösa kalendrar">
+<aside id="hud-calendars" class="hud-panel open" aria-label="Historiska och religiösa kalendrar">
   <div class="cal-head">
     <span class="panel-title" data-i18n="calPanelTitle">📅 Historiska Kalendrar</span>
     <div class="cal-head-actions">
-      <button id="btn-cal-fmt" type="button" data-i18n="calShort" title="Växla mellan kort och långt datumformat">Kort</button>
+      <button id="btn-cal-fmt" class="long" type="button" data-i18n="calLong" title="Växla mellan kort och långt datumformat">Långt</button>
       <button class="guide-close" id="btn-cal-close" style="width:24px;height:24px;font-size:12px;" aria-label="Stäng">✕</button>
     </div>
   </div>
@@ -2481,12 +2481,12 @@
   const DEFAULT_LAYERS = {
     orloj: true,
     degrees: true,
-    zodiac: true,
+    zodiac: false,
     stars: true,
     terminator: true,
     grid: true,
-    timezones: false,
-    clouds: true,
+    timezones: true,
+    clouds: false,
     cities: true,
     annotations: false,
     planets: false,
@@ -2494,8 +2494,8 @@
     babylon: false,
     bohemian: false,
     latin: false,
-    winds: false,
-    ancient: false
+    winds: true,
+    ancient: true
   };
 
   // --- State ---
@@ -2517,7 +2517,7 @@
     simTime: new Date(),
 
     // Calendar UI
-    calLongFormat: false,
+    calLongFormat: true,
 
     // Zen / Screensaver mode
     zenMode: false,
@@ -3661,9 +3661,10 @@
       targetCtx.lineTo(cos * outerR, sin * outerR);
       targetCtx.stroke();
 
-      // 24-hour number (inner band)
+      // 24-hour number (inner band — nudged slightly outward when Degree Ring is active)
+      const h24R = state.layers.degrees ? R * 1.084 : R * 1.058;
       targetCtx.save();
-      targetCtx.translate(cos * (R * 1.058), sin * (R * 1.058));
+      targetCtx.translate(cos * h24R, sin * h24R);
       targetCtx.rotate(angle + Math.PI / 2);
       targetCtx.fillStyle = 'rgba(212, 175, 55, 0.85)';
       targetCtx.font = `500 ${Math.max(8, R * 0.036)}px "JetBrains Mono", monospace`;
@@ -3701,26 +3702,26 @@
   // --- Discrete Precision Degree Ring (0°–360°) between Earth Disc and 24h Scale ---
   function drawDegreeRing(R) {
     const innerR = R * 1.003;
-    const outerR = R * 1.039;
-    const labelR = R * 1.028;
+    const outerR = R * 1.054;
+    const labelR = R * 1.037;
 
     ctx.save();
 
-    // Subtle engraved dark collar separating ticks from underlying hour spokes
-    ctx.fillStyle = 'rgba(11, 13, 20, 0.78)';
+    // Dark engraved collar separating degree ticks & labels from underlying hour spokes
+    ctx.fillStyle = 'rgba(10, 12, 19, 0.88)';
     ctx.beginPath();
     ctx.arc(0, 0, outerR, 0, Math.PI * 2);
     ctx.arc(0, 0, innerR, 0, Math.PI * 2, true);
     ctx.fill();
 
     // Hairline brass boundary below the 24-hour ring
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.30)';
-    ctx.lineWidth = 0.65;
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.36)';
+    ctx.lineWidth = 0.8;
     ctx.beginPath();
     ctx.arc(0, 0, outerR, 0, Math.PI * 2);
     ctx.stroke();
 
-    const fontSize = Math.max(5.8, R * 0.022);
+    const fontSize = Math.max(8.5, R * 0.030);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
@@ -3734,19 +3735,19 @@
       const isTen = deg % 10 === 0;
 
       let r0 = innerR;
-      let r1 = R * 1.010;
+      let r1 = R * 1.011;
       if (isZodiac) {
-        r0 = R * 0.995;
-        r1 = R * 1.016;
-        ctx.strokeStyle = isCardinal ? 'rgba(245, 215, 127, 0.80)' : 'rgba(225, 190, 96, 0.62)';
-        ctx.lineWidth = isCardinal ? 1.2 : 1.0;
+        r0 = R * 0.996;
+        r1 = R * 1.021;
+        ctx.strokeStyle = isCardinal ? 'rgba(245, 215, 127, 0.88)' : 'rgba(232, 196, 102, 0.72)';
+        ctx.lineWidth = isCardinal ? 1.3 : 1.05;
       } else if (isTen) {
-        r1 = R * 1.016;
-        ctx.strokeStyle = 'rgba(212, 175, 55, 0.46)';
-        ctx.lineWidth = 0.75;
+        r1 = R * 1.017;
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.56)';
+        ctx.lineWidth = 0.85;
       } else {
-        ctx.strokeStyle = 'rgba(212, 175, 55, 0.28)';
-        ctx.lineWidth = 0.55;
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.34)';
+        ctx.lineWidth = 0.65;
       }
 
       ctx.beginPath();
@@ -3754,12 +3755,14 @@
       ctx.lineTo(cos * r1, sin * r1);
       ctx.stroke();
 
-      // Discrete muted-gold degree labels every 30° (upright across the full circle in 2D/3D/Zen)
+      // Clear muted-gold degree labels every 30° (upright across the full circle in 2D/3D/Zen)
       if (isZodiac) {
         ctx.save();
         ctx.translate(cos * labelR, sin * labelR);
         ctx.rotate(uprightTangentAngle(angle, state.rot));
-        ctx.fillStyle = isCardinal ? 'rgba(224, 192, 114, 0.74)' : 'rgba(196, 165, 92, 0.52)';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+        ctx.shadowBlur = 2;
+        ctx.fillStyle = isCardinal ? 'rgba(248, 224, 152, 0.92)' : 'rgba(224, 192, 118, 0.78)';
         ctx.font = `${isCardinal ? 600 : 500} ${fontSize}px "JetBrains Mono", monospace`;
         ctx.fillText(`${deg}°`, 0, 0);
         ctx.restore();
@@ -5647,12 +5650,14 @@
       const el = document.getElementById(id);
       if (el) el.checked = Boolean(state.layers[key]);
     }
+    orlojDialDirty = true;
     staticDiscDirty = true;
   }
 
   for (const [id, key] of Object.entries(layerMap)) {
     document.getElementById(id).addEventListener('change', e => {
       state.layers[key] = e.target.checked;
+      if (key === 'degrees') orlojDialDirty = true;
       if (STATIC_CACHE_KEYS.has(key)) staticDiscDirty = true;
       scheduleURLSync();
     });
@@ -5661,7 +5666,10 @@
   document.getElementById('btn-layers-default').addEventListener('click', () => {
     Object.assign(state.layers, DEFAULT_LAYERS);
     applyLayersToCheckboxes();
-    setHistCalOpen(false);
+    state.calLongFormat = true;
+    btnCalFmt.classList.add('long');
+    btnCalFmt.textContent = t().calLong;
+    setHistCalOpen(true);
     scheduleURLSync();
   });
   document.getElementById('btn-layers-clear').addEventListener('click', () => {
@@ -5866,8 +5874,8 @@
     }
     const activeLayerKeys = Object.keys(state.layers).filter(k => state.layers[k]);
     params.set('layers', activeLayerKeys.join(','));
-    if (hudCalendars.classList.contains('open')) params.set('cal', '1');
-    if (state.calLongFormat) params.set('calfmt', 'long');
+    params.set('cal', hudCalendars.classList.contains('open') ? '1' : '0');
+    params.set('calfmt', state.calLongFormat ? 'long' : 'short');
     if (state.zenMode) params.set('zen', '1');
     params.set('v', state.tilt3D ? '3d' : '2d');
     if (Math.abs(state.targetZoom - 1) > 0.01) params.set('z', state.targetZoom.toFixed(2));
@@ -5922,14 +5930,22 @@
         applyLayersToCheckboxes();
       }
 
-      if (params.get('calfmt') === 'long') state.calLongFormat = true;
+      const calfmt = params.get('calfmt');
+      if (calfmt === 'long') state.calLongFormat = true;
+      else if (calfmt === 'short') state.calLongFormat = false;
       if (params.get('zen') === '1') {
         state.zenMode = true;
         document.body.classList.add('zen-mode');
         btnZen.classList.add('active');
         btnZen.setAttribute('aria-pressed', 'true');
       }
-      if (params.get('cal') === '1') {
+      const calParam = params.get('cal');
+      if (calParam === '0') {
+        hudCalendars.classList.remove('open');
+        chkHistCal.checked = false;
+        btnCalToggle.style.borderColor = '';
+        btnCalToggle.style.color = '';
+      } else if (calParam === '1') {
         hudCalendars.classList.add('open');
         chkHistCal.checked = true;
         btnCalToggle.style.borderColor = 'var(--gold-bright)';
@@ -6097,6 +6113,7 @@
   });
 
   // Load URL state, apply language, sync HUD synchronously, start progressive vector map & animation loop
+  setHistCalOpen(true);
   loadStateFromURL();
   applyLanguage(currentLang);
   updateHUD(getAstro(state.simTime));
