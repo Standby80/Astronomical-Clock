@@ -4276,7 +4276,7 @@
     targetCtx.arc(0, 0, midR, 0, Math.PI * 2);
     targetCtx.stroke();
 
-    // 24 Hour Ticks, Roman Numerals (I-XII twice) & 24h Arabic Scale
+    // 24 Hour Ticks & 24h Arabic Scale
     // 12:00 UTC is at bottom (+π/2, Prime Meridian), 00:00 UTC at top (-π/2)
     for (let h = 0; h < 24; h++) {
       // At h=12 -> angle = +π/2 (bottom); h increases clockwise
@@ -4302,18 +4302,6 @@
       targetCtx.textAlign = 'center';
       targetCtx.textBaseline = 'middle';
       targetCtx.fillText(String(h).padStart(2, '0'), 0, 0);
-      targetCtx.restore();
-
-      // Roman numeral I-XII twice (outer band, inspired by Prague Orloj)
-      const roman = ROMAN_12[h % 12];
-      targetCtx.save();
-      targetCtx.translate(cos * (R * 1.172), sin * (R * 1.172));
-      targetCtx.rotate(angle + Math.PI / 2);
-      targetCtx.fillStyle = h % 12 === 0 ? '#fff0b3' : '#e6c567';
-      targetCtx.font = `700 ${Math.max(10, R * 0.048)}px "Cinzel", Georgia, serif`;
-      targetCtx.textAlign = 'center';
-      targetCtx.textBaseline = 'middle';
-      targetCtx.fillText(roman, 0, 0);
       targetCtx.restore();
     }
 
