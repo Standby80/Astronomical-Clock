@@ -2570,6 +2570,10 @@
   termCanvas.width = 320;
   termCanvas.height = 320;
   const termCtx = termCanvas.getContext('2d');
+  const dayLightCanvas = document.createElement('canvas');
+  dayLightCanvas.width = 320;
+  dayLightCanvas.height = 320;
+  const dayLightCtx = dayLightCanvas.getContext('2d');
   let lastTermKey = '';
 
   const orlojDialCanvas = document.createElement('canvas');
@@ -2903,7 +2907,7 @@
     return `${String(Math.round(d) % 360).padStart(3, '0')}° ${t().dirs8[idx]}`;
   }
 
-  // Update cached 256x256 day/night terminator texture (throttled during fast playback)
+  // Update cached 320x320 day-illumination & night-terminator textures (throttled during fast playback)
   function updateTerminatorTexture(decl, sunLon, fastMode = false) {
     const step = fastMode ? 0.5 : 0.1;
     const qDecl = Math.round(decl / step) * step;
@@ -2916,6 +2920,8 @@
     const h = termCanvas.height;
     const imgData = termCtx.createImageData(w, h);
     const data = imgData.data;
+    const dayImgData = dayLightCtx.createImageData(w, h);
+    const dayData = dayImgData.data;
     const half = w / 2;
     const dRad = qDecl * Math.PI / 180;
     const sinD = Math.sin(dRad);
@@ -2930,6 +2936,7 @@
         const idx = (py * w + px) * 4;
         if (dist > 1.0) {
           data[idx + 3] = 0;
+          dayData[idx + 3] = 0;
           continue;
         }
         const latRad = (90 - dist * 180) * Math.PI / 180;
@@ -2937,27 +2944,40 @@
         const lonRad = Math.PI / 2 - theta;
         const sinAlt = Math.sin(latRad) * sinD + Math.cos(latRad) * cosD * Math.cos(lonRad - sunLonRad);
 
+        // Sunlit hemisphere luminance boost
+        if (sinAlt > -0.02) {
+          const edge = Math.max(0, Math.min(1, (sinAlt + 0.02) / 0.12));
+          const dayCurve = Math.pow(Math.max(0, Math.min(1, (sinAlt + 0.02) / 1.02)), 0.55);
+          dayData[idx]     = 255;
+          dayData[idx + 1] = Math.round(218 + 30 * dayCurve);
+          dayData[idx + 2] = Math.round(145 + 75 * dayCurve);
+          dayData[idx + 3] = Math.round((0.38 * edge + 0.62 * dayCurve) * 235);
+        } else {
+          dayData[idx + 3] = 0;
+        }
+
         // Realistic Golden Hour (+0°..+7°) -> Civil/Nautical Twilight -> Deep Night
         if (sinAlt < 0.12 && sinAlt >= 0) {
           // Subtle warm golden-hour sunlight band just above horizon
           const gPeak = Math.exp(-Math.pow((sinAlt - 0.045) / 0.042, 2));
           data[idx]     = 255;
-          data[idx + 1] = 182;
-          data[idx + 2] = 76;
-          data[idx + 3] = Math.round(gPeak * 44);
+          data[idx + 1] = 186;
+          data[idx + 2] = 78;
+          data[idx + 3] = Math.round(gPeak * 64);
         } else if (sinAlt < 0) {
-          const t = Math.max(0, Math.min(1, -sinAlt / 0.25));
+          const t = Math.max(0, Math.min(1, -sinAlt / 0.24));
           // Warm amber-rose twilight glow right below horizon fading smoothly to deep night indigo
-          const twilight = Math.exp(-Math.pow((sinAlt + 0.038) / 0.068, 2));
-          data[idx]     = Math.round(3 + twilight * 82);
-          data[idx + 1] = Math.round(6 + twilight * 30);
-          data[idx + 2] = Math.round(18 + twilight * 24);
-          data[idx + 3] = Math.round(48 + t * 140);
+          const twilight = Math.exp(-Math.pow((sinAlt + 0.036) / 0.065, 2));
+          data[idx]     = Math.round(2 + twilight * 104);
+          data[idx + 1] = Math.round(5 + twilight * 38);
+          data[idx + 2] = Math.round(16 + twilight * 20);
+          data[idx + 3] = Math.round(62 + t * 144);
         } else {
           data[idx + 3] = 0;
         }
       }
     }
+    dayLightCtx.putImageData(dayImgData, 0, 0);
     termCtx.putImageData(imgData, 0, 0);
   }
 
@@ -3485,6 +3505,16 @@
     // 7. Dynamic Day/Night Terminator Shadow & Nocturnal City Lights
     if (state.layers.terminator) {
       updateTerminatorTexture(astro.decl, astro.sunLon, fastPlayback);
+      ctx.save();
+      // 1) Boost land/ocean luminance on the sunlit side while keeping coastlines & relief crisp
+      ctx.globalCompositeOperation = 'overlay';
+      ctx.globalAlpha = 0.92;
+      ctx.drawImage(dayLightCanvas, -R, -R, R * 2, R * 2);
+      // 2) Add warm daylight lift so sunlit oceans & continents clearly stand out from night
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = 0.24;
+      ctx.drawImage(dayLightCanvas, -R, -R, R * 2, R * 2);
+      ctx.restore();
       ctx.drawImage(termCanvas, -R, -R, R * 2, R * 2);
       drawNightCityLights(R, astro);
     }
