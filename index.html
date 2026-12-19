@@ -779,6 +779,15 @@
     opacity: 1;
     transform: translateX(-50%) translateY(0);
   }
+  #share-toast.error {
+    background: rgba(58, 18, 22, 0.94);
+    border-color: rgba(255, 130, 115, 0.6);
+    color: #fecaca;
+  }
+  #btn-locate.loading {
+    opacity: 0.62;
+    cursor: wait;
+  }
 
   /* Historical & Religious Calendars Floating Panel */
   #hud-calendars {
@@ -1382,6 +1391,7 @@
   <button class="nav-btn" id="btn-zoom-in" title="Zooma in">+</button>
   <button class="nav-btn" id="btn-zoom-out" title="Zooma ut">−</button>
   <button class="nav-btn text-btn" id="btn-reset" title="Centrera på Polaris">✦</button>
+  <button class="nav-btn text-btn" id="btn-locate" title="Visa min plats på kartan">◎</button>
   <div class="nav-sep"></div>
   <button class="nav-btn text-btn" id="btn-zen" aria-pressed="false" title="Zen-läge / Skärmsläckare (Z)">◯</button>
   <button class="nav-btn text-btn" id="btn-help" aria-expanded="false" title="Visa styrning &amp; kortkommandon">?</button>
@@ -1565,6 +1575,10 @@
         { title: '2026 · Solförmörkelse Europa', note: '12 aug 2026 — Total solförmörkelse över Grönland, Island och norra Spanien.' }
       ],
       tipZen: 'Zen-läge / Skärmsläckare (Z)', zenExit: 'Avsluta Zen',
+      tipLocate: 'Visa min plats', myLocName: 'Min plats', myLocSub: 'Din nuvarande position',
+      locUnsupported: 'Platsfunktion stöds inte i denna webbläsare.',
+      locDenied: 'Platsbehörighet nekades.',
+      locUnavailable: 'Kunde inte hämta din position just nu.',
       ecSafe: '🐉 Drakvisare aktiv', ecSeason: '⚠ Förmörkelsesäsong',
       ecSolar: '☀ Solförmörkelse nära!', ecLunar: '☾ Månförmörkelse nära!',
       ecLabelSun: 'Sol–knut', ecLabelMoon: 'Måne–knut',
@@ -1655,6 +1669,10 @@
         { title: '2026 · Europe Solar Eclipse', note: 'Aug 12, 2026 — Total solar eclipse over Greenland, Iceland, and northern Spain.' }
       ],
       tipZen: 'Zen Mode / Screensaver (Z)', zenExit: 'Exit Zen',
+      tipLocate: 'Show my location', myLocName: 'My Location', myLocSub: 'Your current position',
+      locUnsupported: 'Geolocation is not supported by this browser.',
+      locDenied: 'Location permission denied.',
+      locUnavailable: 'Unable to determine your location right now.',
       ecSafe: '🐉 Dragon Hand active', ecSeason: '⚠ Eclipse season',
       ecSolar: '☀ Solar eclipse near!', ecLunar: '☾ Lunar eclipse near!',
       ecLabelSun: 'Sun–node', ecLabelMoon: 'Moon–node',
@@ -1745,6 +1763,10 @@
         { title: '2026 · Finsternis Europa', note: '12. Aug. 2026 — Totale Sonnenfinsternis über Grönland, Island und Nordspanien.' }
       ],
       tipZen: 'Zen-Modus / Bildschirmschoner (Z)', zenExit: 'Zen beenden',
+      tipLocate: 'Meinen Standort zeigen', myLocName: 'Mein Standort', myLocSub: 'Dein aktueller Standort',
+      locUnsupported: 'Standortbestimmung wird nicht unterstützt.',
+      locDenied: 'Standortzugriff verweigert.',
+      locUnavailable: 'Standort konnte derzeit nicht ermittelt werden.',
       ecSafe: '🐉 Drachenzeiger aktiv', ecSeason: '⚠ Finsternis-Saison',
       ecSolar: '☀ Sonnenfinsternis nahe!', ecLunar: '☾ Mondfinsternis nahe!',
       ecLabelSun: 'Sonne–Knoten', ecLabelMoon: 'Mond–Knoten',
@@ -1835,6 +1857,10 @@
         { title: '2026 · Eclipse en Europa', note: '12 ago 2026 — Eclipse solar total en Groenlandia, Islandia y norte de España.' }
       ],
       tipZen: 'Modo Zen / Salvapantallas (Z)', zenExit: 'Salir de Zen',
+      tipLocate: 'Mostrar mi ubicación', myLocName: 'Mi ubicación', myLocSub: 'Tu posición actual',
+      locUnsupported: 'La geolocalización no es compatible con este navegador.',
+      locDenied: 'Permiso de ubicación denegado.',
+      locUnavailable: 'No se pudo obtener tu ubicación en este momento.',
       ecSafe: '🐉 Dragón activo', ecSeason: '⚠ Temporada de eclipses',
       ecSolar: '☀ ¡Eclipse solar cercano!', ecLunar: '☾ ¡Eclipse lunar cercano!',
       ecLabelSun: 'Sol–nodo', ecLabelMoon: 'Luna–nodo',
@@ -1925,6 +1951,10 @@
         { title: '2026 · Éclipse en Europe', note: '12 août 2026 — Éclipse totale sur le Groenland, l’Islande et le nord de l’Espagne.' }
       ],
       tipZen: 'Mode Zen / Écran de veille (Z)', zenExit: 'Quitter Zen',
+      tipLocate: 'Afficher ma position', myLocName: 'Ma position', myLocSub: 'Votre position actuelle',
+      locUnsupported: 'La géolocalisation n’est pas prise en charge.',
+      locDenied: 'Autorisation de localisation refusée.',
+      locUnavailable: 'Impossible de déterminer votre position.',
       ecSafe: '🐉 Dragon actif', ecSeason: '⚠ Saison d’éclipses',
       ecSolar: '☀ Éclipse solaire proche !', ecLunar: '☾ Éclipse lunaire proche !',
       ecLabelSun: 'Soleil–nœud', ecLabelMoon: 'Lune–nœud',
@@ -2015,6 +2045,10 @@
         { title: '2026 · Zatmění Evropa', note: '12. srp. 2026 — Úplné zatmění nad Grónskem, Islandem a severním Španělskem.' }
       ],
       tipZen: 'Zen režim / Spořič (Z)', zenExit: 'Ukončit Zen',
+      tipLocate: 'Zobrazit mou polohu', myLocName: 'Moje poloha', myLocSub: 'Vaše aktuální poloha',
+      locUnsupported: 'Geolokace není v tomto prohlížeči podporována.',
+      locDenied: 'Přístup k poloze byl odepřen.',
+      locUnavailable: 'Polohu se nyní nepodařilo zjistit.',
       ecSafe: '🐉 Dračí ručička aktivní', ecSeason: '⚠ Období zatmění',
       ecSolar: '☀ Blízko zatmění Slunce!', ecLunar: '☾ Blízko zatmění Měsíce!',
       ecLabelSun: 'Slunce–uzel', ecLabelMoon: 'Měsíc–uzel',
@@ -2295,6 +2329,7 @@
   };
 
   function getPlaceLabel(city) {
+    if (city.isUserLocation) return { name: t().myLocName, sub: t().myLocSub };
     const entry = PLACE_I18N[city.name] && PLACE_I18N[city.name][currentLang];
     return entry ? { name: entry[0], sub: entry[1] } : { name: city.name, sub: city.sub };
   }
@@ -2349,6 +2384,7 @@
     // Interaction
     hoveredCity: null,
     pinnedCity: null,
+    userLocation: null,
     pointerX: 0,
     pointerY: 0
   };
@@ -2983,13 +3019,14 @@
       draw3DFirmamentScene(R, astro, tSec);
     }
 
-    // 11. Interactive City & Ancient Site Markers (single pass with collision-free labels)
+    // 11. Interactive City, Ancient Site & User Location Markers (single pass, 2D & 3D)
     screenCities = [];
     const activeMarkers = [];
     if (state.layers.cities) activeMarkers.push(...CITIES);
     if (state.layers.ancient) activeMarkers.push(...ANCIENT_SITES);
+    if (state.userLocation) activeMarkers.push(state.userLocation);
     if (activeMarkers.length > 0) {
-      drawAllMarkers(R, astro, activeMarkers);
+      drawAllMarkers(R, astro, activeMarkers, tSec);
     }
 
     // 11b. On-Map Educational Explanations / Annotations
@@ -4049,7 +4086,7 @@
   }
 
   // --- Interactive City & Ancient Site Markers (zoom decluttering + collision avoidance) ---
-  function drawAllMarkers(R, astro, list) {
+  function drawAllMarkers(R, astro, list, tSec = 0) {
     const projected = [];
     for (const city of list) {
       const d = latLonToDisc(city.lat, city.lon, R);
@@ -4062,9 +4099,29 @@
       const isDay = alt > 0;
       projected.push({ city, sx: s.x, sy: s.y, isHovered, isDay });
 
-      // Always draw marker dot/pyramid so hover & click work at all zoom levels
+      // Always draw marker dot/pyramid/beacon so hover & click work at all zoom levels
       ctx.save();
-      if (city.ancient) {
+      if (city.isUserLocation) {
+        const pulse = (Math.sin(tSec * 2.8) + 1) * 0.5;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 7 + pulse * 7, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(102, 227, 255, ${(0.58 - pulse * 0.42).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, isHovered ? 6 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#5ce6ff';
+        ctx.fill();
+        ctx.strokeStyle = '#07121f';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 2, 0, Math.PI * 2);
+        ctx.fillStyle = '#f2fdff';
+        ctx.fill();
+      } else if (city.ancient) {
         const sz = isHovered ? 6.5 : 5;
         ctx.fillStyle = isHovered ? '#fff4c4' : '#f0b849';
         ctx.strokeStyle = 'rgba(12, 10, 8, 0.92)';
@@ -4137,7 +4194,7 @@
       if (!chosen) continue;
 
       placedBoxes.push(chosen);
-      ctx.fillStyle = isHovered ? '#fff4c4' : (city.ancient ? '#f5d77f' : 'rgba(242, 237, 226, 0.9)');
+      ctx.fillStyle = isHovered ? '#fff4c4' : (city.isUserLocation ? '#8ef0ff' : (city.ancient ? '#f5d77f' : 'rgba(242, 237, 226, 0.9)'));
       ctx.fillText(placeName, chosen.x, chosen.y);
     }
     ctx.restore();
@@ -4529,7 +4586,7 @@
   const markerCard = document.getElementById('marker-card');
   function updateMarkerCard(astro) {
     const city = state.pinnedCity || state.hoveredCity;
-    if (!city || (!state.layers.cities && !state.layers.ancient)) {
+    if (!city || (!city.isUserLocation && !state.layers.cities && !state.layers.ancient)) {
       markerCard.classList.remove('visible', 'pinned');
       return;
     }
@@ -4557,7 +4614,8 @@
     document.getElementById('mc-alt').textContent = `${alt >= 0 ? '+' : ''}${alt.toFixed(1)}°`;
 
     // Local 24h Orloj solar curve & stats
-    const sKey = `${city.name}_${state.simTime.getUTCFullYear()}_${state.simTime.getUTCMonth()}_${state.simTime.getUTCDate()}`;
+    const sId = city.isUserLocation ? `${city.lat.toFixed(2)}_${city.lon.toFixed(2)}` : city.name;
+    const sKey = `${sId}_${state.simTime.getUTCFullYear()}_${state.simTime.getUTCMonth()}_${state.simTime.getUTCDate()}`;
     if (sKey !== lastSolarDayKey || !cachedSolarDay) {
       lastSolarDayKey = sKey;
       cachedSolarDay = computeCitySolarDay(city, state.simTime);
@@ -5118,9 +5176,17 @@
     }
   }
 
-  // Share button
+  // Toast helper & Share button
   const shareToast = document.getElementById('share-toast');
   let toastTimer = null;
+  function showToast(msg, isError = false, ms = 2400) {
+    shareToast.textContent = msg;
+    shareToast.classList.toggle('error', Boolean(isError));
+    shareToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => shareToast.classList.remove('show'), ms);
+  }
+
   document.getElementById('btn-share').addEventListener('click', async () => {
     syncURLStateNow();
     const url = window.location.href;
@@ -5141,10 +5207,45 @@
       try { document.execCommand('copy'); copied = true; } catch {}
       document.body.removeChild(ta);
     }
-    shareToast.textContent = t().shareCopied;
-    shareToast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => shareToast.classList.remove('show'), 2200);
+    showToast(t().shareCopied, false, 2200);
+  });
+
+  // My Location button (strictly opt-in on explicit click; never written to Share URL)
+  const btnLocate = document.getElementById('btn-locate');
+  btnLocate.addEventListener('click', () => {
+    if (!('geolocation' in navigator) || !navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
+      showToast(t().locUnsupported, true, 3200);
+      return;
+    }
+    btnLocate.classList.add('loading');
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        btnLocate.classList.remove('loading');
+        const lat = Number(pos.coords.latitude);
+        const lon = Number(pos.coords.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+          showToast(t().locUnavailable, true, 3200);
+          return;
+        }
+        state.userLocation = {
+          name: '__user__',
+          sub: '',
+          lat: Math.max(-90, Math.min(90, lat)),
+          lon: Math.max(-180, Math.min(180, lon)),
+          isUserLocation: true,
+          priority: 0
+        };
+        state.pinnedCity = state.userLocation;
+        lastSolarDayKey = '';
+        btnLocate.classList.add('active');
+      },
+      err => {
+        btnLocate.classList.remove('loading');
+        const msg = (err && err.code === 1) ? t().locDenied : t().locUnavailable;
+        showToast(msg, true, 3200);
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+    );
   });
 
   // --- Language Switcher ---
@@ -5171,6 +5272,7 @@
     btnRotateMode.title = tr.tipRotate;
     btnHelp.title = tr.tipHelp;
     btnZen.title = tr.tipZen;
+    btnLocate.title = tr.tipLocate;
     populateCapsules();
 
     guideGrid.innerHTML = tr.guideCards
