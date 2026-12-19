@@ -974,6 +974,19 @@
   }
   .mc-s-k { color: var(--text-muted); font-size: 9px; }
   .mc-s-v { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; color: var(--text-main); font-size: 10px; }
+  .mc-bearings {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(212, 175, 55, 0.14);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px 6px;
+    font-size: 9.5px;
+  }
+  #compass-btn.live-compass {
+    border-color: #5ce6ff;
+    box-shadow: 0 0 14px rgba(92, 230, 255, 0.36);
+  }
 
   /* Zen / Screensaver Mode */
   body.zen-mode #hud-header,
@@ -1378,11 +1391,16 @@
 
 <!-- Bottom-Right: Compass, 2D/3D Tilt, Rotate Mode, Zoom, Reset & Help -->
 <nav id="hud-nav" class="hud-panel" aria-label="Kartnavigering">
-  <button class="nav-btn" id="compass-btn" title="Återställ vy &amp; centrera på Polaris">
+  <button class="nav-btn" id="compass-btn" aria-pressed="false" title="Återställ rotation mot Polaris (0° N)">
     <svg id="compass-needle" viewBox="0 0 24 24" fill="none">
-      <polygon points="12,2 15,12 12,10 9,12" fill="#f5d77f" />
-      <polygon points="12,22 15,12 12,14 9,12" fill="#5b6680" />
-      <circle cx="12" cy="12" r="2" fill="#fff4cc" />
+      <circle cx="12" cy="12" r="10.5" stroke="rgba(245,215,127,0.28)" stroke-width="0.9" />
+      <line x1="12" y1="1" x2="12" y2="3" stroke="rgba(245,215,127,0.75)" stroke-width="1" />
+      <line x1="12" y1="21" x2="12" y2="23" stroke="rgba(147,157,181,0.55)" stroke-width="1" />
+      <line x1="1" y1="12" x2="3" y2="12" stroke="rgba(147,157,181,0.55)" stroke-width="1" />
+      <line x1="21" y1="12" x2="23" y2="12" stroke="rgba(147,157,181,0.55)" stroke-width="1" />
+      <polygon points="12,3.5 14.8,12 12,10.2 9.2,12" fill="#f5d77f" />
+      <polygon points="12,20.5 14.8,12 12,13.8 9.2,12" fill="#5b6680" />
+      <circle cx="12" cy="12" r="1.8" fill="#fff4cc" />
     </svg>
   </button>
   <button class="nav-btn text-btn" id="btn-tilt" title="Växla mellan 2D rakt uppifrån och 3D-perspektiv">3D</button>
@@ -1423,6 +1441,7 @@
     <svg id="mc-solar-svg" viewBox="0 0 220 54" aria-hidden="true"></svg>
     <div class="mc-solar-stats" id="mc-solar-stats"></div>
   </div>
+  <div class="mc-bearings" id="mc-bearings"></div>
   <div class="mc-note" data-i18n="mcNote">Modellnotis: Avståndet till Polaris följer azimutal skivgeometri, medan solhöjd &amp; terminator beräknas från sfärisk efemerid.</div>
 </div>
 
@@ -1579,6 +1598,15 @@
       locUnsupported: 'Platsfunktion stöds inte i denna webbläsare.',
       locDenied: 'Platsbehörighet nekades.',
       locUnavailable: 'Kunde inte hämta din position just nu.',
+      dirs8: ['N','NO','Ö','SO','S','SV','V','NV'],
+      mcBearingsTitle: 'Bäring (azimut)',
+      mcBearingSun: 'Sol', mcBearingMoon: 'Måne', mcBearingPolaris: 'Polaris',
+      tipCompassDesktop: 'Återställ rotation mot Polaris (0° N)',
+      tipCompassMobile: 'Växla Live-kompass (följer enhetens riktning)',
+      compassOn: 'Live-kompass aktiv', compassOff: 'Live-kompass avstängd',
+      compassDenied: 'Kompassbehörighet nekades.',
+      compassNoSensor: 'Ingen kompasssensor tillgänglig på enheten.',
+      compassReset: 'Rotation återställd mot Polaris (0° N)',
       ecSafe: '🐉 Drakvisare aktiv', ecSeason: '⚠ Förmörkelsesäsong',
       ecSolar: '☀ Solförmörkelse nära!', ecLunar: '☾ Månförmörkelse nära!',
       ecLabelSun: 'Sol–knut', ecLabelMoon: 'Måne–knut',
@@ -1673,6 +1701,15 @@
       locUnsupported: 'Geolocation is not supported by this browser.',
       locDenied: 'Location permission denied.',
       locUnavailable: 'Unable to determine your location right now.',
+      dirs8: ['N','NE','E','SE','S','SW','W','NW'],
+      mcBearingsTitle: 'Bearings (azimuth)',
+      mcBearingSun: 'Sun', mcBearingMoon: 'Moon', mcBearingPolaris: 'Polaris',
+      tipCompassDesktop: 'Reset rotation toward Polaris (0° N)',
+      tipCompassMobile: 'Toggle Live Compass (follows device heading)',
+      compassOn: 'Live Compass enabled', compassOff: 'Live Compass disabled',
+      compassDenied: 'Compass permission denied.',
+      compassNoSensor: 'No compass sensor available on this device.',
+      compassReset: 'Rotation reset toward Polaris (0° N)',
       ecSafe: '🐉 Dragon Hand active', ecSeason: '⚠ Eclipse season',
       ecSolar: '☀ Solar eclipse near!', ecLunar: '☾ Lunar eclipse near!',
       ecLabelSun: 'Sun–node', ecLabelMoon: 'Moon–node',
@@ -1767,6 +1804,15 @@
       locUnsupported: 'Standortbestimmung wird nicht unterstützt.',
       locDenied: 'Standortzugriff verweigert.',
       locUnavailable: 'Standort konnte derzeit nicht ermittelt werden.',
+      dirs8: ['N','NO','O','SO','S','SW','W','NW'],
+      mcBearingsTitle: 'Peilung (Azimut)',
+      mcBearingSun: 'Sonne', mcBearingMoon: 'Mond', mcBearingPolaris: 'Polaris',
+      tipCompassDesktop: 'Drehung auf Polaris zurücksetzen (0° N)',
+      tipCompassMobile: 'Live-Kompass umschalten',
+      compassOn: 'Live-Kompass aktiv', compassOff: 'Live-Kompass aus',
+      compassDenied: 'Kompasszugriff verweigert.',
+      compassNoSensor: 'Kein Kompasssensor auf diesem Gerät verfügbar.',
+      compassReset: 'Drehung auf Polaris zurückgesetzt (0° N)',
       ecSafe: '🐉 Drachenzeiger aktiv', ecSeason: '⚠ Finsternis-Saison',
       ecSolar: '☀ Sonnenfinsternis nahe!', ecLunar: '☾ Mondfinsternis nahe!',
       ecLabelSun: 'Sonne–Knoten', ecLabelMoon: 'Mond–Knoten',
@@ -1861,6 +1907,15 @@
       locUnsupported: 'La geolocalización no es compatible con este navegador.',
       locDenied: 'Permiso de ubicación denegado.',
       locUnavailable: 'No se pudo obtener tu ubicación en este momento.',
+      dirs8: ['N','NE','E','SE','S','SO','O','NO'],
+      mcBearingsTitle: 'Rumbo (acimut)',
+      mcBearingSun: 'Sol', mcBearingMoon: 'Luna', mcBearingPolaris: 'Polaris',
+      tipCompassDesktop: 'Restablecer rotación hacia Polaris (0° N)',
+      tipCompassMobile: 'Alternar brújula en vivo',
+      compassOn: 'Brújula en vivo activa', compassOff: 'Brújula en vivo desactivada',
+      compassDenied: 'Permiso de brújula denegado.',
+      compassNoSensor: 'No hay sensor de brújula disponible.',
+      compassReset: 'Rotación restablecida hacia Polaris (0° N)',
       ecSafe: '🐉 Dragón activo', ecSeason: '⚠ Temporada de eclipses',
       ecSolar: '☀ ¡Eclipse solar cercano!', ecLunar: '☾ ¡Eclipse lunar cercano!',
       ecLabelSun: 'Sol–nodo', ecLabelMoon: 'Luna–nodo',
@@ -1955,6 +2010,15 @@
       locUnsupported: 'La géolocalisation n’est pas prise en charge.',
       locDenied: 'Autorisation de localisation refusée.',
       locUnavailable: 'Impossible de déterminer votre position.',
+      dirs8: ['N','NE','E','SE','S','SO','O','NO'],
+      mcBearingsTitle: 'Azimut',
+      mcBearingSun: 'Soleil', mcBearingMoon: 'Lune', mcBearingPolaris: 'Polaris',
+      tipCompassDesktop: 'Réinitialiser la rotation vers Polaris (0° N)',
+      tipCompassMobile: 'Activer la boussole en direct',
+      compassOn: 'Boussole en direct activée', compassOff: 'Boussole en direct désactivée',
+      compassDenied: 'Autorisation de boussole refusée.',
+      compassNoSensor: 'Aucun capteur de boussole disponible.',
+      compassReset: 'Rotation réinitialisée vers Polaris (0° N)',
       ecSafe: '🐉 Dragon actif', ecSeason: '⚠ Saison d’éclipses',
       ecSolar: '☀ Éclipse solaire proche !', ecLunar: '☾ Éclipse lunaire proche !',
       ecLabelSun: 'Soleil–nœud', ecLabelMoon: 'Lune–nœud',
@@ -2049,6 +2113,15 @@
       locUnsupported: 'Geolokace není v tomto prohlížeči podporována.',
       locDenied: 'Přístup k poloze byl odepřen.',
       locUnavailable: 'Polohu se nyní nepodařilo zjistit.',
+      dirs8: ['S','SV','V','JV','J','JZ','Z','SZ'],
+      mcBearingsTitle: 'Azimut',
+      mcBearingSun: 'Slunce', mcBearingMoon: 'Měsíc', mcBearingPolaris: 'Polárka',
+      tipCompassDesktop: 'Obnovit natočení k Polárce (0° S)',
+      tipCompassMobile: 'Přepnout živý kompas',
+      compassOn: 'Živý kompas aktivní', compassOff: 'Živý kompas vypnut',
+      compassDenied: 'Přístup ke kompasu byl odepřen.',
+      compassNoSensor: 'Na tomto zařízení není dostupný kompas.',
+      compassReset: 'Natočení obnoveno k Polárce (0° S)',
       ecSafe: '🐉 Dračí ručička aktivní', ecSeason: '⚠ Období zatmění',
       ecSolar: '☀ Blízko zatmění Slunce!', ecLunar: '☾ Blízko zatmění Měsíce!',
       ecLabelSun: 'Slunce–uzel', ecLabelMoon: 'Měsíc–uzel',
@@ -2378,6 +2451,9 @@
     // Zen / Screensaver mode
     zenMode: false,
 
+    // Live device compass mode (mobile/tablet)
+    liveCompass: false,
+
     // Layers
     layers: { ...DEFAULT_LAYERS },
 
@@ -2556,6 +2632,25 @@
     const h = (lon - sunLon) * Math.PI / 180;
     const sinAlt = Math.sin(phi) * Math.sin(d) + Math.cos(phi) * Math.cos(d) * Math.cos(h);
     return Math.asin(Math.max(-1, Math.min(1, sinAlt))) * 180 / Math.PI;
+  }
+
+  function celestialAzimuthDeg(obsLat, obsLon, targetLat, targetLon) {
+    if (obsLat >= 89.99) return null;
+    if (targetLat >= 89.99) return 0;
+    const phi1 = obsLat * Math.PI / 180;
+    const phi2 = targetLat * Math.PI / 180;
+    const dLam = (targetLon - obsLon) * Math.PI / 180;
+    const y = Math.sin(dLam) * Math.cos(phi2);
+    const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLam);
+    if (Math.abs(x) < 1e-12 && Math.abs(y) < 1e-12) return null;
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+
+  function formatBearing(deg) {
+    if (deg == null || !Number.isFinite(deg)) return '—';
+    const d = ((deg % 360) + 360) % 360;
+    const idx = Math.round(d / 45) % 8;
+    return `${String(Math.round(d) % 360).padStart(3, '0')}° ${t().dirs8[idx]}`;
   }
 
   // Update cached 256x256 day/night terminator texture (throttled during fast playback)
@@ -3019,7 +3114,8 @@
       draw3DFirmamentScene(R, astro, tSec);
     }
 
-    // 11. Interactive City, Ancient Site & User Location Markers (single pass, 2D & 3D)
+    // 11. Subtle Bearing Guide Lines + Interactive Markers (single pass, 2D & 3D)
+    drawSelectedPlaceBearings(R, astro);
     screenCities = [];
     const activeMarkers = [];
     if (state.layers.cities) activeMarkers.push(...CITIES);
@@ -4085,6 +4181,36 @@
     ctx.fill();
   }
 
+  // --- Discreet Bearing Guide Lines from Selected Place to Polaris, Sun & Moon (2D & 3D) ---
+  function drawSelectedPlaceBearings(R, astro) {
+    const sel = state.pinnedCity || state.hoveredCity;
+    if (!sel || sel.polaris) return;
+    if (!sel.isUserLocation && !state.layers.cities && !state.layers.ancient) return;
+
+    const obs = latLonToDisc(sel.lat, sel.lon, R);
+    const sObs = worldToScreen(obs.x, obs.y, 0);
+    const tf = state.tiltFactor;
+
+    const lines = [
+      { target: { x: 0, y: 0, z: R * 0.68 * tf }, color: 'rgba(255, 248, 210, 0.34)', dash: [3, 4] }, // Polaris
+      { target: (() => { const p = latLonToDisc(astro.decl, astro.sunLon, R); return { x: p.x, y: p.y, z: domeHeightAt(p.r, R) * tf * 0.62 }; })(), color: 'rgba(248, 210, 95, 0.45)', dash: [5, 3] }, // Sun
+      { target: (() => { const p = latLonToDisc(astro.moonDecl * 0.85, astro.moonLon, R); return { x: p.x, y: p.y, z: domeHeightAt(p.r, R) * tf * 0.56 }; })(), color: 'rgba(155, 208, 255, 0.40)', dash: [4, 4] } // Moon
+    ];
+
+    ctx.save();
+    ctx.lineWidth = 1.1;
+    for (const ln of lines) {
+      const sT = worldToScreen(ln.target.x, ln.target.y, ln.target.z);
+      ctx.strokeStyle = ln.color;
+      ctx.setLineDash(ln.dash);
+      ctx.beginPath();
+      ctx.moveTo(sObs.x, sObs.y);
+      ctx.lineTo(sT.x, sT.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   // --- Interactive City & Ancient Site Markers (zoom decluttering + collision avoidance) ---
   function drawAllMarkers(R, astro, list, tSec = 0) {
     const projected = [];
@@ -4638,8 +4764,24 @@
       `<div class="mc-s-item wide"><span class="mc-s-k">${tr.mcDaylight}</span><span class="mc-s-v">${daylightStr}</span></div>` +
       `<div class="mc-s-item"><span class="mc-s-k">${tr.mcTwilight}</span><span class="mc-s-v">${twStr}</span></div>`;
 
+    const elBearings = document.getElementById('mc-bearings');
+    if (city.polaris) {
+      elBearings.innerHTML = '';
+      elBearings.style.display = 'none';
+    } else {
+      elBearings.style.display = 'grid';
+      const azSun = celestialAzimuthDeg(city.lat, city.lon, astro.decl, astro.sunLon);
+      const azMoon = celestialAzimuthDeg(city.lat, city.lon, astro.moonDecl * 0.85, astro.moonLon);
+      const azPol = celestialAzimuthDeg(city.lat, city.lon, 90, 0);
+      elBearings.title = tr.mcBearingsTitle;
+      elBearings.innerHTML =
+        `<div class="mc-s-item"><span class="mc-s-k">☀ ${tr.mcBearingSun}</span><span class="mc-s-v">${formatBearing(azSun)}</span></div>` +
+        `<div class="mc-s-item"><span class="mc-s-k">☾ ${tr.mcBearingMoon}</span><span class="mc-s-v">${formatBearing(azMoon)}</span></div>` +
+        `<div class="mc-s-item"><span class="mc-s-k">✦ ${tr.mcBearingPolaris}</span><span class="mc-s-v">${formatBearing(azPol)}</span></div>`;
+    }
+
     markerCard.style.left = `${Math.max(135, Math.min(W - 135, found.sx))}px`;
-    markerCard.style.top = `${Math.max(255, Math.min(H - 24, found.sy))}px`;
+    markerCard.style.top = `${Math.max(295, Math.min(H - 24, found.sy))}px`;
     markerCard.classList.add('visible');
     markerCard.classList.toggle('pinned', Boolean(state.pinnedCity));
   }
@@ -4701,6 +4843,7 @@
       const dy = e.clientY - dragStartY;
       movedDist = Math.hypot(dx, dy);
       if (rotating) {
+        if (state.liveCompass) stopLiveCompass(true);
         state.targetRot = startRot + dx * 0.008;
         if (state.tilt3D) {
           state.targetPitch3D = Math.max(0.45, Math.min(1.38, startPitch + dy * 0.006));
@@ -4760,7 +4903,49 @@
   }, { passive: false });
 
   // --- HUD Controls Wiring ---
+  const compassBtn = document.getElementById('compass-btn');
+  let compassWatchdog = null;
+  let compassGotEvent = false;
+
+  function supportsLiveCompass() {
+    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return false;
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    return Boolean(coarse || 'ontouchstart' in window || typeof DeviceOrientationEvent.requestPermission === 'function');
+  }
+
+  function handleDeviceOrientation(e) {
+    let heading = null;
+    if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
+      heading = e.webkitCompassHeading;
+    } else if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) {
+      const scrAngle = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : 0;
+      heading = (360 - e.alpha + scrAngle) % 360;
+    }
+    if (heading == null) return;
+    compassGotEvent = true;
+    const desired = -(heading * Math.PI / 180);
+    let delta = desired - state.targetRot;
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+    state.targetRot += delta;
+  }
+
+  function stopLiveCompass(silent = false) {
+    if (compassWatchdog) {
+      clearTimeout(compassWatchdog);
+      compassWatchdog = null;
+    }
+    window.removeEventListener('deviceorientationabsolute', handleDeviceOrientation);
+    window.removeEventListener('deviceorientation', handleDeviceOrientation);
+    const wasOn = state.liveCompass;
+    state.liveCompass = false;
+    compassBtn.classList.remove('active', 'live-compass');
+    compassBtn.setAttribute('aria-pressed', 'false');
+    if (wasOn && !silent) showToast(t().compassOff, false, 1800);
+  }
+
   function resetView() {
+    stopLiveCompass(true);
     state.targetX = 0;
     state.targetY = 0;
     state.targetZoom = 1;
@@ -4770,7 +4955,46 @@
     scheduleURLSync();
   }
 
-  document.getElementById('compass-btn').addEventListener('click', resetView);
+  compassBtn.addEventListener('click', async () => {
+    if (!supportsLiveCompass()) {
+      const moved = Math.abs(state.targetRot) > 0.01;
+      state.targetRot = 0;
+      if (moved) showToast(t().compassReset, false, 1800);
+      scheduleURLSync();
+      return;
+    }
+    if (state.liveCompass) {
+      stopLiveCompass(false);
+      state.targetRot = 0;
+      scheduleURLSync();
+      return;
+    }
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try {
+        const perm = await DeviceOrientationEvent.requestPermission();
+        if (perm !== 'granted') {
+          showToast(t().compassDenied, true, 3200);
+          return;
+        }
+      } catch {
+        showToast(t().compassDenied, true, 3200);
+        return;
+      }
+    }
+    compassGotEvent = false;
+    state.liveCompass = true;
+    compassBtn.classList.add('active', 'live-compass');
+    compassBtn.setAttribute('aria-pressed', 'true');
+    window.addEventListener('deviceorientationabsolute', handleDeviceOrientation);
+    window.addEventListener('deviceorientation', handleDeviceOrientation);
+    showToast(t().compassOn, false, 2000);
+    compassWatchdog = setTimeout(() => {
+      if (!compassGotEvent && state.liveCompass) {
+        stopLiveCompass(true);
+        showToast(t().compassNoSensor, true, 3200);
+      }
+    }, 2500);
+  });
   document.getElementById('btn-reset').addEventListener('click', resetView);
   document.getElementById('btn-zoom-in').addEventListener('click', () => {
     state.targetZoom = Math.min(4.8, state.targetZoom * 1.25);
@@ -5273,6 +5497,7 @@
     btnHelp.title = tr.tipHelp;
     btnZen.title = tr.tipZen;
     btnLocate.title = tr.tipLocate;
+    compassBtn.title = supportsLiveCompass() ? tr.tipCompassMobile : tr.tipCompassDesktop;
     populateCapsules();
 
     guideGrid.innerHTML = tr.guideCards
