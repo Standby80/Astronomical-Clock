@@ -434,6 +434,13 @@
     font-size: 12px;
     font-weight: 500;
     color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 1px dashed rgba(245, 215, 127, 0.25);
+    transition: color 0.16s ease, border-color 0.16s ease;
+  }
+  #date-display:hover {
+    color: var(--gold-bright);
+    border-bottom-color: rgba(248, 222, 139, 0.65);
   }
   #time-status-badge {
     font-family: 'JetBrains Mono', monospace;
@@ -791,6 +798,104 @@
     color: #d6dced;
   }
 
+  /* Custom Date & Time Picker Popover */
+  #date-picker-popover {
+    position: fixed;
+    left: 50%;
+    bottom: 168px;
+    transform: translateX(-50%);
+    width: min(326px, calc(100vw - 24px));
+    padding: 13px 15px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 32;
+  }
+  #date-picker-popover.open {
+    display: flex;
+  }
+  .dp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .dp-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold-bright);
+    letter-spacing: 0.03em;
+  }
+  #custom-date-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .dp-inputs {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 8px;
+  }
+  .dp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+  .dp-field input {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(6, 9, 18, 0.78);
+    color: var(--text-main);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color-scheme: dark;
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .dp-field input:focus {
+    border-color: rgba(248, 222, 139, 0.65);
+    box-shadow: 0 0 0 2px rgba(229, 190, 90, 0.18);
+  }
+  .dp-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dp-btn {
+    flex: 1;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #d6deef;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .dp-btn:hover {
+    border-color: rgba(248, 222, 139, 0.5);
+    color: var(--gold-bright);
+    background: rgba(229, 190, 90, 0.12);
+  }
+  .dp-btn.primary {
+    background: #e5be5a;
+    border-color: #fff0b8;
+    color: #0b0f1b;
+    font-weight: 600;
+  }
+  .dp-btn.primary:hover {
+    background: #f2cf72;
+    color: #0b0f1b;
+  }
+
   /* Share Toast */
   #share-toast {
     position: fixed;
@@ -1035,6 +1140,7 @@
   body.zen-mode #hud-nav,
   body.zen-mode #eclipse-banner,
   body.zen-mode #help-popover,
+  body.zen-mode #date-picker-popover,
   body.zen-mode #capsule-note {
     display: none !important;
   }
@@ -1449,6 +1555,7 @@
       <span id="date-display">—</span>
       <span id="time-status-badge">LIVE</span>
       <button class="season-btn" id="btn-cal-toggle" data-i18n="btnCal" title="Visa historiska &amp; religiösa kalendrar">📅 Kalendrar</button>
+      <button class="season-btn" id="btn-date-picker" type="button" aria-expanded="false" data-i18n="btnSetDate" title="Ange ett eget datum och klockslag">🗓 Välj datum</button>
     </div>
     <div class="time-actions is-live" id="time-actions">
       <button class="chip-btn active" id="btn-live" title="Synkronisera med realtid">
@@ -1487,6 +1594,30 @@
     <select id="time-capsule-select" class="season-btn" aria-label="Tidskapsel"></select>
   </div>
 </section>
+
+<!-- Custom Date & Time Picker Popover -->
+<div id="date-picker-popover" class="hud-panel" role="dialog" aria-label="Ange eget datum">
+  <div class="dp-head">
+    <span class="dp-title" data-i18n="dpTitle">🗓 Ange eget datum (UTC)</span>
+    <button class="guide-close" id="btn-dp-close" type="button" style="width:22px;height:22px;font-size:11px;" aria-label="Stäng">✕</button>
+  </div>
+  <form id="custom-date-form">
+    <div class="dp-inputs">
+      <label class="dp-field">
+        <span data-i18n="dpDate">Datum</span>
+        <input type="date" id="custom-date-input" min="0001-01-01" max="9999-12-31" required />
+      </label>
+      <label class="dp-field">
+        <span data-i18n="dpTime">Tid (UTC)</span>
+        <input type="time" id="custom-time-input" step="60" required />
+      </label>
+    </div>
+    <div class="dp-actions">
+      <button type="submit" class="dp-btn primary" data-i18n="dpApply">Visa datum</button>
+      <button type="button" class="dp-btn" id="btn-dp-now" data-i18n="dpNow">Nu (Live)</button>
+    </div>
+  </form>
+</div>
 
 <!-- Bottom-Right: Compass, 2D/3D Tilt, Rotate Mode, Zoom, Reset & Help -->
 <nav id="hud-nav" class="hud-panel" aria-label="Kartnavigering">
@@ -1668,7 +1799,7 @@
       lDragon: 'Drakvisare (Förmörkelser)', lBabylon: 'Babyloniska timmar',
       lBohemian: 'Gammalböhmisk tid', lLatin: 'Latinska zoner (Ortus)',
       lWinds: 'Vindros & portolanlinjer', lAncient: 'Forntida platser', lHistCal: 'Historiska kalendrar',
-      btnCal: '📅 Kalendrar', calPanelTitle: '📅 Historiska & Religiösa Kalendrar',
+      btnCal: '📅 Kalendrar', btnSetDate: '🗓 Välj datum', dpTitle: '🗓 Ange eget datum (UTC)', dpDate: 'Datum', dpTime: 'Tid (UTC)', dpApply: 'Visa datum', dpNow: 'Nu (Live)', dpHint: 'Klicka för att ange ett eget datum', calPanelTitle: '📅 Historiska & Religiösa Kalendrar',
       calShort: 'Kort', calLong: 'Långt',
       calNames: ['Gregoriansk','Juliansk (Rom/Ortodox)','Hebreisk (Judisk)','Islamisk (Hijri)','Persisk (Iransk)','Kinesisk','Buddhistisk (BE)','Etiopisk','Romersk (AUC)','Bysantinsk (AM)','Maya (Långa räkn.)'],
       calTips: [
@@ -1775,7 +1906,7 @@
       lDragon: 'Dragon Hand (Eclipses)', lBabylon: 'Babylonian Hours',
       lBohemian: 'Old Bohemian Time', lLatin: 'Latin Zones (Ortus)',
       lWinds: 'Wind Rose & Portolan', lAncient: 'Ancient Sites', lHistCal: 'Historical Calendars',
-      btnCal: '📅 Calendars', calPanelTitle: '📅 Historical & Religious Calendars',
+      btnCal: '📅 Calendars', btnSetDate: '🗓 Set Date', dpTitle: '🗓 Set Custom Date (UTC)', dpDate: 'Date', dpTime: 'Time (UTC)', dpApply: 'Show Date', dpNow: 'Now (Live)', dpHint: 'Click to enter a custom date', calPanelTitle: '📅 Historical & Religious Calendars',
       calShort: 'Short', calLong: 'Long',
       calNames: ['Gregorian','Julian (Roman/Orthodox)','Hebrew (Jewish)','Islamic (Hijri)','Persian (Solar Hijri)','Chinese','Buddhist (BE)','Ethiopian','Roman (AUC)','Byzantine (AM)','Mayan Long Count'],
       calTips: [
@@ -1882,7 +2013,7 @@
       lDragon: 'Drachenzeiger (Finsternisse)', lBabylon: 'Babylonische Stunden',
       lBohemian: 'Altböhmische Zeit', lLatin: 'Lateinische Zonen',
       lWinds: 'Windrose & Portolan', lAncient: 'Antike Stätten', lHistCal: 'Historische Kalender',
-      btnCal: '📅 Kalender', calPanelTitle: '📅 Historische & Religiöse Kalender',
+      btnCal: '📅 Kalender', btnSetDate: '🗓 Datum wählen', dpTitle: '🗓 Eigenes Datum (UTC)', dpDate: 'Datum', dpTime: 'Uhrzeit (UTC)', dpApply: 'Datum anzeigen', dpNow: 'Jetzt (Live)', dpHint: 'Klicken, um ein eigenes Datum einzugeben', calPanelTitle: '📅 Historische & Religiöse Kalender',
       calShort: 'Kurz', calLong: 'Lang',
       calNames: ['Gregorianisch','Julianisch','Hebräisch (Jüdisch)','Islamisch (Hidschri)','Persisch (Iranisch)','Chinesisch','Buddhistisch (BE)','Äthiopisch','Römisch (AUC)','Byzantinisch (AM)','Maya (Lange Zählung)'],
       calTips: [
@@ -1989,7 +2120,7 @@
       lDragon: 'Manecilla Dragón (Eclipses)', lBabylon: 'Horas Babilónicas',
       lBohemian: 'Hora Bohemia Antigua', lLatin: 'Zonas Latinas (Ortus)',
       lWinds: 'Rosa de los Vientos', lAncient: 'Sitios Antiguos', lHistCal: 'Calendarios Históricos',
-      btnCal: '📅 Calendarios', calPanelTitle: '📅 Calendarios Históricos y Religiosos',
+      btnCal: '📅 Calendarios', btnSetDate: '🗓 Elegir fecha', dpTitle: '🗓 Fecha personalizada (UTC)', dpDate: 'Fecha', dpTime: 'Hora (UTC)', dpApply: 'Ver fecha', dpNow: 'Ahora (Live)', dpHint: 'Haz clic para elegir una fecha', calPanelTitle: '📅 Calendarios Históricos y Religiosos',
       calShort: 'Corto', calLong: 'Largo',
       calNames: ['Gregoriano','Juliano','Hebreo (Judío)','Islámico (Hégira)','Persa (Solar)','Chino','Budista (BE)','Etíope','Romano (AUC)','Bizantino (AM)','Maya (Cuenta Larga)'],
       calTips: [
@@ -2096,7 +2227,7 @@
       lDragon: 'Aiguille Dragon (Éclipses)', lBabylon: 'Heures Babyloniennes',
       lBohemian: 'Heure Bohémienne', lLatin: 'Zones Latines (Ortus)',
       lWinds: 'Rose des Vents', lAncient: 'Sites Antiques', lHistCal: 'Calendriers Historiques',
-      btnCal: '📅 Calendriers', calPanelTitle: '📅 Calendriers Historiques & Religieux',
+      btnCal: '📅 Calendriers', btnSetDate: '🗓 Choisir date', dpTitle: '🗓 Date personnalisée (UTC)', dpDate: 'Date', dpTime: 'Heure (UTC)', dpApply: 'Afficher', dpNow: 'Maintenant (Live)', dpHint: 'Cliquez pour choisir une date', calPanelTitle: '📅 Calendriers Historiques & Religieux',
       calShort: 'Court', calLong: 'Long',
       calNames: ['Grégorien','Julien','Hébraïque (Juif)','Islamique (Hégire)','Persan (Solaire)','Chinois','Bouddhiste (BE)','Éthiopien','Romain (AUC)','Byzantin (AM)','Maya (Compte Long)'],
       calTips: [
@@ -2203,7 +2334,7 @@
       lDragon: 'Dračí ručička (Zatmění)', lBabylon: 'Babylonské hodiny',
       lBohemian: 'Staročeský čas', lLatin: 'Latinské zóny (Ortus)',
       lWinds: 'Větrná růžice & portolán', lAncient: 'Starověká místa', lHistCal: 'Historické kalendáře',
-      btnCal: '📅 Kalendáře', calPanelTitle: '📅 Historické a náboženské kalendáře',
+      btnCal: '📅 Kalendáře', btnSetDate: '🗓 Zadat datum', dpTitle: '🗓 Vlastní datum (UTC)', dpDate: 'Datum', dpTime: 'Čas (UTC)', dpApply: 'Zobrazit', dpNow: 'Nyní (Live)', dpHint: 'Kliknutím zadejte vlastní datum', calPanelTitle: '📅 Historické a náboženské kalendáře',
       calShort: 'Krátký', calLong: 'Dlouhý',
       calNames: ['Gregoriánský','Juliánský','Hebrejský (Židovský)','Islámský (Hidžra)','Perský (Íránský)','Čínský','Buddhistický (BE)','Etiopský','Římský (AUC)','Byzantský (AM)','Mayský (Dlouhý počet)'],
       calTips: [
@@ -6267,6 +6398,83 @@
   });
   document.getElementById('btn-capsule-close').addEventListener('click', hideCapsuleNote);
 
+  // Custom Date & Time Picker Popover
+  const hudTime = document.getElementById('hud-time');
+  const datePickerPopover = document.getElementById('date-picker-popover');
+  const btnDatePicker = document.getElementById('btn-date-picker');
+  const btnDpClose = document.getElementById('btn-dp-close');
+  const customDateForm = document.getElementById('custom-date-form');
+  const customDateInput = document.getElementById('custom-date-input');
+  const customTimeInput = document.getElementById('custom-time-input');
+  const btnDpNow = document.getElementById('btn-dp-now');
+
+  function openDatePicker(open) {
+    if (open) {
+      datePickerPopover.style.bottom = `${Math.max(120, Math.round(window.innerHeight - hudTime.getBoundingClientRect().top + 10))}px`;
+      const d = state.simTime;
+      const y = String(Math.max(1, Math.min(9999, d.getUTCFullYear()))).padStart(4, '0');
+      const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(d.getUTCDate()).padStart(2, '0');
+      const hh = String(d.getUTCHours()).padStart(2, '0');
+      const mm = String(d.getUTCMinutes()).padStart(2, '0');
+      customDateInput.value = `${y}-${m}-${day}`;
+      customTimeInput.value = `${hh}:${mm}`;
+      datePickerPopover.classList.add('open');
+      btnDatePicker.setAttribute('aria-expanded', 'true');
+      btnDatePicker.style.borderColor = 'var(--gold-bright)';
+      btnDatePicker.style.color = 'var(--gold-bright)';
+      customDateInput.focus();
+    } else {
+      datePickerPopover.classList.remove('open');
+      btnDatePicker.setAttribute('aria-expanded', 'false');
+      btnDatePicker.style.borderColor = '';
+      btnDatePicker.style.color = '';
+    }
+  }
+  btnDatePicker.addEventListener('click', e => {
+    e.stopPropagation();
+    openDatePicker(!datePickerPopover.classList.contains('open'));
+  });
+  elDate.addEventListener('click', e => {
+    e.stopPropagation();
+    openDatePicker(!datePickerPopover.classList.contains('open'));
+  });
+  btnDpClose.addEventListener('click', () => openDatePicker(false));
+  document.addEventListener('click', e => {
+    if (datePickerPopover.classList.contains('open') &&
+        !datePickerPopover.contains(e.target) &&
+        e.target !== btnDatePicker &&
+        e.target !== elDate) {
+      openDatePicker(false);
+    }
+  });
+  customDateForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const [y, m, day] = customDateInput.value.split('-').map(Number);
+    const [hh, mm] = customTimeInput.value.split(':').map(Number);
+    if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(day)) return;
+    if (y < 1 || y > 9999 || m < 1 || m > 12 || day < 1 || day > 31) return;
+    const d = new Date(0);
+    d.setUTCFullYear(y, m - 1, day);
+    d.setUTCHours(Number.isFinite(hh) ? hh : 0, Number.isFinite(mm) ? mm : 0, 0, 0);
+    if (Number.isNaN(d.getTime())) return;
+    setManualMode();
+    state.playing = false;
+    btnPlay.classList.remove('active');
+    btnPlay.textContent = t().play;
+    hideCapsuleNote();
+    state.simTime = d;
+    updateHUD(getAstro(d));
+    updateHistoricalCalendars(d, true);
+    updateTimeStatusUI();
+    scheduleURLSync();
+    openDatePicker(false);
+  });
+  btnDpNow.addEventListener('click', () => {
+    btnLive.click();
+    openDatePicker(false);
+  });
+
   // Zen / Screensaver Mode
   const btnZen = document.getElementById('btn-zen');
   const btnZenExit = document.getElementById('btn-zen-exit');
@@ -6308,6 +6516,7 @@
     if (e.key === 'Escape') {
       if (state.zenMode) setZenMode(false);
       else if (state.pinnedCity) state.pinnedCity = null;
+      openDatePicker(false);
       guideBackdrop.classList.remove('open');
       helpPopover.classList.remove('open');
       btnHelp.classList.remove('active');
@@ -6573,6 +6782,8 @@
     btnCalFmt.title = tr.tipCalFmt;
     btnRotateMode.title = tr.tipRotate;
     btnHelp.title = tr.tipHelp;
+    btnDatePicker.title = tr.dpHint;
+    elDate.title = tr.dpHint;
     btnZen.title = tr.tipZen;
     btnZenClockToggle.title = tr.tipZenClockToggle;
     btnLocate.title = tr.tipLocate;
