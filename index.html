@@ -1361,6 +1361,8 @@
       <button class="chip-btn speed-btn" data-speed="1">1x</button>
       <button class="chip-btn speed-btn" data-speed="60">60x</button>
       <button class="chip-btn speed-btn active" data-speed="3600" data-i18n="spHour">1 tim/s</button>
+      <button class="chip-btn speed-btn" data-speed="21600" data-i18n="sp6Hour">6 tim/s</button>
+      <button class="chip-btn speed-btn" data-speed="43200" data-i18n="sp12Hour">12 tim/s</button>
       <button class="chip-btn speed-btn" data-speed="86400" data-i18n="spDay">1 dag/s</button>
     </div>
   </div>
@@ -1564,7 +1566,7 @@
         'Mayas långa räkning (Baktun.Katun.Tun.Uinal.Kin)'
       ],
       lunarMonthShort: 'Mån {n}', lunarMonthLong: '{n}:e månmånaden',
-      play: '▶ Spela', pause: '⏸ Pausa', spHour: '1 tim/s', spDay: '1 dag/s',
+      play: '▶ Spela', pause: '⏸ Pausa', spHour: '1 tim/s', sp6Hour: '6 tim/s', sp12Hour: '12 tim/s', spDay: '1 dag/s',
       statusLive: 'LIVE', statusPlaying: 'SPELAR', statusPaused: 'PAUSAD',
       slHour: 'Tid på dygnet (UTC)', slDay: 'Dag på året (Årstid / Vändkrets)', dayPrefix: 'Dag',
       sSpring: '🌸 Vårdagjämning', sSummer: '☀ Sommarsolstånd', sAutumn: '🍂 Höstdagjämning', sWinter: '❄ Vintersolstånd',
@@ -1667,7 +1669,7 @@
         'Mayan Long Count (Baktun.Katun.Tun.Uinal.Kin)'
       ],
       lunarMonthShort: 'Mo {n}', lunarMonthLong: 'Lunar Month {n}',
-      play: '▶ Play', pause: '⏸ Pause', spHour: '1 hr/s', spDay: '1 day/s',
+      play: '▶ Play', pause: '⏸ Pause', spHour: '1 hr/s', sp6Hour: '6 hr/s', sp12Hour: '12 hr/s', spDay: '1 day/s',
       statusLive: 'LIVE', statusPlaying: 'PLAYING', statusPaused: 'PAUSED',
       slHour: 'Time of Day (UTC)', slDay: 'Day of Year (Season / Tropics)', dayPrefix: 'Day',
       sSpring: '🌸 Vernal Equinox', sSummer: '☀ Summer Solstice', sAutumn: '🍂 Autumn Equinox', sWinter: '❄ Winter Solstice',
@@ -1770,7 +1772,7 @@
         'Maya-Lange Zählung (Baktun.Katun.Tun.Uinal.Kin)'
       ],
       lunarMonthShort: 'Mon {n}', lunarMonthLong: '{n}. Mondmonat',
-      play: '▶ Start', pause: '⏸ Pause', spHour: '1 Std/s', spDay: '1 Tag/s',
+      play: '▶ Start', pause: '⏸ Pause', spHour: '1 Std/s', sp6Hour: '6 Std/s', sp12Hour: '12 Std/s', spDay: '1 Tag/s',
       statusLive: 'LIVE', statusPlaying: 'LÄUFT', statusPaused: 'PAUSIERT',
       slHour: 'Tageszeit (UTC)', slDay: 'Tag des Jahres (Jahreszeit)', dayPrefix: 'Tag',
       sSpring: '🌸 Frühlingsanfang', sSummer: '☀ Sommersonnenwende', sAutumn: '🍂 Herbstanfang', sWinter: '❄ Wintersonnenwende',
@@ -1873,7 +1875,7 @@
         'Cuenta Larga maya (Baktun.Katun.Tun.Uinal.Kin)'
       ],
       lunarMonthShort: 'Mes {n}', lunarMonthLong: 'Mes lunar {n}',
-      play: '▶ Iniciar', pause: '⏸ Pausa', spHour: '1 h/s', spDay: '1 día/s',
+      play: '▶ Iniciar', pause: '⏸ Pausa', spHour: '1 h/s', sp6Hour: '6 h/s', sp12Hour: '12 h/s', spDay: '1 día/s',
       statusLive: 'EN VIVO', statusPlaying: 'REPROD.', statusPaused: 'PAUSA',
       slHour: 'Hora del día (UTC)', slDay: 'Día del año (Estación)', dayPrefix: 'Día',
       sSpring: '🌸 Equinoccio Prim.', sSummer: '☀ Solsticio Verano', sAutumn: '🍂 Equinoccio Otoño', sWinter: '❄ Solsticio Invierno',
@@ -1976,7 +1978,7 @@
         'Compte long maya (Baktun.Katun.Tun.Uinal.Kin)'
       ],
       lunarMonthShort: 'Mois {n}', lunarMonthLong: '{n}e mois lunaire',
-      play: '▶ Lecture', pause: '⏸ Pause', spHour: '1 h/s', spDay: '1 j/s',
+      play: '▶ Lecture', pause: '⏸ Pause', spHour: '1 h/s', sp6Hour: '6 h/s', sp12Hour: '12 h/s', spDay: '1 j/s',
       statusLive: 'DIRECT', statusPlaying: 'LECTURE', statusPaused: 'PAUSE',
       slHour: 'Heure du jour (UTC)', slDay: 'Jour de l’année (Saison)', dayPrefix: 'Jour',
       sSpring: '🌸 Équinoxe Print.', sSummer: '☀ Solstice Été', sAutumn: '🍂 Équinoxe Aut.', sWinter: '❄ Solstice Hiver',
@@ -2079,7 +2081,7 @@
         'Mayský dlouhý počet (Baktun.Katun.Tun.Uinal.Kin)'
       ],
       lunarMonthShort: 'Měs {n}', lunarMonthLong: '{n}. lunární měsíc',
-      play: '▶ Přehrát', pause: '⏸ Pauza', spHour: '1 hod/s', spDay: '1 den/s',
+      play: '▶ Přehrát', pause: '⏸ Pauza', spHour: '1 hod/s', sp6Hour: '6 hod/s', sp12Hour: '12 hod/s', spDay: '1 den/s',
       statusLive: 'ŽIVĚ', statusPlaying: 'BĚŽÍ', statusPaused: 'PAUZA',
       slHour: 'Denní doba (UTC)', slDay: 'Den v roce (Roční období)', dayPrefix: 'Den',
       sSpring: '🌸 Jarní rovnod.', sSummer: '☀ Letní slunovrat', sAutumn: '🍂 Podzimní rovn.', sWinter: '❄ Zimní slunovrat',
