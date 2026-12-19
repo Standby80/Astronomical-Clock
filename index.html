@@ -500,12 +500,13 @@
     box-shadow: 0 0 14px rgba(62, 232, 152, 0.3);
   }
   .time-actions.is-live .speed-btn:not(.active) {
-    opacity: 0.55;
+    opacity: 0.80;
+    color: #cfd8ec;
   }
   .time-actions.is-live .speed-btn.active {
-    opacity: 0.68;
-    background: rgba(229, 190, 90, 0.18);
-    border-color: rgba(248, 222, 139, 0.35);
+    opacity: 0.88;
+    background: rgba(229, 190, 90, 0.22);
+    border-color: rgba(248, 222, 139, 0.42);
     color: var(--gold-bright);
     box-shadow: none;
   }
@@ -556,9 +557,9 @@
   .season-btn {
     padding: 4px 10px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    background: rgba(255, 255, 255, 0.035);
-    color: var(--text-muted);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #cfd8ec;
     font-size: 11px;
     font-weight: 500;
     cursor: pointer;
@@ -853,12 +854,17 @@
   .cal-name {
     color: var(--text-muted);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   .cal-val {
     font-family: 'JetBrains Mono', monospace;
     color: var(--gold-bright);
     text-align: right;
-    font-size: 11px;
+    font-size: 10.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   /* Celestial Events section inside Calendar Panel */
@@ -1033,37 +1039,52 @@
     color: var(--text-muted);
     white-space: nowrap;
   }
+  body.zen-mode.zen-hide-clock #zen-hud {
+    display: none;
+  }
   #btn-zen {
     font-size: 10.5px;
   }
-  #btn-zen-exit {
+  .zen-corner-bar {
     position: fixed;
     top: 16px;
     right: 16px;
     display: none;
     align-items: center;
+    gap: 6px;
+    z-index: 26;
+  }
+  body.zen-mode .zen-corner-bar {
+    display: inline-flex;
+  }
+  #btn-zen-exit,
+  #btn-zen-clock-toggle {
+    display: inline-flex;
+    align-items: center;
     gap: 5px;
     padding: 5px 11px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(10, 14, 24, 0.52);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(10, 14, 24, 0.62);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     color: var(--text-main);
     font-size: 11px;
     font-weight: 500;
     cursor: pointer;
-    opacity: 0.22;
-    z-index: 26;
-    transition: opacity 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    opacity: 0.34;
+    transition: opacity 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
   }
-  body.zen-mode #btn-zen-exit {
-    display: inline-flex;
+  #btn-zen-clock-toggle {
+    padding: 5px 9px;
   }
-  #btn-zen-exit:hover, #btn-zen-exit:focus {
+  #btn-zen-exit:hover, #btn-zen-exit:focus,
+  #btn-zen-clock-toggle:hover, #btn-zen-clock-toggle:focus {
     opacity: 1;
+    background: rgba(14, 19, 34, 0.88);
     border-color: var(--gold-bright);
     color: var(--gold-bright);
+    box-shadow: 0 0 14px rgba(248, 222, 139, 0.35);
   }
   @media (max-width: 860px) {
     #capsule-note { bottom: 204px; max-width: calc(100vw - 82px); left: 10px; transform: none; }
@@ -1469,7 +1490,10 @@
   <span id="zen-clock">—</span>
   <span id="zen-date">—</span>
 </div>
-<button id="btn-zen-exit" type="button" aria-label="Avsluta Zen">✕ <span data-i18n="zenExit">Avsluta Zen</span></button>
+<div class="zen-corner-bar">
+  <button id="btn-zen-clock-toggle" type="button" aria-pressed="true" title="Visa/dölj UTC- och datumrad">🕒</button>
+  <button id="btn-zen-exit" type="button" aria-label="Avsluta Zen">✕ <span data-i18n="zenExit">Avsluta Zen</span></button>
+</div>
 
 <!-- Guide & Explanations Modal -->
 <div id="guide-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-title">
@@ -1517,7 +1541,7 @@
     { name: 'Prag', sub: 'Prags astronomiska ur (Orloj, 1410)', lat: 50.087, lon: 14.421, featured: true, priority: 1 },
     { name: 'Stockholm', sub: 'Sverige', lat: 59.329, lon: 18.069, featured: true, priority: 2 },
     { name: 'London', sub: 'Nollmeridianen (Greenwich)', lat: 51.507, lon: -0.128, priority: 2 },
-    { name: 'Reykjavik', sub: 'Island', lat: 64.147, lon: -21.943, priority: 2 },
+    { name: 'Reykjavik', sub: 'Island', lat: 64.147, lon: -21.943, priority: 3 },
     { name: 'New York', sub: 'USA', lat: 40.713, lon: -74.006, priority: 1 },
     { name: 'Los Angeles', sub: 'USA', lat: 34.052, lon: -118.244, priority: 2 },
     { name: 'Rio de Janeiro', sub: 'Brasilien', lat: -22.907, lon: -43.173, priority: 1 },
@@ -1613,6 +1637,10 @@
         { title: '2026 · Solförmörkelse Europa', note: '12 aug 2026 — Total solförmörkelse över Grönland, Island och norra Spanien.' }
       ],
       tipZen: 'Zen-läge / Skärmsläckare (Z)', zenExit: 'Avsluta Zen',
+      tipZoomIn: 'Zooma in (+)', tipZoomOut: 'Zooma ut (−)',
+      tipReset: 'Centrera på Polaris & återställ vy',
+      tipTilt3D: 'Växla till 3D-kupolvy', tipTilt2D: 'Växla till 2D-vy rakt uppifrån',
+      tipZenClockToggle: 'Visa/dölj UTC- och datumrad i Zen-läge',
       tipLocate: 'Visa min plats', myLocName: 'Min plats', myLocSub: 'Din nuvarande position',
       locUnsupported: 'Platsfunktion stöds inte i denna webbläsare.',
       locDenied: 'Platsbehörighet nekades.',
@@ -1716,6 +1744,10 @@
         { title: '2026 · Europe Solar Eclipse', note: 'Aug 12, 2026 — Total solar eclipse over Greenland, Iceland, and northern Spain.' }
       ],
       tipZen: 'Zen Mode / Screensaver (Z)', zenExit: 'Exit Zen',
+      tipZoomIn: 'Zoom in (+)', tipZoomOut: 'Zoom out (−)',
+      tipReset: 'Center on Polaris & reset view',
+      tipTilt3D: 'Switch to 3D dome view', tipTilt2D: 'Switch to 2D top-down view',
+      tipZenClockToggle: 'Show/hide UTC & date bar in Zen mode',
       tipLocate: 'Show my location', myLocName: 'My Location', myLocSub: 'Your current position',
       locUnsupported: 'Geolocation is not supported by this browser.',
       locDenied: 'Location permission denied.',
@@ -1819,6 +1851,10 @@
         { title: '2026 · Finsternis Europa', note: '12. Aug. 2026 — Totale Sonnenfinsternis über Grönland, Island und Nordspanien.' }
       ],
       tipZen: 'Zen-Modus / Bildschirmschoner (Z)', zenExit: 'Zen beenden',
+      tipZoomIn: 'Hineinzoomen (+)', tipZoomOut: 'Herauszoomen (−)',
+      tipReset: 'Auf Polaris zentrieren & zurücksetzen',
+      tipTilt3D: 'Zur 3D-Kuppelansicht wechseln', tipTilt2D: 'Zur 2D-Draufsicht wechseln',
+      tipZenClockToggle: 'UTC-/Datumszeile im Zen-Modus ein-/ausblenden',
       tipLocate: 'Meinen Standort zeigen', myLocName: 'Mein Standort', myLocSub: 'Dein aktueller Standort',
       locUnsupported: 'Standortbestimmung wird nicht unterstützt.',
       locDenied: 'Standortzugriff verweigert.',
@@ -1922,6 +1958,10 @@
         { title: '2026 · Eclipse en Europa', note: '12 ago 2026 — Eclipse solar total en Groenlandia, Islandia y norte de España.' }
       ],
       tipZen: 'Modo Zen / Salvapantallas (Z)', zenExit: 'Salir de Zen',
+      tipZoomIn: 'Acercar (+)', tipZoomOut: 'Alejar (−)',
+      tipReset: 'Centrar en Polaris y restablecer vista',
+      tipTilt3D: 'Cambiar a vista cúpula 3D', tipTilt2D: 'Cambiar a vista 2D superior',
+      tipZenClockToggle: 'Mostrar/ocultar barra UTC y fecha en Zen',
       tipLocate: 'Mostrar mi ubicación', myLocName: 'Mi ubicación', myLocSub: 'Tu posición actual',
       locUnsupported: 'La geolocalización no es compatible con este navegador.',
       locDenied: 'Permiso de ubicación denegado.',
@@ -2025,6 +2065,10 @@
         { title: '2026 · Éclipse en Europe', note: '12 août 2026 — Éclipse totale sur le Groenland, l’Islande et le nord de l’Espagne.' }
       ],
       tipZen: 'Mode Zen / Écran de veille (Z)', zenExit: 'Quitter Zen',
+      tipZoomIn: 'Zoomer (+)', tipZoomOut: 'Dézoomer (−)',
+      tipReset: 'Centrer sur Polaris et réinitialiser',
+      tipTilt3D: 'Passer en vue dôme 3D', tipTilt2D: 'Passer en vue 2D zénithale',
+      tipZenClockToggle: 'Afficher/masquer UTC et date en mode Zen',
       tipLocate: 'Afficher ma position', myLocName: 'Ma position', myLocSub: 'Votre position actuelle',
       locUnsupported: 'La géolocalisation n’est pas prise en charge.',
       locDenied: 'Autorisation de localisation refusée.',
@@ -2128,6 +2172,10 @@
         { title: '2026 · Zatmění Evropa', note: '12. srp. 2026 — Úplné zatmění nad Grónskem, Islandem a severním Španělskem.' }
       ],
       tipZen: 'Zen režim / Spořič (Z)', zenExit: 'Ukončit Zen',
+      tipZoomIn: 'Přiblížit (+)', tipZoomOut: 'Oddálit (−)',
+      tipReset: 'Vycentrovat na Polárku a obnovit',
+      tipTilt3D: 'Přepnout na 3D kupoli', tipTilt2D: 'Přepnout na 2D pohled shora',
+      tipZenClockToggle: 'Zobrazit/skrýt UTC a datum v Zen režimu',
       tipLocate: 'Zobrazit mou polohu', myLocName: 'Moje poloha', myLocSub: 'Vaše aktuální poloha',
       locUnsupported: 'Geolokace není v tomto prohlížeči podporována.',
       locDenied: 'Přístup k poloze byl odepřen.',
@@ -2706,15 +2754,22 @@
         const lonRad = Math.PI / 2 - theta;
         const sinAlt = Math.sin(latRad) * sinD + Math.cos(latRad) * cosD * Math.cos(lonRad - sunLonRad);
 
-        // Smooth twilight transition around sinAlt = 0
-        if (sinAlt < 0.14) {
-          const t = Math.max(0, Math.min(1, (0.14 - sinAlt) / 0.34));
-          // Twilight warm amber band right near terminator, deep indigo-black in night
-          const twilight = Math.exp(-Math.pow((sinAlt + 0.02) / 0.075, 2));
-          data[idx]     = Math.round(4 + twilight * 45);
-          data[idx + 1] = Math.round(8 + twilight * 18);
-          data[idx + 2] = Math.round(24 + twilight * 6);
-          data[idx + 3] = Math.round(t * 178);
+        // Realistic Golden Hour (+0°..+7°) -> Civil/Nautical Twilight -> Deep Night
+        if (sinAlt < 0.12 && sinAlt >= 0) {
+          // Subtle warm golden-hour sunlight band just above horizon
+          const gPeak = Math.exp(-Math.pow((sinAlt - 0.045) / 0.042, 2));
+          data[idx]     = 255;
+          data[idx + 1] = 178;
+          data[idx + 2] = 72;
+          data[idx + 3] = Math.round(gPeak * 42);
+        } else if (sinAlt < 0) {
+          const t = Math.max(0, Math.min(1, -sinAlt / 0.24));
+          // Warm amber-rose twilight glow right below horizon fading to deep night indigo
+          const twilight = Math.exp(-Math.pow((sinAlt + 0.04) / 0.068, 2));
+          data[idx]     = Math.round(4 + twilight * 74);
+          data[idx + 1] = Math.round(8 + twilight * 28);
+          data[idx + 2] = Math.round(24 + twilight * 22);
+          data[idx + 3] = Math.round(46 + t * 136);
         } else {
           data[idx + 3] = 0;
         }
@@ -3076,8 +3131,8 @@
       ctx.drawImage(termCanvas, -R, -R, R * 2, R * 2);
     }
 
-    // 7b. Solar Eclipse Umbra & Penumbra Shadow on Map
-    if (astro.eclipseStatus === 'solar') {
+    // 7b. Solar Eclipse Umbra & Penumbra Shadow on Map (coupled to Dragon Hand layer)
+    if (state.layers.dragon && astro.eclipseStatus === 'solar') {
       drawSolarEclipseShadow(R, astro);
     }
 
@@ -3512,14 +3567,16 @@
       ctx.moveTo(p.x, p.y - 5.5); ctx.lineTo(p.x, p.y + 5.5);
       ctx.stroke();
 
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(-(astro.siderealAngle + state.rot));
-      ctx.fillStyle = 'rgba(235, 242, 255, 0.75)';
-      ctx.font = `400 ${Math.max(8, R * 0.028)}px "Inter", sans-serif`;
-      ctx.textAlign = 'left';
-      ctx.fillText(st.name, 6, 3);
-      ctx.restore();
+      if (state.zoom >= 1.25) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(-(astro.siderealAngle + state.rot));
+        ctx.fillStyle = 'rgba(235, 242, 255, 0.75)';
+        ctx.font = `400 ${Math.max(8, R * 0.028)}px "Inter", sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.fillText(st.name, 6, 3);
+        ctx.restore();
+      }
     }
 
     ctx.restore();
@@ -3953,9 +4010,11 @@
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = 'rgba(235, 244, 255, 0.72)';
-        ctx.font = '400 9.5px "Inter", sans-serif';
-        ctx.fillText(st.name, pt.x + 5, pt.y + 3);
+        if (state.zoom >= 1.25) {
+          ctx.fillStyle = 'rgba(235, 244, 255, 0.72)';
+          ctx.font = '400 9.5px "Inter", sans-serif';
+          ctx.fillText(st.name, pt.x + 5, pt.y + 3);
+        }
       }
     }
 
@@ -4299,7 +4358,7 @@
     });
 
     const placedBoxes = [];
-    const pad = 4;
+    const pad = 8;
     const boxesOverlap = (a, b) =>
       !(a.x2 + pad < b.x1 || a.x1 - pad > b.x2 || a.y2 + pad < b.y1 || a.y1 - pad > b.y2);
 
@@ -4373,7 +4432,7 @@
       )
       .replace(/(\S)\(/g, '$1 (')
       .replace(/\b([a-z]{2,6})-([a-z]{2,6})\b/gi, (_, a, b) =>
-        `${a[0].toUpperCase()}${a.slice(1).toLowerCase()}-${b[0].toUpperCase()}${b.slice(1).toLowerCase()}`
+        `${a[0].toUpperCase()}${a.slice(1).toLowerCase()}\u2011${b[0].toUpperCase()}${b.slice(1).toLowerCase()}`
       );
   }
 
@@ -5029,6 +5088,7 @@
     state.tilt3D = !state.tilt3D;
     btnTilt.classList.toggle('active', state.tilt3D);
     btnTilt.textContent = state.tilt3D ? '2D' : '3D';
+    btnTilt.title = state.tilt3D ? t().tipTilt2D : t().tipTilt3D;
     scheduleURLSync();
   });
 
@@ -5229,6 +5289,7 @@
   // Zen / Screensaver Mode
   const btnZen = document.getElementById('btn-zen');
   const btnZenExit = document.getElementById('btn-zen-exit');
+  const btnZenClockToggle = document.getElementById('btn-zen-clock-toggle');
   const elZenClock = document.getElementById('zen-clock');
   const elZenDate = document.getElementById('zen-date');
 
@@ -5242,6 +5303,11 @@
   }
   btnZen.addEventListener('click', () => setZenMode(!state.zenMode));
   btnZenExit.addEventListener('click', () => setZenMode(false));
+  btnZenClockToggle.addEventListener('click', () => {
+    const hidden = document.body.classList.toggle('zen-hide-clock');
+    btnZenClockToggle.setAttribute('aria-pressed', String(!hidden));
+    btnZenClockToggle.style.opacity = hidden ? '0.6' : '';
+  });
   canvas.addEventListener('dblclick', () => {
     if (state.zenMode) setZenMode(false);
   });
@@ -5518,7 +5584,12 @@
     btnRotateMode.title = tr.tipRotate;
     btnHelp.title = tr.tipHelp;
     btnZen.title = tr.tipZen;
+    btnZenClockToggle.title = tr.tipZenClockToggle;
     btnLocate.title = tr.tipLocate;
+    document.getElementById('btn-zoom-in').title = tr.tipZoomIn;
+    document.getElementById('btn-zoom-out').title = tr.tipZoomOut;
+    document.getElementById('btn-reset').title = tr.tipReset;
+    btnTilt.title = state.tilt3D ? tr.tipTilt2D : tr.tipTilt3D;
     compassBtn.title = supportsLiveCompass() ? tr.tipCompassMobile : tr.tipCompassDesktop;
     populateCapsules();
 
