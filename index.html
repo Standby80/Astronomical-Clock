@@ -1273,6 +1273,10 @@
           <input type="checkbox" id="chk-orloj" checked />
         </label>
         <label class="layer-row">
+          <span data-i18n="lDegrees">Gradskiva (0°–360°)</span>
+          <input type="checkbox" id="chk-degrees" checked />
+        </label>
+        <label class="layer-row">
           <span data-i18n="lZodiac">Zodiakring</span>
           <input type="checkbox" id="chk-zodiac" checked />
         </label>
@@ -1582,7 +1586,7 @@
       btnGuide: 'ℹ Förklaringar', layersTitle: '⚙ Lager & Urverk',
       searchPlaceholder: 'Filtrera lager…', btnDefault: 'Standardvy', btnClear: 'Rensa alla',
       grpCore: 'Kärna & Urverk', grpMap: 'Karta & Navigation',
-      lOrloj: 'Orloj-urtavla & visare', lZodiac: 'Zodiakring', lStars: 'Stjärnbilder & stjärnor',
+      lOrloj: 'Orloj-urtavla & visare', lDegrees: 'Gradskiva (0°–360°)', lZodiac: 'Zodiakring', lStars: 'Stjärnbilder & stjärnor',
       lTerm: 'Dag/natt-skugga', lGrid: 'Lat/Long-rutnät', lTz: 'Tidszoner (UTC)',
       lClouds: 'Moln & atmosfär', lCities: 'Stadsnamn & markörer', lAnnot: 'Förklaringar på kartan',
       histSection: 'Historiska Orloj-lager', lPlanets: '7 klassiska planeter',
@@ -1689,7 +1693,7 @@
       btnGuide: 'ℹ Guide', layersTitle: '⚙ Layers & Clockwork',
       searchPlaceholder: 'Filter layers…', btnDefault: 'Default', btnClear: 'Clear all',
       grpCore: 'Core & Clockwork', grpMap: 'Map & Navigation',
-      lOrloj: 'Orloj Dial & Hands', lZodiac: 'Zodiac Ring', lStars: 'Constellations & Stars',
+      lOrloj: 'Orloj Dial & Hands', lDegrees: 'Degree Ring (0°–360°)', lZodiac: 'Zodiac Ring', lStars: 'Constellations & Stars',
       lTerm: 'Day/Night Shadow', lGrid: 'Lat/Lon Graticule', lTz: 'Time Zones (UTC)',
       lClouds: 'Clouds & Atmosphere', lCities: 'Cities & Markers', lAnnot: 'On-Map Explanations',
       histSection: 'Historical Orloj Layers', lPlanets: '7 Classical Planets',
@@ -1796,7 +1800,7 @@
       btnGuide: 'ℹ Erklärung', layersTitle: '⚙ Ebenen & Uhrwerk',
       searchPlaceholder: 'Ebenen filtern…', btnDefault: 'Standard', btnClear: 'Alle aus',
       grpCore: 'Kern & Uhrwerk', grpMap: 'Karte & Navigation',
-      lOrloj: 'Orloj-Zifferblatt & Zeiger', lZodiac: 'Tierkreisring', lStars: 'Sternbilder & Sterne',
+      lOrloj: 'Orloj-Zifferblatt & Zeiger', lDegrees: 'Gradskala (0°–360°)', lZodiac: 'Tierkreisring', lStars: 'Sternbilder & Sterne',
       lTerm: 'Tag/Nacht-Schatten', lGrid: 'Gradnetz', lTz: 'Zeitzonen (UTC)',
       lClouds: 'Wolken & Atmosphäre', lCities: 'Städte & Marker', lAnnot: 'Karten-Erklärungen',
       histSection: 'Historische Orloj-Ebenen', lPlanets: '7 Klassische Planeten',
@@ -1903,7 +1907,7 @@
       btnGuide: 'ℹ Guía', layersTitle: '⚙ Capas y Mecanismo',
       searchPlaceholder: 'Filtrar capas…', btnDefault: 'Estándar', btnClear: 'Limpiar',
       grpCore: 'Núcleo y Mecanismo', grpMap: 'Mapa y Navegación',
-      lOrloj: 'Esfera y Manecillas Orloj', lZodiac: 'Anillo Zodiacal', lStars: 'Constelaciones y Estrellas',
+      lOrloj: 'Esfera y Manecillas Orloj', lDegrees: 'Anillo de Grados (0°–360°)', lZodiac: 'Anillo Zodiacal', lStars: 'Constelaciones y Estrellas',
       lTerm: 'Sombra Día/Noche', lGrid: 'Cuadrícula Lat/Lon', lTz: 'Zonas Horarias (UTC)',
       lClouds: 'Nubes y Atmósfera', lCities: 'Ciudades y Marcadores', lAnnot: 'Explicaciones en Mapa',
       histSection: 'Capas Históricas Orloj', lPlanets: '7 Planetas Clásicos',
@@ -2010,7 +2014,7 @@
       btnGuide: 'ℹ Guide', layersTitle: '⚙ Calques & Mécanisme',
       searchPlaceholder: 'Filtrer les calques…', btnDefault: 'Défaut', btnClear: 'Tout effacer',
       grpCore: 'Cœur & Mécanisme', grpMap: 'Carte & Navigation',
-      lOrloj: 'Cadran & Aiguilles Orloj', lZodiac: 'Anneau Zodiacal', lStars: 'Constellations & Étoiles',
+      lOrloj: 'Cadran & Aiguilles Orloj', lDegrees: 'Cercle Gradué (0°–360°)', lZodiac: 'Anneau Zodiacal', lStars: 'Constellations & Étoiles',
       lTerm: 'Ombre Jour/Nuit', lGrid: 'Grille Lat/Lon', lTz: 'Fuseaux Horaires (UTC)',
       lClouds: 'Nuages & Atmosphère', lCities: 'Villes & Repères', lAnnot: 'Explications sur Carte',
       histSection: 'Calques Historiques Orloj', lPlanets: '7 Planètes Classiques',
@@ -2117,7 +2121,7 @@
       btnGuide: 'ℹ Vysvětlení', layersTitle: '⚙ Vrstvy & Strojek',
       searchPlaceholder: 'Filtrovat vrstvy…', btnDefault: 'Výchozí', btnClear: 'Vypnout vše',
       grpCore: 'Jádro & Strojek', grpMap: 'Mapa & Navigace',
-      lOrloj: 'Ciferník a ručičky Orloje', lZodiac: 'Zvěrokruhový prstenec', lStars: 'Souhvězdí a hvězdy',
+      lOrloj: 'Ciferník a ručičky Orloje', lDegrees: 'Stupňový kruh (0°–360°)', lZodiac: 'Zvěrokruhový prstenec', lStars: 'Souhvězdí a hvězdy',
       lTerm: 'Stín dne a noci', lGrid: 'Zeměpisná síť', lTz: 'Časová pásma (UTC)',
       lClouds: 'Oblaka a atmosféra', lCities: 'Města a body', lAnnot: 'Popisky na mapě',
       histSection: 'Historické vrstvy Orloje', lPlanets: '7 klasických planet',
@@ -2476,6 +2480,7 @@
   // --- Default Layer Preset ---
   const DEFAULT_LAYERS = {
     orloj: true,
+    degrees: true,
     zodiac: true,
     stars: true,
     terminator: true,
@@ -3533,6 +3538,11 @@
     ctx.arc(0, 0, R, 0, Math.PI * 2);
     ctx.stroke();
 
+    // 7c. Discrete Degree Ring (0°–360°) between Earth Disc edge and 24-hour scale
+    if (state.layers.degrees) {
+      drawDegreeRing(R);
+    }
+
     // 8. Eccentric Zodiac Ring & Constellations
     if (state.layers.zodiac) {
       drawEccentricZodiacRing(R, astro);
@@ -3686,6 +3696,77 @@
       targetCtx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
       targetCtx.stroke();
     }
+  }
+
+  // --- Discrete Precision Degree Ring (0°–360°) between Earth Disc and 24h Scale ---
+  function drawDegreeRing(R) {
+    const innerR = R * 1.003;
+    const outerR = R * 1.039;
+    const labelR = R * 1.028;
+
+    ctx.save();
+
+    // Subtle engraved dark collar separating ticks from underlying hour spokes
+    ctx.fillStyle = 'rgba(11, 13, 20, 0.78)';
+    ctx.beginPath();
+    ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+    ctx.arc(0, 0, innerR, 0, Math.PI * 2, true);
+    ctx.fill();
+
+    // Hairline brass boundary below the 24-hour ring
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.30)';
+    ctx.lineWidth = 0.65;
+    ctx.beginPath();
+    ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const fontSize = Math.max(5.8, R * 0.022);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // 0° at top (00 UTC), increasing clockwise; 30° ticks align with zodiac boundaries
+    for (let deg = 0; deg < 360; deg += 5) {
+      const angle = (deg - 90) * Math.PI / 180;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const isCardinal = deg % 90 === 0;
+      const isZodiac = deg % 30 === 0;
+      const isTen = deg % 10 === 0;
+
+      let r0 = innerR;
+      let r1 = R * 1.010;
+      if (isZodiac) {
+        r0 = R * 0.995;
+        r1 = R * 1.016;
+        ctx.strokeStyle = isCardinal ? 'rgba(245, 215, 127, 0.80)' : 'rgba(225, 190, 96, 0.62)';
+        ctx.lineWidth = isCardinal ? 1.2 : 1.0;
+      } else if (isTen) {
+        r1 = R * 1.016;
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.46)';
+        ctx.lineWidth = 0.75;
+      } else {
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.28)';
+        ctx.lineWidth = 0.55;
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(cos * r0, sin * r0);
+      ctx.lineTo(cos * r1, sin * r1);
+      ctx.stroke();
+
+      // Discrete muted-gold degree labels every 30° (upright across the full circle in 2D/3D/Zen)
+      if (isZodiac) {
+        ctx.save();
+        ctx.translate(cos * labelR, sin * labelR);
+        ctx.rotate(uprightTangentAngle(angle, state.rot));
+        ctx.fillStyle = isCardinal ? 'rgba(224, 192, 114, 0.74)' : 'rgba(196, 165, 92, 0.52)';
+        ctx.font = `${isCardinal ? 600 : 500} ${fontSize}px "JetBrains Mono", monospace`;
+        ctx.fillText(`${deg}°`, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
   }
 
   // --- Graticule (Lat/Long Rings & Tropics, drawn to targetCtx) ---
@@ -5542,6 +5623,7 @@
 
   const layerMap = {
     'chk-orloj': 'orloj',
+    'chk-degrees': 'degrees',
     'chk-zodiac': 'zodiac',
     'chk-stars': 'stars',
     'chk-terminator': 'terminator',
