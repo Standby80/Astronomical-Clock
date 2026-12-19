@@ -1352,6 +1352,9 @@
       guideTitle: '✦ Förklaringar — Orloj & Platt Jord',
       months: ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'],
       zodiac: ['Väduren','Oxen','Tvillingarna','Kräftan','Lejonet','Jungfrun','Vågen','Skorpionen','Skytten','Stenbocken','Vattumannen','Fiskarna'],
+      constellations: ['Lilla Björnen','Karlavagnen','Cassiopeia','Svanen','Orion'],
+      cardinals: ['N','Ö','S','V'],
+      planets: ['Merkurius','Venus','Mars','Jupiter','Saturnus'],
       ann: [
         ['Polaris (Nordpolen)', 'Fast rotationsaxel i mitten'],
         ['Kräftans vändkrets', 'Solens inre bana (sommar)'],
@@ -1423,6 +1426,9 @@
       guideTitle: '✦ Guide — Orloj & Flat Earth',
       months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
       zodiac: ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'],
+      constellations: ['Ursa Minor','Ursa Major','Cassiopeia','Cygnus','Orion'],
+      cardinals: ['N','E','S','W'],
+      planets: ['Mercury','Venus','Mars','Jupiter','Saturn'],
       ann: [
         ['Polaris (North Pole)', 'Fixed rotation hub at center'],
         ['Tropic of Cancer', 'Inner solar path (summer)'],
@@ -1494,6 +1500,9 @@
       guideTitle: '✦ Erklärungen — Orloj & Flache Erde',
       months: ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],
       zodiac: ['Widder','Stier','Zwillinge','Krebs','Löwe','Jungfrau','Waage','Skorpion','Schütze','Steinbock','Wassermann','Fische'],
+      constellations: ['Kleiner Bär','Großer Wagen','Kassiopeia','Schwan','Orion'],
+      cardinals: ['N','O','S','W'],
+      planets: ['Merkur','Venus','Mars','Jupiter','Saturn'],
       ann: [
         ['Polaris (Nordpol)', 'Feste Drehachse im Zentrum'],
         ['Wendekreis des Krebses', 'Innere Sonnenbahn (Sommer)'],
@@ -1565,6 +1574,9 @@
       guideTitle: '✦ Guía — Orloj y Tierra Plana',
       months: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],
       zodiac: ['Aries','Tauro','Géminis','Cáncer','Leo','Virgo','Libra','Escorpio','Sagitario','Capricornio','Acuario','Piscis'],
+      constellations: ['Osa Menor','Osa Mayor','Casiopea','Cisne','Orion'],
+      cardinals: ['N','E','S','O'],
+      planets: ['Mercurio','Venus','Marte','Júpiter','Saturno'],
       ann: [
         ['Polaris (Polo Norte)', 'Eje fijo de rotación central'],
         ['Trópico de Cáncer', 'Órbita solar interior (verano)'],
@@ -1636,6 +1648,9 @@
       guideTitle: '✦ Guide — Orloj & Terre Plate',
       months: ['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'],
       zodiac: ['Bélier','Taureau','Gémeaux','Cancer','Lion','Vierge','Balance','Scorpion','Sagittaire','Capricorne','Verseau','Poissons'],
+      constellations: ['Petite Ourse','Grande Ourse','Cassiopée','Cygne','Orion'],
+      cardinals: ['N','E','S','O'],
+      planets: ['Mercure','Vénus','Mars','Jupiter','Saturne'],
       ann: [
         ['Polaris (Pôle Nord)', 'Axe fixe de rotation au centre'],
         ['Tropique du Cancer', 'Trajectoire solaire d’été'],
@@ -1707,6 +1722,9 @@
       guideTitle: '✦ Vysvětlení — Pražský Orloj & Mapa',
       months: ['led','úno','bře','dub','kvě','čvn','čvc','srp','zář','říj','lis','pro'],
       zodiac: ['Beran','Býk','Blíženci','Rak','Lev','Panna','Váhy','Štír','Střelec','Kozoroh','Vodnář','Ryby'],
+      constellations: ['Malý vůz','Velký vůz','Kasiopeja','Labuť','Orion'],
+      cardinals: ['S','V','J','Z'],
+      planets: ['Merkur','Venuše','Mars','Jupiter','Saturn'],
       ann: [
         ['Polárka (Severní pól)', 'Pevná osa otáčení ve středu'],
         ['Obratník Raka', 'Vnitřní dráha Slunce (léto)'],
@@ -1926,6 +1944,19 @@
   function angDiffDeg(a, b) {
     const d = Math.abs(normDeg(a) - normDeg(b));
     return d > 180 ? 360 - d : d;
+  }
+
+  // Keep tangential/radial labels upright in screen space (never upside down)
+  function uprightTangentAngle(localAngle, parentRot = 0) {
+    let textAngle = localAngle + Math.PI / 2;
+    const screenAngle = Math.atan2(
+      Math.sin(textAngle + parentRot),
+      Math.cos(textAngle + parentRot)
+    );
+    if (screenAngle > Math.PI / 2 - 0.01 || screenAngle < -Math.PI / 2 + 0.01) {
+      textAngle += Math.PI;
+    }
+    return textAngle;
   }
 
   // --- Astronomy Calculations (Meeus / NOAA low-precision solar ephemeris) ---
@@ -2383,6 +2414,11 @@
     const sh = staticDiscCanvas.logicalHalf;
     ctx.drawImage(staticDiscCanvas, -sh, -sh, sh * 2, sh * 2);
 
+    // 5c. Classical Wind Rose Labels (upright & localized, dynamic with state.rot)
+    if (state.layers.winds) {
+      drawWindRoseLabels(R);
+    }
+
     // 5d. Babylonian Unequal Hours (Orloj Curved Daylight Arcs)
     if (state.layers.babylon) {
       drawBabylonianHours(R, astro);
@@ -2776,10 +2812,11 @@
 
   // --- Celestial Constellations & Bright Stars (Sidereal Dome) ---
   function drawConstellations(R, astro) {
+    const constNames = t().constellations;
     ctx.save();
     ctx.rotate(astro.siderealAngle);
 
-    for (const c of CONSTELLATIONS) {
+    CONSTELLATIONS.forEach((c, idx) => {
       const pts = c.stars.map(([ra, dec, label]) => {
         const lon = ra * 15;
         const p = latLonToDisc(dec, lon, R);
@@ -2811,12 +2848,16 @@
       cx /= pts.length;
       cy /= pts.length;
 
-      // Constellation label
+      // Constellation label (always upright in screen space & localized)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-(astro.siderealAngle + state.rot));
       ctx.fillStyle = 'rgba(175, 218, 255, 0.62)';
       ctx.font = `500 ${Math.max(8, R * 0.032)}px "Cinzel", Georgia, serif`;
       ctx.textAlign = 'center';
-      ctx.fillText(c.name, cx, cy - 8);
-    }
+      ctx.fillText(constNames[idx] || c.name, 0, -8);
+      ctx.restore();
+    });
 
     // Named bright navigation stars
     for (const st of BRIGHT_STARS) {
@@ -2834,10 +2875,14 @@
       ctx.moveTo(p.x, p.y - 5.5); ctx.lineTo(p.x, p.y + 5.5);
       ctx.stroke();
 
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(-(astro.siderealAngle + state.rot));
       ctx.fillStyle = 'rgba(235, 242, 255, 0.75)';
       ctx.font = `400 ${Math.max(8, R * 0.028)}px "Inter", sans-serif`;
       ctx.textAlign = 'left';
-      ctx.fillText(st.name, p.x + 6, p.y + 3);
+      ctx.fillText(st.name, 6, 3);
+      ctx.restore();
     }
 
     ctx.restore();
@@ -2864,7 +2909,7 @@
       const lr = R * 0.86;
       targetCtx.save();
       targetCtx.translate(Math.cos(midA) * lr, Math.sin(midA) * lr);
-      targetCtx.rotate(midA + Math.PI / 2);
+      targetCtx.rotate(uprightTangentAngle(midA, 0));
       targetCtx.fillStyle = 'rgba(140, 215, 255, 0.72)';
       targetCtx.font = `500 ${Math.max(7.5, R * 0.026)}px "JetBrains Mono", monospace`;
       targetCtx.textAlign = 'center';
@@ -3008,7 +3053,7 @@
       // Hour number along equator
       ctx.save();
       ctx.translate(Math.cos(aMid) * rMid, Math.sin(aMid) * rMid);
-      ctx.rotate(aMid + Math.PI / 2);
+      ctx.rotate(uprightTangentAngle(aMid, sunTheta + state.rot));
       ctx.fillStyle = 'rgba(255, 232, 155, 0.85)';
       ctx.font = `600 ${Math.max(8, R * 0.032)}px "Cinzel", Georgia, serif`;
       ctx.textAlign = 'center';
@@ -3036,7 +3081,7 @@
       const rr = R * 0.91;
       ctx.save();
       ctx.translate(Math.cos(lb.a) * rr, Math.sin(lb.a) * rr);
-      ctx.rotate(lb.a + Math.PI / 2);
+      ctx.rotate(uprightTangentAngle(lb.a, sunTheta + state.rot));
       ctx.fillStyle = 'rgba(245, 215, 127, 0.88)';
       ctx.font = `700 ${Math.max(8, R * 0.032)}px "Cinzel", Georgia, serif`;
       ctx.textAlign = 'center';
@@ -3047,7 +3092,7 @@
     ctx.restore();
   }
 
-  // --- Portolan Rhumb Lines & Classical Greco-Roman Wind Rose (drawn to targetCtx) ---
+  // --- Portolan Rhumb Lines (cached to targetCtx) ---
   function drawWindRose(targetCtx, R) {
     targetCtx.save();
     // 16 Portolan rhumb lines radiating from Polaris
@@ -3060,34 +3105,42 @@
       targetCtx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
       targetCtx.stroke();
     }
-    // 4 Classical Winds at outer compass points
+    targetCtx.restore();
+  }
+
+  // --- Classical Greco-Roman Wind Rose Labels (localized & always upright) ---
+  function drawWindRoseLabels(R) {
+    const dirs = t().cardinals;
     const winds = [
-      { a: -Math.PI / 2, name: 'BOREAS (N)' },
-      { a: 0,            name: 'EURUS (Ö)' },
-      { a: Math.PI / 2,  name: 'NOTUS (S)' },
-      { a: Math.PI,      name: 'ZEPHYRUS (V)' }
+      { a: -Math.PI / 2, name: `BOREAS (${dirs[0]})` },
+      { a: 0,            name: `EURUS (${dirs[1]})` },
+      { a: Math.PI / 2,  name: `NOTUS (${dirs[2]})` },
+      { a: Math.PI,      name: `ZEPHYRUS (${dirs[3]})` }
     ];
+    ctx.save();
     for (const w of winds) {
       const rr = R * 0.77;
-      targetCtx.save();
-      targetCtx.translate(Math.cos(w.a) * rr, Math.sin(w.a) * rr);
-      targetCtx.rotate(w.a + Math.PI / 2);
-      targetCtx.fillStyle = 'rgba(245, 215, 127, 0.78)';
-      targetCtx.font = `700 ${Math.max(8, R * 0.03)}px "Cinzel", Georgia, serif`;
-      targetCtx.textAlign = 'center';
-      targetCtx.fillText(w.name, 0, 0);
-      targetCtx.restore();
+      ctx.save();
+      ctx.translate(Math.cos(w.a) * rr, Math.sin(w.a) * rr);
+      ctx.rotate(uprightTangentAngle(w.a, state.rot));
+      ctx.fillStyle = 'rgba(245, 215, 127, 0.78)';
+      ctx.font = `700 ${Math.max(8, R * 0.03)}px "Cinzel", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(w.name, 0, 0);
+      ctx.restore();
     }
-    targetCtx.restore();
+    ctx.restore();
   }
 
   // --- 7 Classical Wandering Planets (Mercury - Saturn) ---
   function drawClassicalPlanets(R, astro) {
     const j2000 = Date.UTC(2000, 0, 1, 12, 0, 0);
     const days = (state.simTime.getTime() - j2000) / 86400000;
+    const planetNames = t().planets;
 
     ctx.save();
-    for (const pl of CLASSICAL_PLANETS) {
+    CLASSICAL_PLANETS.forEach((pl, idx) => {
       const eclLon = (pl.phase0 + (days / pl.periodDays) * 360) % 360;
       const decl = 22.5 * Math.sin(eclLon * Math.PI / 180);
       // Place relative to sidereal sky
@@ -3112,12 +3165,16 @@
       ctx.fill();
       ctx.stroke();
 
-      // Symbol + Name
+      // Symbol + Name (always upright & localized)
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(-state.rot);
       ctx.fillStyle = pl.color;
       ctx.font = '600 11px serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`${pl.sym} ${pl.name}`, p.x + 7, p.y + 4);
-    }
+      ctx.fillText(`${pl.sym} ${planetNames[idx] || pl.name}`, 7, 4);
+      ctx.restore();
+    });
     ctx.restore();
   }
 
@@ -3269,7 +3326,8 @@
     if (state.layers.planets) {
       const j2000 = Date.UTC(2000, 0, 1, 12, 0, 0);
       const days = (state.simTime.getTime() - j2000) / 86400000;
-      for (const pl of CLASSICAL_PLANETS) {
+      const planetNames = t().planets;
+      CLASSICAL_PLANETS.forEach((pl, idx) => {
         const eclLon = (pl.phase0 + (days / pl.periodDays) * 360) % 360;
         const decl = 22.5 * Math.sin(eclLon * Math.PI / 180);
         const lon = astro.sunLon + (eclLon - astro.eclipticLon);
@@ -3290,8 +3348,8 @@
         ctx.arc(sPl.x, sPl.y, 4.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.font = '600 10.5px serif';
-        ctx.fillText(`${pl.sym} ${pl.name}`, sPl.x + 7, sPl.y + 3);
-      }
+        ctx.fillText(`${pl.sym} ${planetNames[idx] || pl.name}`, sPl.x + 7, sPl.y + 3);
+      });
     }
 
     // 5. Moon orbiting inside the 3D dome
@@ -4302,6 +4360,7 @@
     guideGrid.innerHTML = tr.guideCards
       .map(([h, p]) => `<div class="guide-card"><h3>${h}</h3><p>${p}</p></div>`)
       .join('');
+    staticDiscDirty = true;
     updateHistoricalCalendars(state.simTime, true);
     updateTimeStatusUI();
   }
