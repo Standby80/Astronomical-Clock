@@ -151,14 +151,14 @@
   #hud-layers {
     top: 16px;
     right: 16px;
-    width: 248px;
+    width: 262px;
     overflow: hidden;
   }
   .panel-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 15px;
+    padding: 11px 14px;
     cursor: pointer;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   }
@@ -180,29 +180,111 @@
   #hud-layers.collapsed .chevron {
     transform: rotate(-90deg);
   }
-  #hud-layers.collapsed .layer-list {
+  #hud-layers.collapsed .layer-list,
+  #hud-layers.collapsed .layers-toolbar {
     display: none;
   }
-  .layer-list {
-    padding: 8px 10px 12px;
+  .layers-toolbar {
+    padding: 8px 10px 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    max-height: min(62vh, 460px);
+    gap: 6px;
+  }
+  #layer-search {
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(5, 8, 18, 0.55);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    font-size: 11.5px;
+    outline: none;
+    transition: border-color 0.18s var(--ease-out);
+  }
+  #layer-search::placeholder {
+    color: rgba(147, 157, 181, 0.72);
+  }
+  #layer-search:focus {
+    border-color: rgba(248, 222, 139, 0.55);
+  }
+  .layer-presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .preset-btn {
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cdd4e6;
+    font-size: 10.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.16s var(--ease-out);
+  }
+  .preset-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(248, 222, 139, 0.42);
+    color: var(--gold-bright);
+  }
+  .layer-list {
+    padding: 6px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: min(56vh, 430px);
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
   }
-  .layer-section {
+  .layer-group {
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    overflow: hidden;
+  }
+  .layer-group-head {
+    width: 100%;
+    border: none;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 6px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    color: var(--gold-main);
     font-family: 'Space Grotesk', 'Inter', sans-serif;
     font-size: 10px;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
-    color: var(--gold-main);
-    margin: 8px 8px 3px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    transition: background 0.15s ease;
+  }
+  .layer-group-head:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .layer-group-head .g-chev {
+    font-size: 10px;
+    color: var(--text-muted);
+    transition: transform 0.2s var(--ease-out);
+  }
+  .layer-group.collapsed .g-chev {
+    transform: rotate(-90deg);
+  }
+  .layer-group.collapsed .layer-group-body {
+    display: none;
+  }
+  .layer-group-body {
+    padding: 3px 4px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .layer-row.filtered-out {
+    display: none;
   }
   .layer-row {
     display: flex;
@@ -318,14 +400,14 @@
   /* Bottom-Center Floating Time Dock */
   #hud-time {
     left: 50%;
-    bottom: 16px;
+    bottom: 14px;
     transform: translateX(-50%);
-    padding: 13px 18px;
-    width: min(700px, calc(100vw - 144px));
+    padding: 11px 16px;
+    width: min(710px, calc(100vw - 140px));
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    border-radius: 22px;
+    gap: 8px;
+    border-radius: 20px;
   }
   .time-top {
     display: flex;
@@ -337,12 +419,13 @@
   .time-readout {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
   }
   #clock-digital {
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
-    font-size: 17px;
+    font-size: 16.5px;
     font-weight: 500;
     color: var(--text-main);
     letter-spacing: 0.02em;
@@ -352,22 +435,44 @@
     font-weight: 500;
     color: var(--text-muted);
   }
+  #time-status-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(62, 232, 152, 0.45);
+    background: rgba(62, 232, 152, 0.14);
+    color: #5cf2aa;
+  }
+  #time-status-badge.playing {
+    border-color: rgba(248, 222, 139, 0.65);
+    background: rgba(229, 190, 90, 0.22);
+    color: #ffe89e;
+  }
+  #time-status-badge.paused {
+    border-color: rgba(255, 196, 110, 0.48);
+    background: rgba(100, 120, 160, 0.2);
+    color: #ffd591;
+  }
   .time-actions {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     flex-wrap: wrap;
-    background: rgba(255, 255, 255, 0.035);
+    background: rgba(4, 7, 15, 0.48);
     padding: 3px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.09);
   }
   .chip-btn {
     padding: 5px 10px;
     border-radius: 999px;
     border: 1px solid transparent;
     background: transparent;
-    color: #cdd4e6;
+    color: #c2cbe0;
     font-size: 11.5px;
     font-weight: 500;
     cursor: pointer;
@@ -378,18 +483,37 @@
   }
   .chip-btn:hover {
     color: var(--text-main);
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.09);
   }
   .chip-btn.active {
-    background: linear-gradient(135deg, rgba(235, 195, 92, 0.28), rgba(185, 138, 42, 0.22));
-    border-color: rgba(248, 222, 139, 0.45);
-    color: var(--gold-bright);
+    background: #e5be5a;
+    border-color: #fff0b8;
+    color: #0b0f1b;
+    font-weight: 600;
+    box-shadow: 0 2px 12px rgba(229, 190, 90, 0.42);
   }
-  #btn-guide {
-    border: 1px solid rgba(255, 255, 255, 0.1);
+  #btn-live.active {
+    background: rgba(34, 197, 94, 0.24);
+    border-color: #4ade80;
+    color: #a7f3d0;
+    font-weight: 600;
+    box-shadow: 0 0 14px rgba(62, 232, 152, 0.3);
+  }
+  .time-actions.is-live .speed-btn:not(.active) {
+    opacity: 0.55;
+  }
+  .time-actions.is-live .speed-btn.active {
+    opacity: 0.68;
+    background: rgba(229, 190, 90, 0.18);
+    border-color: rgba(248, 222, 139, 0.35);
+    color: var(--gold-bright);
+    box-shadow: none;
+  }
+  #btn-guide, #btn-share {
+    border: 1px solid rgba(255, 255, 255, 0.12);
     background: rgba(255, 255, 255, 0.05);
   }
-  #btn-guide:hover {
+  #btn-guide:hover, #btn-share:hover {
     border-color: var(--glass-border-hover);
     color: var(--gold-bright);
   }
@@ -558,27 +682,108 @@
   }
   .mc-k { color: var(--text-muted); font-size: 10px; }
   .mc-v { font-family: 'JetBrains Mono', monospace; color: var(--text-main); }
+  .mc-note {
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(212, 175, 55, 0.2);
+    font-size: 9.5px;
+    line-height: 1.4;
+    color: #9aa6c2;
+    max-width: 225px;
+  }
 
-  /* Subtle Hint Toast */
-  #hint-bar {
+  /* Eclipse / Lunar Node Banner (shown when Dragon Hand active) */
+  #eclipse-banner {
     position: fixed;
+    top: 74px;
     left: 16px;
-    bottom: 16px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
     font-size: 11px;
-    color: rgba(154, 162, 184, 0.75);
-    pointer-events: none;
-    z-index: 15;
+    color: #eef2fc;
+    z-index: 19;
+    max-width: calc(100vw - 290px);
+  }
+  #eclipse-banner.visible {
     display: flex;
+  }
+  #eclipse-banner.alert {
+    border-color: rgba(255, 135, 95, 0.72);
+    background: linear-gradient(135deg, rgba(120, 32, 24, 0.78), rgba(28, 16, 26, 0.76));
+    box-shadow: 0 0 24px rgba(255, 110, 75, 0.28);
+  }
+  #eclipse-banner.season {
+    border-color: rgba(248, 222, 139, 0.55);
+  }
+  .ec-vals {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-bright);
+    font-size: 10.5px;
+  }
+
+  /* Controls Help Popover (replaces bottom hint bar) */
+  #help-popover {
+    position: fixed;
+    right: 72px;
+    bottom: 16px;
+    width: 268px;
+    padding: 13px 15px;
+    display: none;
     flex-direction: column;
-    gap: 2px;
+    gap: 7px;
+    z-index: 30;
+  }
+  #help-popover.open {
+    display: flex;
+  }
+  .hp-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--gold-bright);
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 5px;
+  }
+  .hp-item {
+    font-size: 11px;
+    line-height: 1.45;
+    color: #d6dced;
+  }
+
+  /* Share Toast */
+  #share-toast {
+    position: fixed;
+    top: 74px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(16, 28, 42, 0.92);
+    border: 1px solid rgba(74, 222, 128, 0.5);
+    color: #bbf7d0;
+    font-size: 11.5px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 60;
+    transition: opacity 0.2s ease, transform 0.2s var(--ease-out);
+  }
+  #share-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
   }
 
   /* Historical & Religious Calendars Floating Panel */
   #hud-calendars {
-    top: 84px;
+    top: 118px;
     left: 16px;
-    width: 280px;
-    max-height: min(62vh, 470px);
+    width: 308px;
+    max-height: min(56vh, 450px);
     overflow-y: auto;
     display: none;
     padding: 12px 14px;
@@ -592,18 +797,46 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     padding-bottom: 8px;
     margin-bottom: 8px;
-    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .cal-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  #btn-cal-fmt {
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  #btn-cal-fmt:hover, #btn-cal-fmt.long {
+    color: var(--gold-bright);
+    border-color: rgba(248, 222, 139, 0.48);
+    background: rgba(229, 190, 90, 0.15);
   }
   .cal-row {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 8px;
-    padding: 5px 4px;
+    gap: 10px;
+    padding: 5.5px 5px;
+    border-radius: 7px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     font-size: 11.5px;
+    cursor: help;
+    transition: background 0.14s ease;
+  }
+  .cal-row:hover {
+    background: rgba(255, 255, 255, 0.05);
   }
   .cal-row:last-child { border-bottom: none; }
   .cal-name {
@@ -614,7 +847,7 @@
     font-family: 'JetBrains Mono', monospace;
     color: var(--gold-bright);
     text-align: right;
-    font-size: 11.5px;
+    font-size: 11px;
   }
 
   /* Guide / Explanations Modal */
@@ -704,25 +937,29 @@
   /* Responsive Mobile */
   @media (max-width: 860px) {
     .telemetry-pills { display: none; }
-    #hint-bar { display: none; }
+    .brand-text .subtitle { display: none; }
     #hud-header {
-      padding: 9px 12px;
-      gap: 10px;
+      padding: 8px 10px;
+      gap: 8px;
     }
-    .brand-emblem { width: 32px; height: 32px; font-size: 15px; }
+    .brand-emblem { width: 30px; height: 30px; font-size: 14px; }
     .brand-text h1 { font-size: 13px; }
-    #hud-layers { width: 205px; }
+    #hud-layers { width: 224px; }
+    #eclipse-banner { top: 64px; max-width: calc(100vw - 24px); }
+    #hud-calendars { width: min(300px, calc(100vw - 24px)); top: 108px; }
     #hud-time {
-      left: 12px;
-      right: 68px;
+      left: 10px;
+      right: 64px;
       transform: none;
       width: auto;
       padding: 10px 12px;
+      bottom: 10px;
     }
-    .sliders-grid { grid-template-columns: 1fr; gap: 8px; }
-    #hud-nav { right: 10px; bottom: 16px; padding: 7px; gap: 6px; }
-    .nav-btn { width: 36px; height: 36px; font-size: 14px; }
+    .sliders-grid { grid-template-columns: 1fr; gap: 7px; }
+    #hud-nav { right: 10px; bottom: 10px; padding: 6px; gap: 5px; }
+    .nav-btn { width: 35px; height: 35px; font-size: 14px; }
     #compass-btn { width: 38px; height: 38px; }
+    #help-popover { right: 60px; bottom: 10px; width: min(250px, calc(100vw - 80px)); }
   }
 </style>
 </head>
@@ -740,15 +977,15 @@
   <div class="telemetry-pills">
     <div class="pill">
       <span class="pill-label" data-i18n="telDec">Soldeklination</span>
-      <span class="pill-val" id="tel-dec">+0.0°</span>
+      <span class="pill-val" id="tel-dec">—</span>
     </div>
     <div class="pill">
       <span class="pill-label" data-i18n="telZodiac">Zodiak</span>
-      <span class="pill-val" id="tel-zodiac">♑ Stenbocken</span>
+      <span class="pill-val" id="tel-zodiac">—</span>
     </div>
     <div class="pill">
       <span class="pill-label" data-i18n="telMoon">Månfas</span>
-      <span class="pill-val" id="tel-moon">◐ 50%</span>
+      <span class="pill-val" id="tel-moon">—</span>
     </div>
   </div>
   <select id="lang-select" aria-label="Language">
@@ -759,8 +996,18 @@
     <option value="fr">🇫🇷 FR</option>
     <option value="cs">🇨🇿 CS</option>
   </select>
+  <button class="chip-btn" id="btn-share" data-i18n="btnShare" title="Kopiera delbar länk till aktuell vy och tid">🔗 Dela</button>
   <button class="chip-btn" id="btn-guide" data-i18n="btnGuide" title="Öppna förklaringar om Orloj och kartan">ℹ Förklaringar</button>
 </header>
+
+<!-- Eclipse / Lunar Node Status Banner (shown when Dragon Hand active) -->
+<div id="eclipse-banner" class="hud-panel" role="status" aria-live="polite">
+  <span id="eclipse-text">—</span>
+  <span class="ec-vals" id="eclipse-vals"></span>
+</div>
+
+<!-- Share Confirmation Toast -->
+<div id="share-toast" role="status" aria-live="polite"></div>
 
 <!-- Top-Right: Layer Controls -->
 <aside id="hud-layers" class="hud-panel">
@@ -768,76 +1015,108 @@
     <span class="panel-title" data-i18n="layersTitle">⚙ Lager &amp; Urverk</span>
     <span class="chevron">▾</span>
   </div>
+  <div class="layers-toolbar">
+    <input type="search" id="layer-search" placeholder="Filtrera lager…" autocomplete="off" aria-label="Filtrera lager" />
+    <div class="layer-presets">
+      <button class="preset-btn" id="btn-layers-default" data-i18n="btnDefault">Standardvy</button>
+      <button class="preset-btn" id="btn-layers-clear" data-i18n="btnClear">Rensa alla</button>
+    </div>
+  </div>
   <div class="layer-list">
-    <label class="layer-row">
-      <span data-i18n="lOrloj">Orloj-kugghjul &amp; ringar</span>
-      <input type="checkbox" id="chk-orloj" checked />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lZodiac">Zodiakring</span>
-      <input type="checkbox" id="chk-zodiac" checked />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lStars">Stjärnbilder &amp; stjärnor</span>
-      <input type="checkbox" id="chk-stars" checked />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lTerm">Dag/natt-skugga</span>
-      <input type="checkbox" id="chk-terminator" checked />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lGrid">Lat/Long-rutnät</span>
-      <input type="checkbox" id="chk-grid" checked />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lTz">Tidszoner (UTC)</span>
-      <input type="checkbox" id="chk-timezones" />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lClouds">Moln &amp; atmosfär</span>
-      <input type="checkbox" id="chk-clouds" checked />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lCities">Stadsnamn &amp; markörer</span>
-      <input type="checkbox" id="chk-cities" checked />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lAnnot">Förklaringar på kartan</span>
-      <input type="checkbox" id="chk-annotations" />
-    </label>
-    <div class="layer-section" data-i18n="histSection">Historiska Orloj-lager</div>
-    <label class="layer-row">
-      <span data-i18n="lPlanets">7 klassiska planeter</span>
-      <input type="checkbox" id="chk-planets" />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lDragon">Drakvisare (Förmörkelser)</span>
-      <input type="checkbox" id="chk-dragon" />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lBabylon">Babyloniska timmar</span>
-      <input type="checkbox" id="chk-babylon" />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lBohemian">Gammalböhmisk tid</span>
-      <input type="checkbox" id="chk-bohemian" />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lLatin">Latinska zoner (Ortus)</span>
-      <input type="checkbox" id="chk-latin" />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lWinds">Vindros &amp; portolanlinjer</span>
-      <input type="checkbox" id="chk-winds" />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lAncient">Forntida platser</span>
-      <input type="checkbox" id="chk-ancient" />
-    </label>
-    <label class="layer-row">
-      <span data-i18n="lHistCal">Historiska kalendrar</span>
-      <input type="checkbox" id="chk-histcal" />
-    </label>
+    <div class="layer-group" data-group="core">
+      <button class="layer-group-head" type="button" aria-expanded="true">
+        <span data-i18n="grpCore">Kärna &amp; Urverk</span>
+        <span class="g-chev">▾</span>
+      </button>
+      <div class="layer-group-body">
+        <label class="layer-row">
+          <span data-i18n="lOrloj">Orloj-urtavla &amp; visare</span>
+          <input type="checkbox" id="chk-orloj" checked />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lZodiac">Zodiakring</span>
+          <input type="checkbox" id="chk-zodiac" checked />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lStars">Stjärnbilder &amp; stjärnor</span>
+          <input type="checkbox" id="chk-stars" checked />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lTerm">Dag/natt-skugga</span>
+          <input type="checkbox" id="chk-terminator" checked />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lClouds">Moln &amp; atmosfär</span>
+          <input type="checkbox" id="chk-clouds" checked />
+        </label>
+      </div>
+    </div>
+
+    <div class="layer-group" data-group="map">
+      <button class="layer-group-head" type="button" aria-expanded="true">
+        <span data-i18n="grpMap">Karta &amp; Navigation</span>
+        <span class="g-chev">▾</span>
+      </button>
+      <div class="layer-group-body">
+        <label class="layer-row">
+          <span data-i18n="lGrid">Lat/Long-rutnät</span>
+          <input type="checkbox" id="chk-grid" checked />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lTz">Tidszoner (UTC)</span>
+          <input type="checkbox" id="chk-timezones" />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lCities">Stadsnamn &amp; markörer</span>
+          <input type="checkbox" id="chk-cities" checked />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lAnnot">Förklaringar på kartan</span>
+          <input type="checkbox" id="chk-annotations" />
+        </label>
+      </div>
+    </div>
+
+    <div class="layer-group collapsed" data-group="history">
+      <button class="layer-group-head" type="button" aria-expanded="false">
+        <span data-i18n="histSection">Historiska Orloj-lager</span>
+        <span class="g-chev">▾</span>
+      </button>
+      <div class="layer-group-body">
+        <label class="layer-row">
+          <span data-i18n="lPlanets">7 klassiska planeter</span>
+          <input type="checkbox" id="chk-planets" />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lDragon">Drakvisare (Förmörkelser)</span>
+          <input type="checkbox" id="chk-dragon" />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lBabylon">Babyloniska timmar</span>
+          <input type="checkbox" id="chk-babylon" />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lBohemian">Gammalböhmisk tid</span>
+          <input type="checkbox" id="chk-bohemian" />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lLatin">Latinska zoner (Ortus)</span>
+          <input type="checkbox" id="chk-latin" />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lWinds">Vindros &amp; portolanlinjer</span>
+          <input type="checkbox" id="chk-winds" />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lAncient">Forntida platser</span>
+          <input type="checkbox" id="chk-ancient" />
+        </label>
+        <label class="layer-row">
+          <span data-i18n="lHistCal">Historiska kalendrar</span>
+          <input type="checkbox" id="chk-histcal" />
+        </label>
+      </div>
+    </div>
   </div>
 </aside>
 
@@ -845,7 +1124,10 @@
 <aside id="hud-calendars" class="hud-panel" aria-label="Historiska och religiösa kalendrar">
   <div class="cal-head">
     <span class="panel-title" data-i18n="calPanelTitle">📅 Historiska Kalendrar</span>
-    <button class="guide-close" id="btn-cal-close" style="width:24px;height:24px;font-size:12px;" aria-label="Stäng">✕</button>
+    <div class="cal-head-actions">
+      <button id="btn-cal-fmt" type="button" data-i18n="calShort" title="Växla mellan kort och långt datumformat">Kort</button>
+      <button class="guide-close" id="btn-cal-close" style="width:24px;height:24px;font-size:12px;" aria-label="Stäng">✕</button>
+    </div>
   </div>
   <div id="cal-list"></div>
 </aside>
@@ -854,35 +1136,36 @@
 <section id="hud-time" class="hud-panel">
   <div class="time-top">
     <div class="time-readout">
-      <span id="clock-digital">12:00:00 UTC</span>
-      <span id="date-display">21 jun 2026</span>
+      <span id="clock-digital">—</span>
+      <span id="date-display">—</span>
+      <span id="time-status-badge">LIVE</span>
       <button class="season-btn" id="btn-cal-toggle" data-i18n="btnCal" title="Visa historiska &amp; religiösa kalendrar">📅 Kalendrar</button>
     </div>
-    <div class="time-actions">
+    <div class="time-actions is-live" id="time-actions">
       <button class="chip-btn active" id="btn-live" title="Synkronisera med realtid">
         <span class="live-dot"></span>Live
       </button>
       <button class="chip-btn" id="btn-play" title="Spela / Pausa tidsspolning">▶ Spela</button>
-      <button class="chip-btn" data-speed="1">1x</button>
-      <button class="chip-btn" data-speed="60">60x</button>
-      <button class="chip-btn active" data-speed="3600" data-i18n="spHour">1 tim/s</button>
-      <button class="chip-btn" data-speed="86400" data-i18n="spDay">1 dag/s</button>
+      <button class="chip-btn speed-btn" data-speed="1">1x</button>
+      <button class="chip-btn speed-btn" data-speed="60">60x</button>
+      <button class="chip-btn speed-btn active" data-speed="3600" data-i18n="spHour">1 tim/s</button>
+      <button class="chip-btn speed-btn" data-speed="86400" data-i18n="spDay">1 dag/s</button>
     </div>
   </div>
   <div class="sliders-grid">
     <div class="slider-group">
       <div class="slider-meta">
         <span data-i18n="slHour">Tid på dygnet (UTC)</span>
-        <span id="lbl-hour">12:00</span>
+        <span id="lbl-hour">—</span>
       </div>
       <input type="range" id="slider-hour" min="0" max="1439" step="1" value="720" />
     </div>
     <div class="slider-group">
       <div class="slider-meta">
         <span data-i18n="slDay">Dag på året (Årstid / Vändkrets)</span>
-        <span id="lbl-day">Dag 172</span>
+        <span id="lbl-day">—</span>
       </div>
-      <input type="range" id="slider-day" min="1" max="365" step="1" value="172" />
+      <input type="range" id="slider-day" min="1" max="365" step="1" value="1" />
     </div>
   </div>
   <div class="season-bar" aria-label="Hoppa till solstånd och dagjämningar">
@@ -893,7 +1176,7 @@
   </div>
 </section>
 
-<!-- Bottom-Right: Compass, 2D/3D Tilt, Zoom & Reset -->
+<!-- Bottom-Right: Compass, 2D/3D Tilt, Rotate Mode, Zoom, Reset & Help -->
 <nav id="hud-nav" class="hud-panel" aria-label="Kartnavigering">
   <button class="nav-btn" id="compass-btn" title="Återställ vy &amp; centrera på Polaris">
     <svg id="compass-needle" viewBox="0 0 24 24" fill="none">
@@ -903,16 +1186,22 @@
     </svg>
   </button>
   <button class="nav-btn text-btn" id="btn-tilt" title="Växla mellan 2D rakt uppifrån och 3D-perspektiv">3D</button>
+  <button class="nav-btn text-btn" id="btn-rotate-mode" aria-pressed="false" title="Växla Rotera-läge (dra för att rotera/luta)">↻</button>
   <div class="nav-sep"></div>
   <button class="nav-btn" id="btn-zoom-in" title="Zooma in">+</button>
   <button class="nav-btn" id="btn-zoom-out" title="Zooma ut">−</button>
   <button class="nav-btn text-btn" id="btn-reset" title="Centrera på Polaris">✦</button>
+  <div class="nav-sep"></div>
+  <button class="nav-btn text-btn" id="btn-help" aria-expanded="false" title="Visa styrning &amp; kortkommandon">?</button>
 </nav>
 
-<!-- Subtle Controls Hint -->
-<div id="hint-bar">
-  <span data-i18n="hint1">Dra: Panorera · Scroll: Zooma · Högerklick/Shift+dra: Rotera</span>
-  <span data-i18n="hint2">Klicka på stad för soltid · Klicka på kompass för att centrera på Polaris</span>
+<!-- Controls Help Popover -->
+<div id="help-popover" class="hud-panel" role="dialog" aria-label="Styrning och kortkommandon">
+  <div class="hp-title" data-i18n="helpTitle">Styrning &amp; Genvegar</div>
+  <div class="hp-item" data-i18n="hint1">Dra: Panorera · Scroll / nyp: Zooma</div>
+  <div class="hp-item" data-i18n="hint2">↻ Rotera-läge eller Högerklick/Shift+dra: Rotera (i 3D även luta)</div>
+  <div class="hp-item" data-i18n="hint3">Klicka på stad/plats för soltid · Kompass centrerar på Polaris</div>
+  <div class="hp-item" data-i18n="hint4">Esc: Stäng öppna fönster</div>
 </div>
 
 <!-- Floating City Marker Card -->
@@ -928,6 +1217,7 @@
     <div><div class="mc-k" data-i18n="mcDist">Avst. Polaris</div><div class="mc-v" id="mc-dist">4 438 km</div></div>
     <div><div class="mc-k" data-i18n="mcAlt">Solhöjd</div><div class="mc-v" id="mc-alt">+45°</div></div>
   </div>
+  <div class="mc-note" data-i18n="mcNote">Modellnotis: Avståndet till Polaris följer azimutal skivgeometri, medan solhöjd &amp; terminator beräknas från sfärisk efemerid.</div>
 </div>
 
 <!-- Guide & Explanations Modal -->
@@ -963,30 +1253,31 @@
     img.onload = () => {
       mapImg = img;
       mapLoaded = true;
+      staticDiscDirty = true;
     };
     img.onerror = () => loadMapTexture(idx + 1);
     img.src = MAP_URLS[idx];
   }
   loadMapTexture(0);
 
-  // --- Cities & Landmarks ---
+  // --- Cities & Landmarks (priority: 1 = global anchor, 2 = regional, 3 = cluster/ancient) ---
   const CITIES = [
-    { name: 'Polaris (Nordpolen)', sub: 'Geografisk mittpunkt & rotationsaxel', lat: 90, lon: 0, polaris: true },
-    { name: 'Prag', sub: 'Prags astronomiska ur (Orloj, 1410)', lat: 50.087, lon: 14.421, featured: true },
-    { name: 'Stockholm', sub: 'Sverige', lat: 59.329, lon: 18.069, featured: true },
-    { name: 'London', sub: 'Nollmeridianen (Greenwich)', lat: 51.507, lon: -0.128 },
-    { name: 'Reykjavik', sub: 'Island', lat: 64.147, lon: -21.943 },
-    { name: 'New York', sub: 'USA', lat: 40.713, lon: -74.006 },
-    { name: 'Los Angeles', sub: 'USA', lat: 34.052, lon: -118.244 },
-    { name: 'Rio de Janeiro', sub: 'Brasilien', lat: -22.907, lon: -43.173 },
-    { name: 'Kairo', sub: 'Egypten', lat: 30.044, lon: 31.236 },
-    { name: 'Kapstaden', sub: 'Sydafrika', lat: -33.925, lon: 18.424 },
-    { name: 'Jerusalem', sub: 'Historisk meridianpunkt', lat: 31.768, lon: 35.214 },
-    { name: 'Dubai', sub: 'Förenade Arabemiraten', lat: 25.205, lon: 55.271 },
-    { name: 'Mumbai', sub: 'Indien', lat: 19.076, lon: 72.878 },
-    { name: 'Tokyo', sub: 'Japan', lat: 35.676, lon: 139.650 },
-    { name: 'Sydney', sub: 'Australien', lat: -33.869, lon: 151.209 },
-    { name: 'Ushuaia', sub: 'Eldlandet — nära isranden', lat: -54.802, lon: -68.303 }
+    { name: 'Polaris (Nordpolen)', sub: 'Geografisk mittpunkt & rotationsaxel', lat: 90, lon: 0, polaris: true, priority: 1 },
+    { name: 'Prag', sub: 'Prags astronomiska ur (Orloj, 1410)', lat: 50.087, lon: 14.421, featured: true, priority: 1 },
+    { name: 'Stockholm', sub: 'Sverige', lat: 59.329, lon: 18.069, featured: true, priority: 2 },
+    { name: 'London', sub: 'Nollmeridianen (Greenwich)', lat: 51.507, lon: -0.128, priority: 2 },
+    { name: 'Reykjavik', sub: 'Island', lat: 64.147, lon: -21.943, priority: 2 },
+    { name: 'New York', sub: 'USA', lat: 40.713, lon: -74.006, priority: 1 },
+    { name: 'Los Angeles', sub: 'USA', lat: 34.052, lon: -118.244, priority: 2 },
+    { name: 'Rio de Janeiro', sub: 'Brasilien', lat: -22.907, lon: -43.173, priority: 1 },
+    { name: 'Kairo', sub: 'Egypten', lat: 30.044, lon: 31.236, priority: 1 },
+    { name: 'Kapstaden', sub: 'Sydafrika', lat: -33.925, lon: 18.424, priority: 1 },
+    { name: 'Jerusalem', sub: 'Historisk meridianpunkt', lat: 31.768, lon: 35.214, priority: 3 },
+    { name: 'Dubai', sub: 'Förenade Arabemiraten', lat: 25.205, lon: 55.271, priority: 3 },
+    { name: 'Mumbai', sub: 'Indien', lat: 19.076, lon: 72.878, priority: 2 },
+    { name: 'Tokyo', sub: 'Japan', lat: 35.676, lon: 139.650, priority: 1 },
+    { name: 'Sydney', sub: 'Australien', lat: -33.869, lon: 151.209, priority: 1 },
+    { name: 'Ushuaia', sub: 'Eldlandet — nära isranden', lat: -54.802, lon: -68.303, priority: 2 }
   ];
 
   // --- Zodiac Data ---
@@ -1013,7 +1304,10 @@
       title: 'Orloj Terra — Platt Jord & Prags Astronomiska Ur',
       subtitle: 'Azimutal Platt Jord & Astronomiskt Ur',
       telDec: 'Soldeklination', telZodiac: 'Zodiak', telMoon: 'Månfas',
+      btnShare: '🔗 Dela', shareCopied: 'Länk kopierad till urklipp!',
       btnGuide: 'ℹ Förklaringar', layersTitle: '⚙ Lager & Urverk',
+      searchPlaceholder: 'Filtrera lager…', btnDefault: 'Standardvy', btnClear: 'Rensa alla',
+      grpCore: 'Kärna & Urverk', grpMap: 'Karta & Navigation',
       lOrloj: 'Orloj-urtavla & visare', lZodiac: 'Zodiakring', lStars: 'Stjärnbilder & stjärnor',
       lTerm: 'Dag/natt-skugga', lGrid: 'Lat/Long-rutnät', lTz: 'Tidszoner (UTC)',
       lClouds: 'Moln & atmosfär', lCities: 'Stadsnamn & markörer', lAnnot: 'Förklaringar på kartan',
@@ -1022,13 +1316,39 @@
       lBohemian: 'Gammalböhmisk tid', lLatin: 'Latinska zoner (Ortus)',
       lWinds: 'Vindros & portolanlinjer', lAncient: 'Forntida platser', lHistCal: 'Historiska kalendrar',
       btnCal: '📅 Kalendrar', calPanelTitle: '📅 Historiska & Religiösa Kalendrar',
+      calShort: 'Kort', calLong: 'Långt',
       calNames: ['Gregoriansk','Juliansk (Rom/Ortodox)','Hebreisk (Judisk)','Islamisk (Hijri)','Persisk (Iransk)','Kinesisk','Buddhistisk (BE)','Etiopisk','Romersk (AUC)','Bysantinsk (AM)','Maya (Långa räkn.)'],
+      calTips: [
+        'Gregorianska kalendern (införd 1582)',
+        'Julianska kalendern (13 dagar efter gregoriansk under 1900–2099)',
+        'Hebreisk mån-solkalender (Anno Mundi — världens skapelse)',
+        'Islamisk månkalender (Anno Hegirae — Hijri, t.ex. Rajab / Dhu al-Hijjah)',
+        'Persisk / iransk solkalender (Solar Hijri)',
+        'Kinesisk mån-solkalender (numrerade månmånader)',
+        'Buddhistisk tideräkning (Buddhist Era, +543 år)',
+        'Etiopisk solkalender (13 månader)',
+        'Romersk tideräkning (Ab Urbe Condita — från Roms grundande 753 f.Kr.)',
+        'Bysantinsk världsera (Anno Mundi — nyår 1 sep)',
+        'Mayas långa räkning (Baktun.Katun.Tun.Uinal.Kin)'
+      ],
+      lunarMonthShort: 'Mån {n}', lunarMonthLong: '{n}:e månmånaden',
       play: '▶ Spela', pause: '⏸ Pausa', spHour: '1 tim/s', spDay: '1 dag/s',
+      statusLive: 'LIVE', statusPlaying: 'SPELAR', statusPaused: 'PAUSAD',
       slHour: 'Tid på dygnet (UTC)', slDay: 'Dag på året (Årstid / Vändkrets)', dayPrefix: 'Dag',
       sSpring: '🌸 Vårdagjämning', sSummer: '☀ Sommarsolstånd', sAutumn: '🍂 Höstdagjämning', sWinter: '❄ Vintersolstånd',
-      hint1: 'Dra: Panorera · Scroll: Zooma · Högerklick/Shift+dra: Rotera',
-      hint2: 'Klicka på stad för soltid · Klicka på kompass för att centrera på Polaris',
+      helpTitle: 'Styrning & Genvegar',
+      hint1: 'Dra: Panorera · Scroll / nyp: Zooma',
+      hint2: '↻ Rotera-läge eller Högerklick/Shift+dra: Rotera (i 3D även luta)',
+      hint3: 'Klicka på stad/plats för soltid · Kompass centrerar på Polaris',
+      hint4: 'Esc: Stäng öppna fönster',
+      tipRotate: 'Växla Rotera-läge (dra med ett finger eller mus för att rotera/luta)',
+      tipHelp: 'Visa styrning & kortkommandon',
+      tipCalFmt: 'Växla mellan kort och långt datumformat',
       mcDay: '☀ Dag', mcNight: '☾ Natt', mcTime: 'Lokal soltid', mcCoords: 'Koordinater', mcDist: 'Avst. Polaris', mcAlt: 'Solhöjd',
+      mcNote: 'Modellnotis: Avståndet till Polaris följer azimutal skivgeometri, medan solhöjd & terminator beräknas från sfärisk efemerid.',
+      ecSafe: '🐉 Drakvisare aktiv', ecSeason: '⚠ Förmörkelsesäsong',
+      ecSolar: '☀ Solförmörkelse nära!', ecLunar: '☾ Månförmörkelse nära!',
+      ecLabelSun: 'Sol–knut', ecLabelMoon: 'Måne–knut',
       guideTitle: '✦ Förklaringar — Orloj & Platt Jord',
       months: ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'],
       zodiac: ['Väduren','Oxen','Tvillingarna','Kräftan','Lejonet','Jungfrun','Vågen','Skorpionen','Skytten','Stenbocken','Vattumannen','Fiskarna'],
@@ -1047,14 +1367,18 @@
         ['★ Stjärnbilder & Stjärnkarta', 'Stjärnbilder som Karlavagnen, Lilla Björnen, Cassiopeia, Orion och Svanen roterar runt Polaris tillsammans med stjärntiden.'],
         ['🗺 Azimutal Projektion & Skugga', 'Kartan visar hela jorden som en cirkelrund skiva med Antarktis som yttre isrand. Dag/natt-skuggan beräknas i realtid.'],
         ['☿ 7 Klassiska Planeter & Drakvisare', 'Visar antikens synliga vandringsstjärnor (Merkurius–Saturnus) samt medeltidens drakvisare (Caput & Cauda Draconis) för förmörkelser.'],
-        ['⌛ Babyloniska & Gammalböhmiska timmar', 'Antikens ojämlika timmar delar dagsljuset i 12 bågar. Gammalböhmisk tid (1–24) räknar dygnets start från solnedgången.']
+        ['⌛ Babyloniska & Gammalböhmiska timmar', 'Antikens ojämlika timmar delar dagsljuset i 12 bågar. Gammalböhmisk tid (1–24) räknar dygnets start från solnedgången.'],
+        ['⚖ Modell vs. Verklighet', 'Kartan är en azimutal ekvidistant projektion (avstånd från Nordpolen bevaras, södra halvklotet sträcks ut). Soldeklination, zodiak, solhöjd och terminator beräknas med astronomisk sfärisk efemerid (Meeus/NOAA) för korrekt överensstämmelse med verkliga datum.']
       ]
     },
     en: {
       title: 'Orloj Terra — Flat Earth & Prague Astronomical Clock',
       subtitle: 'Azimuthal Flat Earth & Astronomical Clock',
       telDec: 'Solar Declination', telZodiac: 'Zodiac', telMoon: 'Moon Phase',
+      btnShare: '🔗 Share', shareCopied: 'Link copied to clipboard!',
       btnGuide: 'ℹ Guide', layersTitle: '⚙ Layers & Clockwork',
+      searchPlaceholder: 'Filter layers…', btnDefault: 'Default', btnClear: 'Clear all',
+      grpCore: 'Core & Clockwork', grpMap: 'Map & Navigation',
       lOrloj: 'Orloj Dial & Hands', lZodiac: 'Zodiac Ring', lStars: 'Constellations & Stars',
       lTerm: 'Day/Night Shadow', lGrid: 'Lat/Lon Graticule', lTz: 'Time Zones (UTC)',
       lClouds: 'Clouds & Atmosphere', lCities: 'Cities & Markers', lAnnot: 'On-Map Explanations',
@@ -1063,13 +1387,39 @@
       lBohemian: 'Old Bohemian Time', lLatin: 'Latin Zones (Ortus)',
       lWinds: 'Wind Rose & Portolan', lAncient: 'Ancient Sites', lHistCal: 'Historical Calendars',
       btnCal: '📅 Calendars', calPanelTitle: '📅 Historical & Religious Calendars',
+      calShort: 'Short', calLong: 'Long',
       calNames: ['Gregorian','Julian (Roman/Orthodox)','Hebrew (Jewish)','Islamic (Hijri)','Persian (Solar Hijri)','Chinese','Buddhist (BE)','Ethiopian','Roman (AUC)','Byzantine (AM)','Mayan Long Count'],
+      calTips: [
+        'Gregorian calendar (introduced 1582)',
+        'Julian calendar (13 days behind Gregorian in 1900–2099)',
+        'Hebrew lunisolar calendar (Anno Mundi)',
+        'Islamic lunar calendar (Anno Hegirae — Hijri, e.g. Rajab / Dhu al-Hijjah)',
+        'Persian / Iranian solar calendar (Solar Hijri)',
+        'Chinese lunisolar calendar (numbered lunar months)',
+        'Buddhist Era calendar (+543 years)',
+        'Ethiopian solar calendar (13 months)',
+        'Roman era (Ab Urbe Condita — from founding of Rome 753 BC)',
+        'Byzantine world era (Anno Mundi — New Year Sep 1)',
+        'Mayan Long Count (Baktun.Katun.Tun.Uinal.Kin)'
+      ],
+      lunarMonthShort: 'Mo {n}', lunarMonthLong: 'Lunar Month {n}',
       play: '▶ Play', pause: '⏸ Pause', spHour: '1 hr/s', spDay: '1 day/s',
+      statusLive: 'LIVE', statusPlaying: 'PLAYING', statusPaused: 'PAUSED',
       slHour: 'Time of Day (UTC)', slDay: 'Day of Year (Season / Tropics)', dayPrefix: 'Day',
       sSpring: '🌸 Vernal Equinox', sSummer: '☀ Summer Solstice', sAutumn: '🍂 Autumn Equinox', sWinter: '❄ Winter Solstice',
-      hint1: 'Drag: Pan · Scroll: Zoom · Right-click/Shift+drag: Rotate',
-      hint2: 'Click city for solar time · Click compass to center on Polaris',
+      helpTitle: 'Controls & Shortcuts',
+      hint1: 'Drag: Pan · Scroll / pinch: Zoom',
+      hint2: '↻ Rotate mode or Right-click/Shift+drag: Rotate (tilt in 3D)',
+      hint3: 'Click city/site for solar time · Compass centers on Polaris',
+      hint4: 'Esc: Close open dialogs',
+      tipRotate: 'Toggle Rotate mode (drag with one finger or mouse to rotate/tilt)',
+      tipHelp: 'Show controls & shortcuts',
+      tipCalFmt: 'Toggle short vs. long date format',
       mcDay: '☀ Day', mcNight: '☾ Night', mcTime: 'Local Solar Time', mcCoords: 'Coordinates', mcDist: 'Dist. Polaris', mcAlt: 'Sun Altitude',
+      mcNote: 'Model note: Distance to Polaris uses azimuthal disc geometry, while solar altitude & terminator follow spherical ephemeris.',
+      ecSafe: '🐉 Dragon Hand active', ecSeason: '⚠ Eclipse season',
+      ecSolar: '☀ Solar eclipse near!', ecLunar: '☾ Lunar eclipse near!',
+      ecLabelSun: 'Sun–node', ecLabelMoon: 'Moon–node',
       guideTitle: '✦ Guide — Orloj & Flat Earth',
       months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
       zodiac: ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'],
@@ -1088,14 +1438,18 @@
         ['★ Constellations & Star Dome', 'Famous constellations (Ursa Major, Ursa Minor, Cassiopeia, Orion, Cygnus) and navigation stars rotate around Polaris with sidereal time.'],
         ['🗺 Azimuthal Projection & Shadow', 'Projects the world as a circular disc with Antarctica forming the outer ice rim, with a real-time day/night terminator shadow.'],
         ['☿ 7 Classical Planets & Dragon Hand', 'Displays the ancient wandering stars (Mercury–Saturn) and the medieval Dragon Hand (lunar nodes) marking eclipse alignments.'],
-        ['⌛ Babylonian & Old Bohemian Hours', 'Ancient unequal hours divide daylight into 12 curved arcs. Old Bohemian time (1–24) begins each new day at sunset.']
+        ['⌛ Babylonian & Old Bohemian Hours', 'Ancient unequal hours divide daylight into 12 curved arcs. Old Bohemian time (1–24) begins each new day at sunset.'],
+        ['⚖ Model vs. Reality', 'The map uses an Azimuthal Equidistant projection (preserving true distances from the North Pole while stretching southern latitudes). Solar declination, zodiac, altitude, and the terminator use real spherical ephemeris (Meeus/NOAA) for accurate dates.']
       ]
     },
     de: {
       title: 'Orloj Terra — Flache Erde & Prager Astronomische Uhr',
       subtitle: 'Azimutale Flache Erde & Astronomische Uhr',
       telDec: 'Sonnendeklination', telZodiac: 'Tierkreis', telMoon: 'Mondphase',
+      btnShare: '🔗 Teilen', shareCopied: 'Link in die Zwischenablage kopiert!',
       btnGuide: 'ℹ Erklärung', layersTitle: '⚙ Ebenen & Uhrwerk',
+      searchPlaceholder: 'Ebenen filtern…', btnDefault: 'Standard', btnClear: 'Alle aus',
+      grpCore: 'Kern & Uhrwerk', grpMap: 'Karte & Navigation',
       lOrloj: 'Orloj-Zifferblatt & Zeiger', lZodiac: 'Tierkreisring', lStars: 'Sternbilder & Sterne',
       lTerm: 'Tag/Nacht-Schatten', lGrid: 'Gradnetz', lTz: 'Zeitzonen (UTC)',
       lClouds: 'Wolken & Atmosphäre', lCities: 'Städte & Marker', lAnnot: 'Karten-Erklärungen',
@@ -1104,13 +1458,39 @@
       lBohemian: 'Altböhmische Zeit', lLatin: 'Lateinische Zonen',
       lWinds: 'Windrose & Portolan', lAncient: 'Antike Stätten', lHistCal: 'Historische Kalender',
       btnCal: '📅 Kalender', calPanelTitle: '📅 Historische & Religiöse Kalender',
+      calShort: 'Kurz', calLong: 'Lang',
       calNames: ['Gregorianisch','Julianisch','Hebräisch (Jüdisch)','Islamisch (Hidschri)','Persisch (Iranisch)','Chinesisch','Buddhistisch (BE)','Äthiopisch','Römisch (AUC)','Byzantinisch (AM)','Maya (Lange Zählung)'],
+      calTips: [
+        'Gregorianischer Kalender (seit 1582)',
+        'Julianischer Kalender (13 Tage zurück im 20./21. Jh.)',
+        'Hebräischer Lunisolarkalender (Anno Mundi)',
+        'Islamischer Mondkalender (Anno Hegirae — Hijri)',
+        'Persischer Sonnenkalender (Solar Hijri)',
+        'Chinesischer Lunisolarkalender (nummerierte Mondmonate)',
+        'Buddhistische Ära (+543 Jahre)',
+        'Äthiopischer Kalender (13 Monate)',
+        'Römische Zeitrechnung (Ab Urbe Condita)',
+        'Byzantinische Weltära (Anno Mundi — Neujahr 1. Sep.)',
+        'Maya-Lange Zählung (Baktun.Katun.Tun.Uinal.Kin)'
+      ],
+      lunarMonthShort: 'Mon {n}', lunarMonthLong: '{n}. Mondmonat',
       play: '▶ Start', pause: '⏸ Pause', spHour: '1 Std/s', spDay: '1 Tag/s',
+      statusLive: 'LIVE', statusPlaying: 'LÄUFT', statusPaused: 'PAUSIERT',
       slHour: 'Tageszeit (UTC)', slDay: 'Tag des Jahres (Jahreszeit)', dayPrefix: 'Tag',
       sSpring: '🌸 Frühlingsanfang', sSummer: '☀ Sommersonnenwende', sAutumn: '🍂 Herbstanfang', sWinter: '❄ Wintersonnenwende',
-      hint1: 'Ziehen: Schwenken · Scrollen: Zoomen · Rechtsklick/Shift: Drehen',
-      hint2: 'Stadt anklicken für Sonnenzeit · Kompass zentriert auf Polaris',
+      helpTitle: 'Steuerung & Kurzbefehle',
+      hint1: 'Ziehen: Schwenken · Scrollen / Pinch: Zoomen',
+      hint2: '↻ Drehen-Modus oder Rechtsklick/Shift: Drehen (in 3D neigen)',
+      hint3: 'Stadt anklicken für Sonnenzeit · Kompass zentriert Polaris',
+      hint4: 'Esc: Geöffnete Fenster schließen',
+      tipRotate: 'Drehen-Modus umschalten',
+      tipHelp: 'Steuerung & Kurzbefehle anzeigen',
+      tipCalFmt: 'Kurzes / langes Datumsformat umschalten',
       mcDay: '☀ Tag', mcNight: '☾ Nacht', mcTime: 'Orts-Sonnenzeit', mcCoords: 'Koordinaten', mcDist: 'Entf. Polaris', mcAlt: 'Sonnenhöhe',
+      mcNote: 'Modellhinweis: Distanz zu Polaris nutzt azimutale Scheibengeometrie; Sonnenhöhe & Terminator folgen sphärischer Ephemeride.',
+      ecSafe: '🐉 Drachenzeiger aktiv', ecSeason: '⚠ Finsternis-Saison',
+      ecSolar: '☀ Sonnenfinsternis nahe!', ecLunar: '☾ Mondfinsternis nahe!',
+      ecLabelSun: 'Sonne–Knoten', ecLabelMoon: 'Mond–Knoten',
       guideTitle: '✦ Erklärungen — Orloj & Flache Erde',
       months: ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],
       zodiac: ['Widder','Stier','Zwillinge','Krebs','Löwe','Jungfrau','Waage','Skorpion','Schütze','Steinbock','Wassermann','Fische'],
@@ -1129,14 +1509,18 @@
         ['★ Sternbilder & Sternenhimmel', 'Bekannte Sternbilder (Großer Wagen, Kassiopeia, Orion, Schwan) drehen sich mit der Sternzeit um Polaris.'],
         ['🗺 Azimutale Projektion', 'Zeigt die Welt als runde Scheibe mit der Antarktis als Eisrand und dynamischem Tag/Nacht-Schatten.'],
         ['☿ 7 Klassische Planeten & Drachenzeiger', 'Zeigt die antiken Wandelsterne (Merkur–Saturn) sowie die Mondknoten für Sonnen- und Mondfinsternisse.'],
-        ['⌛ Babylonische & Altböhmische Zeit', 'Ungleiche Stunden teilen den lichten Tag in 12 Bögen. Altböhmische Zeit (1–24) beginnt bei Sonnenuntergang.']
+        ['⌛ Babylonische & Altböhmische Zeit', 'Ungleiche Stunden teilen den lichten Tag in 12 Bögen. Altböhmische Zeit (1–24) beginnt bei Sonnenuntergang.'],
+        ['⚖ Modell vs. Wirklichkeit', 'Die Karte nutzt eine azimutale mittabstandstreue Projektion. Deklination, Tierkreis, Sonnenhöhe und Terminator basieren auf sphärischer Ephemeride (Meeus/NOAA).']
       ]
     },
     es: {
       title: 'Orloj Terra — Tierra Plana y Reloj Astronómico de Praga',
       subtitle: 'Tierra Plana Azimutal y Reloj Astronómico',
       telDec: 'Declinación Solar', telZodiac: 'Zodíaco', telMoon: 'Fase Lunar',
+      btnShare: '🔗 Compartir', shareCopied: '¡Enlace copiado al portapapeles!',
       btnGuide: 'ℹ Guía', layersTitle: '⚙ Capas y Mecanismo',
+      searchPlaceholder: 'Filtrar capas…', btnDefault: 'Estándar', btnClear: 'Limpiar',
+      grpCore: 'Núcleo y Mecanismo', grpMap: 'Mapa y Navegación',
       lOrloj: 'Esfera y Manecillas Orloj', lZodiac: 'Anillo Zodiacal', lStars: 'Constelaciones y Estrellas',
       lTerm: 'Sombra Día/Noche', lGrid: 'Cuadrícula Lat/Lon', lTz: 'Zonas Horarias (UTC)',
       lClouds: 'Nubes y Atmósfera', lCities: 'Ciudades y Marcadores', lAnnot: 'Explicaciones en Mapa',
@@ -1145,13 +1529,39 @@
       lBohemian: 'Hora Bohemia Antigua', lLatin: 'Zonas Latinas (Ortus)',
       lWinds: 'Rosa de los Vientos', lAncient: 'Sitios Antiguos', lHistCal: 'Calendarios Históricos',
       btnCal: '📅 Calendarios', calPanelTitle: '📅 Calendarios Históricos y Religiosos',
+      calShort: 'Corto', calLong: 'Largo',
       calNames: ['Gregoriano','Juliano','Hebreo (Judío)','Islámico (Hégira)','Persa (Solar)','Chino','Budista (BE)','Etíope','Romano (AUC)','Bizantino (AM)','Maya (Cuenta Larga)'],
+      calTips: [
+        'Calendario gregoriano (1582)',
+        'Calendario juliano (13 días detrás en 1900–2099)',
+        'Calendario lunisolar hebreo (Anno Mundi)',
+        'Calendario lunar islámico (Anno Hegirae — Hijri)',
+        'Calendario solar persa (Solar Hijri)',
+        'Calendario lunisolar chino (meses lunares numerados)',
+        'Era budista (+543 años)',
+        'Calendario etíope (13 meses)',
+        'Era romana (Ab Urbe Condita)',
+        'Era bizantina (Anno Mundi — Año Nuevo 1 sep)',
+        'Cuenta Larga maya (Baktun.Katun.Tun.Uinal.Kin)'
+      ],
+      lunarMonthShort: 'Mes {n}', lunarMonthLong: 'Mes lunar {n}',
       play: '▶ Iniciar', pause: '⏸ Pausa', spHour: '1 h/s', spDay: '1 día/s',
+      statusLive: 'EN VIVO', statusPlaying: 'REPROD.', statusPaused: 'PAUSA',
       slHour: 'Hora del día (UTC)', slDay: 'Día del año (Estación)', dayPrefix: 'Día',
       sSpring: '🌸 Equinoccio Prim.', sSummer: '☀ Solsticio Verano', sAutumn: '🍂 Equinoccio Otoño', sWinter: '❄ Solsticio Invierno',
-      hint1: 'Arrastrar: Mover · Rueda: Zoom · Clic der./Shift: Rotar',
-      hint2: 'Clic en ciudad para hora solar · Brújula centra en Polaris',
+      helpTitle: 'Controles y Atajos',
+      hint1: 'Arrastrar: Mover · Rueda / pellizco: Zoom',
+      hint2: '↻ Modo Rotar o Clic der./Shift: Rotar (inclinar en 3D)',
+      hint3: 'Clic en ciudad para hora solar · Brújula centra en Polaris',
+      hint4: 'Esc: Cerrar ventanas abiertas',
+      tipRotate: 'Alternar modo Rotar',
+      tipHelp: 'Mostrar controles y atajos',
+      tipCalFmt: 'Cambiar formato corto / largo',
       mcDay: '☀ Día', mcNight: '☾ Noche', mcTime: 'Hora Solar Local', mcCoords: 'Coordenadas', mcDist: 'Dist. Polaris', mcAlt: 'Altura Solar',
+      mcNote: 'Nota de modelo: La distancia a Polaris usa geometría azimutal; altura solar y terminador siguen efemérides esféricas.',
+      ecSafe: '🐉 Dragón activo', ecSeason: '⚠ Temporada de eclipses',
+      ecSolar: '☀ ¡Eclipse solar cercano!', ecLunar: '☾ ¡Eclipse lunar cercano!',
+      ecLabelSun: 'Sol–nodo', ecLabelMoon: 'Luna–nodo',
       guideTitle: '✦ Guía — Orloj y Tierra Plana',
       months: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],
       zodiac: ['Aries','Tauro','Géminis','Cáncer','Leo','Virgo','Libra','Escorpio','Sagitario','Capricornio','Acuario','Piscis'],
@@ -1170,14 +1580,18 @@
         ['★ Constelaciones y Estrellas', 'Constelaciones clásicas (Osa Mayor, Casiopea, Orión, Cisne) giran alrededor de Polaris.'],
         ['🗺 Proyección Azimutal y Sombra', 'Muestra el mundo en un disco con la Antártida en el borde y sombra día/noche en tiempo real.'],
         ['☿ 7 Planetas Clásicos y Dragón', 'Incluye los planetas visibles de la antigüedad y los nodos lunares (eclipses).'],
-        ['⌛ Horas Babilónicas y Bohemias', 'Las horas desiguales dividen la luz del día en 12 arcos; la hora bohemia comienza al atardecer.']
+        ['⌛ Horas Babilónicas y Bohemias', 'Las horas desiguales dividen la luz del día en 12 arcos; la hora bohemia comienza al atardecer.'],
+        ['⚖ Modelo vs. Realidad', 'El mapa emplea proyección azimutal equidistante; declinación solar, zodíaco, altura y terminador se calculan con efemérides esféricas (Meeus/NOAA).']
       ]
     },
     fr: {
       title: 'Orloj Terra — Terre Plate & Horloge Astronomique de Prague',
       subtitle: 'Terre Plate Azimutale & Horloge Astronomique',
       telDec: 'Déclinaison Solaire', telZodiac: 'Zodiaque', telMoon: 'Phase Lunaire',
+      btnShare: '🔗 Partager', shareCopied: 'Lien copié dans le presse-papiers !',
       btnGuide: 'ℹ Guide', layersTitle: '⚙ Calques & Mécanisme',
+      searchPlaceholder: 'Filtrer les calques…', btnDefault: 'Défaut', btnClear: 'Tout effacer',
+      grpCore: 'Cœur & Mécanisme', grpMap: 'Carte & Navigation',
       lOrloj: 'Cadran & Aiguilles Orloj', lZodiac: 'Anneau Zodiacal', lStars: 'Constellations & Étoiles',
       lTerm: 'Ombre Jour/Nuit', lGrid: 'Grille Lat/Lon', lTz: 'Fuseaux Horaires (UTC)',
       lClouds: 'Nuages & Atmosphère', lCities: 'Villes & Repères', lAnnot: 'Explications sur Carte',
@@ -1186,13 +1600,39 @@
       lBohemian: 'Heure Bohémienne', lLatin: 'Zones Latines (Ortus)',
       lWinds: 'Rose des Vents', lAncient: 'Sites Antiques', lHistCal: 'Calendriers Historiques',
       btnCal: '📅 Calendriers', calPanelTitle: '📅 Calendriers Historiques & Religieux',
+      calShort: 'Court', calLong: 'Long',
       calNames: ['Grégorien','Julien','Hébraïque (Juif)','Islamique (Hégire)','Persan (Solaire)','Chinois','Bouddhiste (BE)','Éthiopien','Romain (AUC)','Byzantin (AM)','Maya (Compte Long)'],
+      calTips: [
+        'Calendrier grégorien (1582)',
+        'Calendrier julien (13 jours de décalage en 1900–2099)',
+        'Calendrier luni-solaire hébraïque (Anno Mundi)',
+        'Calendrier lunaire islamique (Anno Hegirae — Hégire)',
+        'Calendrier solaire persan',
+        'Calendrier luni-solaire chinois (mois lunaires numérotés)',
+        'Ère bouddhiste (+543 ans)',
+        'Calendrier éthiopien (13 mois)',
+        'Ère romaine (Ab Urbe Condita)',
+        'Ère byzantine (Anno Mundi — 1er sep.)',
+        'Compte long maya (Baktun.Katun.Tun.Uinal.Kin)'
+      ],
+      lunarMonthShort: 'Mois {n}', lunarMonthLong: '{n}e mois lunaire',
       play: '▶ Lecture', pause: '⏸ Pause', spHour: '1 h/s', spDay: '1 j/s',
+      statusLive: 'DIRECT', statusPlaying: 'LECTURE', statusPaused: 'PAUSE',
       slHour: 'Heure du jour (UTC)', slDay: 'Jour de l’année (Saison)', dayPrefix: 'Jour',
       sSpring: '🌸 Équinoxe Print.', sSummer: '☀ Solstice Été', sAutumn: '🍂 Équinoxe Aut.', sWinter: '❄ Solstice Hiver',
-      hint1: 'Glisser : Déplacer · Molette : Zoom · Clic droit/Shift : Pivoter',
-      hint2: 'Cliquer une ville pour l’heure solaire · Boussole centre sur Polaris',
+      helpTitle: 'Commandes & Raccourcis',
+      hint1: 'Glisser : Déplacer · Molette / pincer : Zoom',
+      hint2: '↻ Mode Rotation ou Clic droit/Shift : Pivoter (incliner en 3D)',
+      hint3: 'Cliquer une ville pour l’heure solaire · Boussole centre sur Polaris',
+      hint4: 'Esc : Fermer les fenêtres',
+      tipRotate: 'Activer/désactiver le mode Rotation',
+      tipHelp: 'Afficher les commandes',
+      tipCalFmt: 'Basculer format court / long',
       mcDay: '☀ Jour', mcNight: '☾ Nuit', mcTime: 'Heure Solaire', mcCoords: 'Coordonnées', mcDist: 'Dist. Polaris', mcAlt: 'Hauteur Soleil',
+      mcNote: 'Note modèle : La distance à Polaris suit la géométrie azimutale ; hauteur solaire et terminateur suivent l’éphéméride sphérique.',
+      ecSafe: '🐉 Dragon actif', ecSeason: '⚠ Saison d’éclipses',
+      ecSolar: '☀ Éclipse solaire proche !', ecLunar: '☾ Éclipse lunaire proche !',
+      ecLabelSun: 'Soleil–nœud', ecLabelMoon: 'Lune–nœud',
       guideTitle: '✦ Guide — Orloj & Terre Plate',
       months: ['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'],
       zodiac: ['Bélier','Taureau','Gémeaux','Cancer','Lion','Vierge','Balance','Scorpion','Sagittaire','Capricorne','Verseau','Poissons'],
@@ -1211,14 +1651,18 @@
         ['★ Constellations & Étoiles', 'Les constellations majeures (Grande Ourse, Cassiopée, Orion, Cygne) tournent autour de Polaris.'],
         ['🗺 Projection Azimutale', 'Disque centré sur le Pôle Nord avec l’Antarctique en bordure et ombre jour/nuit en temps réel.'],
         ['☿ 7 Planètes & Aiguille Dragon', 'Affiche les planètes classiques et les nœuds lunaires (éclipses).'],
-        ['⌛ Heures Babyloniennes & Bohémiennes', 'Les heures inégales divisent le jour en 12 arcs ; l’heure bohémienne commence au coucher du soleil.']
+        ['⌛ Heures Babyloniennes & Bohémiennes', 'Les heures inégales divisent le jour en 12 arcs ; l’heure bohémienne commence au coucher du soleil.'],
+        ['⚖ Modèle vs. Réalité', 'La carte est une projection azimutale équidistante ; déclinaison, zodiaque, hauteur et terminateur suivent l’éphéméride sphérique (Meeus/NOAA).']
       ]
     },
     cs: {
       title: 'Orloj Terra — Plochá Země & Pražský Astronomický Orloj',
       subtitle: 'Azimutální Plochá Země & Pražský Orloj',
       telDec: 'Deklinace Slunce', telZodiac: 'Zvěrokruh', telMoon: 'Fáze Měsíce',
+      btnShare: '🔗 Sdílet', shareCopied: 'Odkaz zkopírován do schránky!',
       btnGuide: 'ℹ Vysvětlení', layersTitle: '⚙ Vrstvy & Strojek',
+      searchPlaceholder: 'Filtrovat vrstvy…', btnDefault: 'Výchozí', btnClear: 'Vypnout vše',
+      grpCore: 'Jádro & Strojek', grpMap: 'Mapa & Navigace',
       lOrloj: 'Ciferník a ručičky Orloje', lZodiac: 'Zvěrokruhový prstenec', lStars: 'Souhvězdí a hvězdy',
       lTerm: 'Stín dne a noci', lGrid: 'Zeměpisná síť', lTz: 'Časová pásma (UTC)',
       lClouds: 'Oblaka a atmosféra', lCities: 'Města a body', lAnnot: 'Popisky na mapě',
@@ -1227,13 +1671,39 @@
       lBohemian: 'Staročeský čas', lLatin: 'Latinské zóny (Ortus)',
       lWinds: 'Větrná růžice & portolán', lAncient: 'Starověká místa', lHistCal: 'Historické kalendáře',
       btnCal: '📅 Kalendáře', calPanelTitle: '📅 Historické a náboženské kalendáře',
+      calShort: 'Krátký', calLong: 'Dlouhý',
       calNames: ['Gregoriánský','Juliánský','Hebrejský (Židovský)','Islámský (Hidžra)','Perský (Íránský)','Čínský','Buddhistický (BE)','Etiopský','Římský (AUC)','Byzantský (AM)','Mayský (Dlouhý počet)'],
+      calTips: [
+        'Gregoriánský kalendář (od r. 1582)',
+        'Juliánský kalendář (13 dní pozadu v r. 1900–2099)',
+        'Hebrejský lunisolární kalendář (Anno Mundi)',
+        'Islámský lunární kalendář (Anno Hegirae — Hidžra)',
+        'Perský sluneční kalendář',
+        'Čínský lunisolární kalendář (číslované lunární měsíce)',
+        'Buddhistická éra (+543 let)',
+        'Etiopský kalendář (13 měsíců)',
+        'Římská éra (Ab Urbe Condita)',
+        'Byzantská éra (Anno Mundi — Nový rok 1. září)',
+        'Mayský dlouhý počet (Baktun.Katun.Tun.Uinal.Kin)'
+      ],
+      lunarMonthShort: 'Měs {n}', lunarMonthLong: '{n}. lunární měsíc',
       play: '▶ Přehrát', pause: '⏸ Pauza', spHour: '1 hod/s', spDay: '1 den/s',
+      statusLive: 'ŽIVĚ', statusPlaying: 'BĚŽÍ', statusPaused: 'PAUZA',
       slHour: 'Denní doba (UTC)', slDay: 'Den v roce (Roční období)', dayPrefix: 'Den',
       sSpring: '🌸 Jarní rovnod.', sSummer: '☀ Letní slunovrat', sAutumn: '🍂 Podzimní rovn.', sWinter: '❄ Zimní slunovrat',
-      hint1: 'Tažení: Posun · Kolečko: Zoom · Pravé tlačítko/Shift: Otočení',
-      hint2: 'Klikněte na město pro sluneční čas · Kompas vycentruje Polárku',
+      helpTitle: 'Ovládání & Zkratky',
+      hint1: 'Tažení: Posun · Kolečko / gesto: Zoom',
+      hint2: '↻ Režim otáčení nebo Pravé tl./Shift: Otočit (ve 3D naklonit)',
+      hint3: 'Klik na město pro sluneční čas · Kompas vycentruje Polárku',
+      hint4: 'Esc: Zavřít otevřená okna',
+      tipRotate: 'Přepnout režim otáčení',
+      tipHelp: 'Zobrazit ovládání a zkratky',
+      tipCalFmt: 'Přepnout krátký / dlouhý formát',
       mcDay: '☀ Den', mcNight: '☾ Noc', mcTime: 'Místní slun. čas', mcCoords: 'Souřadnice', mcDist: 'Vzdál. Polárka', mcAlt: 'Výška Slunce',
+      mcNote: 'Poznámka k modelu: Vzdálenost k Polárce vychází z azimutální geometrie; výška Slunce a terminátor ze sférické efemeridy.',
+      ecSafe: '🐉 Dračí ručička aktivní', ecSeason: '⚠ Období zatmění',
+      ecSolar: '☀ Blízko zatmění Slunce!', ecLunar: '☾ Blízko zatmění Měsíce!',
+      ecLabelSun: 'Slunce–uzel', ecLabelMoon: 'Měsíc–uzel',
       guideTitle: '✦ Vysvětlení — Pražský Orloj & Mapa',
       months: ['led','úno','bře','dub','kvě','čvn','čvc','srp','zář','říj','lis','pro'],
       zodiac: ['Beran','Býk','Blíženci','Rak','Lev','Panna','Váhy','Štír','Střelec','Kozoroh','Vodnář','Ryby'],
@@ -1252,7 +1722,8 @@
         ['★ Souhvězdí a hvězdy', 'Známá souhvězdí (Velký vůz, Kasiopeja, Orion, Labuť) se otáčejí kolem Polárky.'],
         ['🗺 Azimutální projekce', 'Zobrazuje svět jako kruhový disk s Antarktidou po obvodu a dynamickým stínem dne a noci.'],
         ['☿ 7 klasických planet a Dračí ručička', 'Zobrazuje starověké planety a měsíční uzly (Caput & Cauda Draconis) pro zatmění.'],
-        ['⌛ Babylonský a Staročeský čas', 'Nerovné hodiny dělí denní světlo na 12 oblouků; staročeský čas (1–24) začíná západem Slunce.']
+        ['⌛ Babylonský a Staročeský čas', 'Nerovné hodiny dělí denní světlo na 12 oblouků; staročeský čas (1–24) začíná západem Slunce.'],
+        ['⚖ Model vs. Skutečnost', 'Mapa využívá azimutální ekvidistantní projekci; deklinace Slunce, zvěrokruh, výška a terminátor využívají sférickou efemeridu (Meeus/NOAA).']
       ]
     }
   };
@@ -1324,15 +1795,35 @@
 
   // --- Ancient Astronomical Sites ---
   const ANCIENT_SITES = [
-    { name: 'Gizapyramiderna', sub: 'Egypten · Orient. mot Orion & nord-syd', lat: 29.979, lon: 31.134, ancient: true },
-    { name: 'Stonehenge', sub: 'England · Solståndsmonument (~2500 f.Kr.)', lat: 51.179, lon: -1.826, ancient: true },
-    { name: 'Babylon', sub: 'Mesopotamien · Zodiakens & timmarnas ursprung', lat: 32.536, lon: 44.421, ancient: true },
-    { name: 'Alexandria', sub: 'Egypten · Ptolemaios & Eratosthenes', lat: 31.200, lon: 29.919, ancient: true },
-    { name: 'Gamla Uppsala', sub: 'Sverige · Nordisk kult- & kalenderplats', lat: 59.898, lon: 17.634, ancient: true },
-    { name: 'Machu Picchu', sub: 'Peru · Intihuatana (Solstenen)', lat: -13.163, lon: -72.545, ancient: true },
-    { name: 'Chichén Itzá', sub: 'Mexiko · El Castillo (Dagjämningsormen)', lat: 20.684, lon: -88.568, ancient: true },
-    { name: 'Angkor Wat', sub: 'Kambodja · Vårdagjämningsaxel', lat: 13.412, lon: 103.867, ancient: true }
+    { name: 'Gizapyramiderna', sub: 'Egypten · Orient. mot Orion & nord-syd', lat: 29.979, lon: 31.134, ancient: true, priority: 3 },
+    { name: 'Stonehenge', sub: 'England · Solståndsmonument (~2500 f.Kr.)', lat: 51.179, lon: -1.826, ancient: true, priority: 3 },
+    { name: 'Babylon', sub: 'Mesopotamien · Zodiakens & timmarnas ursprung', lat: 32.536, lon: 44.421, ancient: true, priority: 3 },
+    { name: 'Alexandria', sub: 'Egypten · Ptolemaios & Eratosthenes', lat: 31.200, lon: 29.919, ancient: true, priority: 3 },
+    { name: 'Gamla Uppsala', sub: 'Sverige · Nordisk kult- & kalenderplats', lat: 59.898, lon: 17.634, ancient: true, priority: 3 },
+    { name: 'Machu Picchu', sub: 'Peru · Intihuatana (Solstenen)', lat: -13.163, lon: -72.545, ancient: true, priority: 3 },
+    { name: 'Chichén Itzá', sub: 'Mexiko · El Castillo (Dagjämningsormen)', lat: 20.684, lon: -88.568, ancient: true, priority: 3 },
+    { name: 'Angkor Wat', sub: 'Kambodja · Vårdagjämningsaxel', lat: 13.412, lon: 103.867, ancient: true, priority: 3 }
   ];
+
+  // --- Default Layer Preset ---
+  const DEFAULT_LAYERS = {
+    orloj: true,
+    zodiac: true,
+    stars: true,
+    terminator: true,
+    grid: true,
+    timezones: false,
+    clouds: true,
+    cities: true,
+    annotations: false,
+    planets: false,
+    dragon: false,
+    babylon: false,
+    bohemian: false,
+    latin: false,
+    winds: false,
+    ancient: false
+  };
 
   // --- State ---
   const state = {
@@ -1344,6 +1835,7 @@
     tiltFactor: 0, // 0 = pure 2D, 1 = 3D tilted perspective
     pitch3D: 1.02, // ~58 deg interactive 3D elevation angle
     targetPitch3D: 1.02,
+    rotateMode: false,
 
     // Time
     live: true,
@@ -1351,25 +1843,11 @@
     speed: 3600, // sim seconds per real second
     simTime: new Date(),
 
+    // Calendar UI
+    calLongFormat: false,
+
     // Layers
-    layers: {
-      orloj: true,
-      zodiac: true,
-      stars: true,
-      terminator: true,
-      grid: true,
-      timezones: false,
-      clouds: true,
-      cities: true,
-      annotations: false,
-      planets: false,
-      dragon: false,
-      babylon: false,
-      bohemian: false,
-      latin: false,
-      winds: false,
-      ancient: false
-    },
+    layers: { ...DEFAULT_LAYERS },
 
     // Interaction
     hoveredCity: null,
@@ -1412,12 +1890,20 @@
     alpha: 0.045 + Math.random() * 0.065
   }));
 
-  // --- Offscreen Terminator Canvas (for smooth day/night shadow) ---
+  // --- Offscreen Terminator & Static Layer Caches ---
   const termCanvas = document.createElement('canvas');
   termCanvas.width = 256;
   termCanvas.height = 256;
   const termCtx = termCanvas.getContext('2d');
   let lastTermKey = '';
+
+  const orlojDialCanvas = document.createElement('canvas');
+  const orlojDialCtx = orlojDialCanvas.getContext('2d');
+  let orlojDialDirty = true;
+
+  const staticDiscCanvas = document.createElement('canvas');
+  const staticDiscCtx = staticDiscCanvas.getContext('2d');
+  let staticDiscDirty = true;
 
   // --- Coordinate Helpers ---
   // Azimuthal Equidistant centered on North Pole (90°N).
@@ -1433,37 +1919,71 @@
     };
   }
 
-  // --- Astronomy Calculations ---
+  function normDeg(deg) {
+    return ((deg % 360) + 360) % 360;
+  }
+
+  function angDiffDeg(a, b) {
+    const d = Math.abs(normDeg(a) - normDeg(b));
+    return d > 180 ? 360 - d : d;
+  }
+
+  // --- Astronomy Calculations (Meeus / NOAA low-precision solar ephemeris) ---
   function getAstro(date) {
     const startOfYear = new Date(Date.UTC(date.getUTCFullYear(), 0, 0));
     const diffMs = date.getTime() - startOfYear.getTime();
     const dayOfYear = diffMs / 86400000; // 1..366
     const utcHours = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
 
-    // Solar declination (-23.44° to +23.44°)
-    const decl = 23.44 * Math.sin((2 * Math.PI / 365.2422) * (dayOfYear - 80.5));
+    // Days since J2000.0 (2000-01-01 12:00 UTC)
+    const n = (date.getTime() - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86400000;
+
+    // Solar mean longitude (L) and mean anomaly (g)
+    const L = normDeg(280.460 + 0.9856474 * n);
+    const gRad = normDeg(357.528 + 0.9856003 * n) * Math.PI / 180;
+
+    // Apparent ecliptic longitude of the Sun (directly drives both declination & zodiac!)
+    const eclipticLon = normDeg(L + 1.915 * Math.sin(gRad) + 0.020 * Math.sin(2 * gRad));
+    const epsRad = (23.439 - 0.0000004 * n) * Math.PI / 180;
+    const decl = Math.asin(Math.max(-1, Math.min(1, Math.sin(epsRad) * Math.sin(eclipticLon * Math.PI / 180)))) * 180 / Math.PI;
+
+    // Sun's current tropical Zodiac sign (0° Aries -> Mar 20, 90° Cancer -> Jun 21, 180° Libra -> Sep 22, 270° Capricorn -> Dec 21)
+    const zodiacIndex = Math.floor(eclipticLon / 30) % 12;
+
     // Subsolar longitude: 0° at 12:00 UTC, moves westward (-15°/hr)
     let sunLon = (12 - utcHours) * 15;
     sunLon = ((sunLon + 540) % 360) - 180;
 
-    // Lunar synodic cycle (~29.530588 days from known New Moon: 2000-01-06 18:14 UTC)
+    // Lunar synodic cycle (~29.53058867 days from known New Moon: 2000-01-06 18:14 UTC)
     const synodicMonth = 29.53058867;
     const refNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
     const daysSinceRef = (date.getTime() - refNewMoon) / 86400000;
-    const moonPhase = ((daysSinceRef % synodicMonth) + synodicMonth) % synodicMonth / synodicMonth; // 0=New, 0.5=Full
+    const moonPhase = (((daysSinceRef % synodicMonth) + synodicMonth) % synodicMonth) / synodicMonth; // 0=New, 0.5=Full
     // Moon lags behind the Sun by moonPhase * 360° eastward
     let moonLon = sunLon + moonPhase * 360;
     moonLon = ((moonLon + 540) % 360) - 180;
-    // Moon declination oscillates slightly faster (~27.32d)
+    // Moon declination oscillates over draconic/tropical month (~27.32166d)
     const moonDecl = 23.44 * Math.sin((2 * Math.PI / 27.32166) * daysSinceRef);
 
-    // Sidereal angle (Zodiac ring rotates ~1 extra revolution per year, i.e. slightly faster than solar day)
-    const siderealHours = (utcHours * 1.0027379 + (dayOfYear - 80.5) * 0.0657098) % 24;
-    const siderealAngle = (siderealHours / 24) * Math.PI * 2;
+    // Lunar ascending node (Caput Draconis) regresses every ~18.613 years
+    const nodeLon = normDeg(125.04 - (n / 6798.38) * 360);
+    const descNodeLon = (nodeLon + 180) % 360;
+    const moonEclLon = normDeg(eclipticLon + moonPhase * 360);
+    const sunNodeDist = Math.min(angDiffDeg(eclipticLon, nodeLon), angDiffDeg(eclipticLon, descNodeLon));
+    const moonNodeDist = Math.min(angDiffDeg(moonEclLon, nodeLon), angDiffDeg(moonEclLon, descNodeLon));
 
-    // Sun's current Zodiac sign (approx 0° Aries on Mar 21 = day 80)
-    const eclipticLon = (((dayOfYear - 80) / 365.2422) * 360 + 360) % 360;
-    const zodiacIndex = Math.floor(eclipticLon / 30) % 12;
+    let eclipseStatus = 'none';
+    if (sunNodeDist < 17 && (moonPhase < 0.045 || moonPhase > 0.955)) {
+      eclipseStatus = 'solar';
+    } else if (sunNodeDist < 12.5 && Math.abs(moonPhase - 0.5) < 0.045) {
+      eclipseStatus = 'lunar';
+    } else if (sunNodeDist < 17) {
+      eclipseStatus = 'season';
+    }
+
+    // Greenwich Mean Sidereal Time angle (Zodiac ring & constellations rotate once per sidereal day)
+    const gmstHours = (normDeg(280.46061837 + 360.98564736629 * n) / 15) % 24;
+    const siderealAngle = (gmstHours / 24) * Math.PI * 2;
 
     return {
       dayOfYear,
@@ -1475,7 +1995,11 @@
       moonDecl,
       siderealAngle,
       eclipticLon,
-      zodiacIndex
+      zodiacIndex,
+      nodeLon,
+      sunNodeDist,
+      moonNodeDist,
+      eclipseStatus
     };
   }
 
@@ -1487,9 +2011,12 @@
     return Math.asin(Math.max(-1, Math.min(1, sinAlt))) * 180 / Math.PI;
   }
 
-  // Update cached 256x256 day/night terminator texture
-  function updateTerminatorTexture(decl, sunLon) {
-    const key = `${decl.toFixed(1)}_${sunLon.toFixed(1)}`;
+  // Update cached 256x256 day/night terminator texture (throttled during fast playback)
+  function updateTerminatorTexture(decl, sunLon, fastMode = false) {
+    const step = fastMode ? 0.5 : 0.1;
+    const qDecl = Math.round(decl / step) * step;
+    const qLon = Math.round(sunLon / step) * step;
+    const key = `${qDecl.toFixed(1)}_${qLon.toFixed(1)}`;
     if (key === lastTermKey) return;
     lastTermKey = key;
 
@@ -1498,10 +2025,10 @@
     const imgData = termCtx.createImageData(w, h);
     const data = imgData.data;
     const half = w / 2;
-    const dRad = decl * Math.PI / 180;
+    const dRad = qDecl * Math.PI / 180;
     const sinD = Math.sin(dRad);
     const cosD = Math.cos(dRad);
-    const sunLonRad = sunLon * Math.PI / 180;
+    const sunLonRad = qLon * Math.PI / 180;
 
     for (let py = 0; py < h; py++) {
       const dy = (py - half) / half;
@@ -1546,6 +2073,8 @@
     canvas.style.width = W + 'px';
     canvas.style.height = H + 'px';
     BASE_R = Math.min(W, H) * 0.34;
+    orlojDialDirty = true;
+    staticDiscDirty = true;
   }
   window.addEventListener('resize', resize);
   resize();
@@ -1618,21 +2147,21 @@
     ctx.restore();
   }
 
-  function drawProceduralFallbackMap(R) {
+  function drawProceduralFallbackMap(targetCtx, R) {
     // Rich satellite-like ocean + Antarctica ice rim fallback while external image loads
-    const ocean = ctx.createRadialGradient(0, 0, R * 0.02, 0, 0, R);
+    const ocean = targetCtx.createRadialGradient(0, 0, R * 0.02, 0, 0, R);
     ocean.addColorStop(0, '#102845');
     ocean.addColorStop(0.55, '#0b1d36');
     ocean.addColorStop(0.84, '#0d2642');
     ocean.addColorStop(0.92, '#c8dff0');
     ocean.addColorStop(1, '#eef7ff');
-    ctx.fillStyle = ocean;
-    ctx.beginPath();
-    ctx.arc(0, 0, R, 0, Math.PI * 2);
-    ctx.fill();
+    targetCtx.fillStyle = ocean;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, R, 0, Math.PI * 2);
+    targetCtx.fill();
 
     // Stylized landmass silhouettes (fallback only)
-    ctx.fillStyle = 'rgba(46, 84, 58, 0.72)';
+    targetCtx.fillStyle = 'rgba(46, 84, 58, 0.72)';
     const blobs = [
       { lat: 52, lon: 15, rx: 0.14, ry: 0.09 },  // Europe
       { lat: 50, lon: 85, rx: 0.24, ry: 0.16 },  // Asia
@@ -1643,10 +2172,76 @@
     ];
     for (const b of blobs) {
       const p = latLonToDisc(b.lat, b.lon, R);
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, R * b.rx, R * b.ry, p.theta, 0, Math.PI * 2);
-      ctx.fill();
+      targetCtx.beginPath();
+      targetCtx.ellipse(p.x, p.y, R * b.rx, R * b.ry, p.theta, 0, Math.PI * 2);
+      targetCtx.fill();
     }
+  }
+
+  // --- Rebuild Cached Offscreen Orloj Outer Dial ---
+  function ensureOrlojDialCache(R) {
+    if (!orlojDialDirty) return;
+    const outerR = R * 1.24;
+    const pad = 6;
+    const half = Math.ceil(outerR + pad);
+    const size = half * 2;
+    const scale = Math.min(2, DPR);
+    orlojDialCanvas.width = Math.round(size * scale);
+    orlojDialCanvas.height = Math.round(size * scale);
+    orlojDialCanvas.logicalHalf = half;
+    const c = orlojDialCtx;
+    c.setTransform(scale, 0, 0, scale, half * scale, half * scale);
+    c.clearRect(-half, -half, size, size);
+    drawOrlojOuterDial(c, R);
+    orlojDialDirty = false;
+  }
+
+  // --- Rebuild Cached Offscreen Static Earth Disc (map + grid + timezones + winds + atmo rim) ---
+  function ensureStaticDiscCache(R) {
+    if (!staticDiscDirty) return;
+    const pad = 2;
+    const half = Math.ceil(R + pad);
+    const size = half * 2;
+    const scale = Math.min(2, DPR);
+    staticDiscCanvas.width = Math.round(size * scale);
+    staticDiscCanvas.height = Math.round(size * scale);
+    staticDiscCanvas.logicalHalf = half;
+    const c = staticDiscCtx;
+    c.setTransform(scale, 0, 0, scale, half * scale, half * scale);
+    c.clearRect(-half, -half, size, size);
+
+    c.save();
+    c.beginPath();
+    c.arc(0, 0, R, 0, Math.PI * 2);
+    c.clip();
+
+    if (mapLoaded && mapImg) {
+      c.drawImage(mapImg, -R, -R, R * 2, R * 2);
+      const mapTint = c.createRadialGradient(0, 0, R * 0.72, 0, 0, R);
+      mapTint.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      mapTint.addColorStop(0.86, 'rgba(180, 225, 255, 0.08)');
+      mapTint.addColorStop(1, 'rgba(220, 242, 255, 0.28)');
+      c.fillStyle = mapTint;
+      c.fillRect(-R, -R, R * 2, R * 2);
+    } else {
+      drawProceduralFallbackMap(c, R);
+    }
+
+    if (state.layers.grid) drawGraticule(c, R);
+    if (state.layers.timezones) drawTimezones(c, R);
+    if (state.layers.winds) drawWindRose(c, R);
+
+    if (state.layers.clouds) {
+      const atmo = c.createRadialGradient(0, 0, R * 0.85, 0, 0, R);
+      atmo.addColorStop(0, 'rgba(92, 200, 255, 0)');
+      atmo.addColorStop(0.92, 'rgba(110, 210, 255, 0.14)');
+      atmo.addColorStop(1, 'rgba(210, 240, 255, 0.35)');
+      c.fillStyle = atmo;
+      c.fillRect(-R, -R, R * 2, R * 2);
+    }
+
+    c.restore();
+    staticDiscDirty = false;
   }
 
   // --- Main Render Loop ---
@@ -1765,9 +2360,11 @@
     ctx.arc(0, 0, R * 1.42, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3. Orloj Outer Brass Dial Rings (24h scale + Roman I-XII twice)
+    // 3. Orloj Outer Brass Dial Rings (cached offscreen)
     if (state.layers.orloj) {
-      drawOrlojOuterDial(R, astro);
+      ensureOrlojDialCache(R);
+      const dh = orlojDialCanvas.logicalHalf;
+      ctx.drawImage(orlojDialCanvas, -dh, -dh, dh * 2, dh * 2);
     }
 
     // 3b. Old Bohemian / Italian Sunset Ring (1-24 starting at sunset)
@@ -1775,50 +2372,28 @@
       drawBohemianRing(R, astro);
     }
 
-    // 4. Flat Earth Disc (Clipped Circle)
+    // 4. Flat Earth Disc (cached static layers + dynamic layers clipped to circle)
+    const fastPlayback = state.playing && state.speed >= 3600;
     ctx.save();
     ctx.beginPath();
     ctx.arc(0, 0, R, 0, Math.PI * 2);
     ctx.clip();
 
-    if (mapLoaded && mapImg) {
-      ctx.drawImage(mapImg, -R, -R, R * 2, R * 2);
-      // Subtle satellite contrast & deep-space vignette
-      const mapTint = ctx.createRadialGradient(0, 0, R * 0.72, 0, 0, R);
-      mapTint.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      mapTint.addColorStop(0.86, 'rgba(180, 225, 255, 0.08)');
-      mapTint.addColorStop(1, 'rgba(220, 242, 255, 0.28)'); // Antarctica ice rim highlight
-      ctx.fillStyle = mapTint;
-      ctx.fillRect(-R, -R, R * 2, R * 2);
-    } else {
-      drawProceduralFallbackMap(R);
-    }
-
-    // 5. Lat/Long Grid & Tropics
-    if (state.layers.grid) {
-      drawGraticule(R);
-    }
-
-    // 5b. UTC Timezone Wedges
-    if (state.layers.timezones) {
-      drawTimezones(R);
-    }
-
-    // 5c. Portolan Rhumb Lines & Classical Wind Rose
-    if (state.layers.winds) {
-      drawWindRose(R);
-    }
+    ensureStaticDiscCache(R);
+    const sh = staticDiscCanvas.logicalHalf;
+    ctx.drawImage(staticDiscCanvas, -sh, -sh, sh * 2, sh * 2);
 
     // 5d. Babylonian Unequal Hours (Orloj Curved Daylight Arcs)
     if (state.layers.babylon) {
       drawBabylonianHours(R, astro);
     }
 
-    // 6. Subtle Drifting Clouds & Atmosphere Glow
+    // 6. Subtle Drifting Clouds (paused drift during fast playback to save GPU/CPU)
     if (state.layers.clouds) {
+      const cloudT = fastPlayback ? 0 : tSec;
       ctx.save();
       for (const c of cloudWisps) {
-        const a = c.angle + tSec * c.speed;
+        const a = c.angle + cloudT * c.speed;
         ctx.strokeStyle = `rgba(235, 246, 255, ${c.alpha})`;
         ctx.lineWidth = R * c.width;
         ctx.lineCap = 'round';
@@ -1826,18 +2401,12 @@
         ctx.arc(0, 0, R * c.radius, a, a + c.arc);
         ctx.stroke();
       }
-      const atmo = ctx.createRadialGradient(0, 0, R * 0.85, 0, 0, R);
-      atmo.addColorStop(0, 'rgba(92, 200, 255, 0)');
-      atmo.addColorStop(0.92, 'rgba(110, 210, 255, 0.14)');
-      atmo.addColorStop(1, 'rgba(210, 240, 255, 0.35)');
-      ctx.fillStyle = atmo;
-      ctx.fillRect(-R, -R, R * 2, R * 2);
       ctx.restore();
     }
 
     // 7. Dynamic Day/Night Terminator Shadow
     if (state.layers.terminator) {
-      updateTerminatorTexture(astro.decl, astro.sunLon);
+      updateTerminatorTexture(astro.decl, astro.sunLon, fastPlayback);
       ctx.drawImage(termCanvas, -R, -R, R * 2, R * 2);
     }
 
@@ -1893,13 +2462,13 @@
       draw3DFirmamentScene(R, astro, tSec);
     }
 
-    // 11. Interactive City & Ancient Site Markers (drawn in crisp screen space)
+    // 11. Interactive City & Ancient Site Markers (single pass with collision-free labels)
     screenCities = [];
-    if (state.layers.cities) {
-      drawCityMarkers(R, astro, CITIES);
-    }
-    if (state.layers.ancient) {
-      drawCityMarkers(R, astro, ANCIENT_SITES);
+    const activeMarkers = [];
+    if (state.layers.cities) activeMarkers.push(...CITIES);
+    if (state.layers.ancient) activeMarkers.push(...ANCIENT_SITES);
+    if (activeMarkers.length > 0) {
+      drawAllMarkers(R, astro, activeMarkers);
     }
 
     // 11b. On-Map Educational Explanations / Annotations
@@ -1919,36 +2488,36 @@
     requestAnimationFrame(render);
   }
 
-  // --- Orloj Outer Dial (Roman I-XII twice + 24h Scale) ---
-  function drawOrlojOuterDial(R, astro) {
+  // --- Orloj Outer Dial (Roman I-XII twice + 24h Scale, drawn to targetCtx) ---
+  function drawOrlojOuterDial(targetCtx, R) {
     const outerR = R * 1.23;
     const midR = R * 1.115;
 
     // Dark bronze-black dial ring background
-    const dialGrad = ctx.createRadialGradient(0, 0, R, 0, 0, outerR);
+    const dialGrad = targetCtx.createRadialGradient(0, 0, R, 0, 0, outerR);
     dialGrad.addColorStop(0, '#0d101c');
     dialGrad.addColorStop(0.5, '#15120c');
     dialGrad.addColorStop(0.92, '#241b0c');
     dialGrad.addColorStop(1, '#574014');
 
-    ctx.fillStyle = dialGrad;
-    ctx.beginPath();
-    ctx.arc(0, 0, outerR, 0, Math.PI * 2);
-    ctx.arc(0, 0, R, 0, Math.PI * 2, true);
-    ctx.fill();
+    targetCtx.fillStyle = dialGrad;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, outerR, 0, Math.PI * 2);
+    targetCtx.arc(0, 0, R, 0, Math.PI * 2, true);
+    targetCtx.fill();
 
     // Concentric brass rings
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.72)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, outerR, 0, Math.PI * 2);
-    ctx.stroke();
+    targetCtx.strokeStyle = 'rgba(212, 175, 55, 0.72)';
+    targetCtx.lineWidth = 2;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, outerR, 0, Math.PI * 2);
+    targetCtx.stroke();
 
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.38)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(0, 0, midR, 0, Math.PI * 2);
-    ctx.stroke();
+    targetCtx.strokeStyle = 'rgba(212, 175, 55, 0.38)';
+    targetCtx.lineWidth = 1;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, midR, 0, Math.PI * 2);
+    targetCtx.stroke();
 
     // 24 Hour Ticks, Roman Numerals (I-XII twice) & 24h Arabic Scale
     // 12:00 UTC is at bottom (+π/2, Prime Meridian), 00:00 UTC at top (-π/2)
@@ -1959,52 +2528,52 @@
       const sin = Math.sin(angle);
 
       // Major hour tick
-      ctx.strokeStyle = h % 6 === 0 ? 'rgba(245, 215, 127, 0.9)' : 'rgba(212, 175, 55, 0.45)';
-      ctx.lineWidth = h % 6 === 0 ? 1.8 : 1;
-      ctx.beginPath();
-      ctx.moveTo(cos * R, sin * R);
-      ctx.lineTo(cos * outerR, sin * outerR);
-      ctx.stroke();
+      targetCtx.strokeStyle = h % 6 === 0 ? 'rgba(245, 215, 127, 0.9)' : 'rgba(212, 175, 55, 0.45)';
+      targetCtx.lineWidth = h % 6 === 0 ? 1.8 : 1;
+      targetCtx.beginPath();
+      targetCtx.moveTo(cos * R, sin * R);
+      targetCtx.lineTo(cos * outerR, sin * outerR);
+      targetCtx.stroke();
 
       // 24-hour number (inner band)
-      ctx.save();
-      ctx.translate(cos * (R * 1.058), sin * (R * 1.058));
-      ctx.rotate(angle + Math.PI / 2);
-      ctx.fillStyle = 'rgba(212, 175, 55, 0.85)';
-      ctx.font = `500 ${Math.max(8, R * 0.036)}px "JetBrains Mono", monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(String(h).padStart(2, '0'), 0, 0);
-      ctx.restore();
+      targetCtx.save();
+      targetCtx.translate(cos * (R * 1.058), sin * (R * 1.058));
+      targetCtx.rotate(angle + Math.PI / 2);
+      targetCtx.fillStyle = 'rgba(212, 175, 55, 0.85)';
+      targetCtx.font = `500 ${Math.max(8, R * 0.036)}px "JetBrains Mono", monospace`;
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillText(String(h).padStart(2, '0'), 0, 0);
+      targetCtx.restore();
 
       // Roman numeral I-XII twice (outer band, inspired by Prague Orloj)
       const roman = ROMAN_12[h % 12];
-      ctx.save();
-      ctx.translate(cos * (R * 1.172), sin * (R * 1.172));
-      ctx.rotate(angle + Math.PI / 2);
-      ctx.fillStyle = h % 12 === 0 ? '#fff0b3' : '#e6c567';
-      ctx.font = `700 ${Math.max(10, R * 0.048)}px "Cinzel", Georgia, serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(roman, 0, 0);
-      ctx.restore();
+      targetCtx.save();
+      targetCtx.translate(cos * (R * 1.172), sin * (R * 1.172));
+      targetCtx.rotate(angle + Math.PI / 2);
+      targetCtx.fillStyle = h % 12 === 0 ? '#fff0b3' : '#e6c567';
+      targetCtx.font = `700 ${Math.max(10, R * 0.048)}px "Cinzel", Georgia, serif`;
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillText(roman, 0, 0);
+      targetCtx.restore();
     }
 
     // Fine 15-minute sub-ticks
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
-    ctx.lineWidth = 0.7;
+    targetCtx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
+    targetCtx.lineWidth = 0.7;
     for (let i = 0; i < 96; i++) {
       if (i % 4 === 0) continue;
       const a = (i / 96) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * (outerR - R * 0.022), Math.sin(a) * (outerR - R * 0.022));
-      ctx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
-      ctx.stroke();
+      targetCtx.beginPath();
+      targetCtx.moveTo(Math.cos(a) * (outerR - R * 0.022), Math.sin(a) * (outerR - R * 0.022));
+      targetCtx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
+      targetCtx.stroke();
     }
   }
 
-  // --- Graticule (Lat/Long Rings & Tropics) ---
-  function drawGraticule(R) {
+  // --- Graticule (Lat/Long Rings & Tropics, drawn to targetCtx) ---
+  function drawGraticule(targetCtx, R) {
     // Latitude circles
     const lats = [
       { lat: 66.56, color: 'rgba(130, 210, 255, 0.28)', dash: [4, 4] }, // Arctic Circle
@@ -2015,25 +2584,25 @@
     ];
     for (const l of lats) {
       const r = R * (90 - l.lat) / 180;
-      ctx.save();
-      ctx.strokeStyle = l.color;
-      ctx.lineWidth = l.lat === 0 ? 1.3 : 0.95;
-      ctx.setLineDash(l.dash);
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+      targetCtx.save();
+      targetCtx.strokeStyle = l.color;
+      targetCtx.lineWidth = l.lat === 0 ? 1.3 : 0.95;
+      targetCtx.setLineDash(l.dash);
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, r, 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.restore();
     }
 
     // Longitude meridians every 30°
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.16)';
-    ctx.lineWidth = 0.75;
+    targetCtx.strokeStyle = 'rgba(212, 175, 55, 0.16)';
+    targetCtx.lineWidth = 0.75;
     for (let lon = 0; lon < 360; lon += 30) {
       const a = (90 - lon) * Math.PI / 180;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
-      ctx.stroke();
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, 0);
+      targetCtx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
+      targetCtx.stroke();
     }
   }
 
@@ -2274,36 +2843,36 @@
     ctx.restore();
   }
 
-  // --- UTC Timezone Wedges ---
-  function drawTimezones(R) {
-    ctx.save();
+  // --- UTC Timezone Wedges (drawn to targetCtx) ---
+  function drawTimezones(targetCtx, R) {
+    targetCtx.save();
     for (let tz = -11; tz <= 12; tz++) {
       const lonCenter = tz * 15;
       const a0 = (90 - (lonCenter - 7.5)) * Math.PI / 180;
       const a1 = (90 - (lonCenter + 7.5)) * Math.PI / 180;
 
       if (tz % 2 === 0) {
-        ctx.fillStyle = 'rgba(92, 200, 255, 0.055)';
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, R, a1, a0);
-        ctx.closePath();
-        ctx.fill();
+        targetCtx.fillStyle = 'rgba(92, 200, 255, 0.055)';
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, 0);
+        targetCtx.arc(0, 0, R, a1, a0);
+        targetCtx.closePath();
+        targetCtx.fill();
       }
 
       const midA = (90 - lonCenter) * Math.PI / 180;
       const lr = R * 0.86;
-      ctx.save();
-      ctx.translate(Math.cos(midA) * lr, Math.sin(midA) * lr);
-      ctx.rotate(midA + Math.PI / 2);
-      ctx.fillStyle = 'rgba(140, 215, 255, 0.72)';
-      ctx.font = `500 ${Math.max(7.5, R * 0.026)}px "JetBrains Mono", monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(tz === 0 ? 'UTC' : (tz > 0 ? `+${tz}` : `${tz}`), 0, 0);
-      ctx.restore();
+      targetCtx.save();
+      targetCtx.translate(Math.cos(midA) * lr, Math.sin(midA) * lr);
+      targetCtx.rotate(midA + Math.PI / 2);
+      targetCtx.fillStyle = 'rgba(140, 215, 255, 0.72)';
+      targetCtx.font = `500 ${Math.max(7.5, R * 0.026)}px "JetBrains Mono", monospace`;
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillText(tz === 0 ? 'UTC' : (tz > 0 ? `+${tz}` : `${tz}`), 0, 0);
+      targetCtx.restore();
     }
-    ctx.restore();
+    targetCtx.restore();
   }
 
   // --- On-Map Educational Callout Annotations ---
@@ -2478,18 +3047,18 @@
     ctx.restore();
   }
 
-  // --- Portolan Rhumb Lines & Classical Greco-Roman Wind Rose ---
-  function drawWindRose(R) {
-    ctx.save();
+  // --- Portolan Rhumb Lines & Classical Greco-Roman Wind Rose (drawn to targetCtx) ---
+  function drawWindRose(targetCtx, R) {
+    targetCtx.save();
     // 16 Portolan rhumb lines radiating from Polaris
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
-      ctx.strokeStyle = i % 4 === 0 ? 'rgba(245, 215, 127, 0.34)' : 'rgba(212, 175, 55, 0.14)';
-      ctx.lineWidth = i % 4 === 0 ? 1.2 : 0.7;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
-      ctx.stroke();
+      targetCtx.strokeStyle = i % 4 === 0 ? 'rgba(245, 215, 127, 0.34)' : 'rgba(212, 175, 55, 0.14)';
+      targetCtx.lineWidth = i % 4 === 0 ? 1.2 : 0.7;
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, 0);
+      targetCtx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
+      targetCtx.stroke();
     }
     // 4 Classical Winds at outer compass points
     const winds = [
@@ -2500,16 +3069,16 @@
     ];
     for (const w of winds) {
       const rr = R * 0.77;
-      ctx.save();
-      ctx.translate(Math.cos(w.a) * rr, Math.sin(w.a) * rr);
-      ctx.rotate(w.a + Math.PI / 2);
-      ctx.fillStyle = 'rgba(245, 215, 127, 0.78)';
-      ctx.font = `700 ${Math.max(8, R * 0.03)}px "Cinzel", Georgia, serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText(w.name, 0, 0);
-      ctx.restore();
+      targetCtx.save();
+      targetCtx.translate(Math.cos(w.a) * rr, Math.sin(w.a) * rr);
+      targetCtx.rotate(w.a + Math.PI / 2);
+      targetCtx.fillStyle = 'rgba(245, 215, 127, 0.78)';
+      targetCtx.font = `700 ${Math.max(8, R * 0.03)}px "Cinzel", Georgia, serif`;
+      targetCtx.textAlign = 'center';
+      targetCtx.fillText(w.name, 0, 0);
+      targetCtx.restore();
     }
-    ctx.restore();
+    targetCtx.restore();
   }
 
   // --- 7 Classical Wandering Planets (Mercury - Saturn) ---
@@ -2554,11 +3123,7 @@
 
   // --- Dragon Hand (Caput & Cauda Draconis — Lunar Nodes / Eclipses) ---
   function drawDragonHand(R, astro) {
-    // Lunar ascending node regresses once every 18.613 years (~6798.4 days)
-    const j2000 = Date.UTC(2000, 0, 1, 12, 0, 0);
-    const days = (state.simTime.getTime() - j2000) / 86400000;
-    const nodeLon = (125.04 - (days / 6798.38) * 360) % 360;
-    const angle = astro.siderealAngle - (nodeLon * Math.PI / 180);
+    const angle = astro.siderealAngle - (astro.nodeLon * Math.PI / 180);
     const len = R * 0.72;
 
     ctx.save();
@@ -2912,22 +3477,23 @@
     ctx.fill();
   }
 
-  // --- Interactive City & Ancient Site Markers ---
-  function drawCityMarkers(R, astro, list) {
+  // --- Interactive City & Ancient Site Markers (zoom decluttering + collision avoidance) ---
+  function drawAllMarkers(R, astro, list) {
+    const projected = [];
     for (const city of list) {
       const d = latLonToDisc(city.lat, city.lon, R);
       const s = worldToScreen(d.x, d.y);
       screenCities.push({ city, sx: s.x, sy: s.y });
-
       if (city.polaris) continue; // Polaris already has its own hub
 
       const isHovered = state.hoveredCity === city || state.pinnedCity === city;
       const alt = solarAltitudeDeg(city.lat, city.lon, astro.decl, astro.sunLon);
       const isDay = alt > 0;
+      projected.push({ city, sx: s.x, sy: s.y, isHovered, isDay });
 
+      // Always draw marker dot/pyramid so hover & click work at all zoom levels
       ctx.save();
       if (city.ancient) {
-        // Golden pyramid/diamond marker for ancient astronomical sites
         const sz = isHovered ? 6.5 : 5;
         ctx.fillStyle = isHovered ? '#fff4c4' : '#f0b849';
         ctx.strokeStyle = 'rgba(12, 10, 8, 0.92)';
@@ -2948,15 +3514,61 @@
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }
-
-      // Label
-      ctx.font = `${isHovered || city.featured || city.ancient ? '600' : '400'} 11px "Inter", sans-serif`;
-      ctx.fillStyle = isHovered ? '#fff4c4' : (city.ancient ? '#f5d77f' : 'rgba(242, 237, 226, 0.88)');
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-      ctx.shadowBlur = 4;
-      ctx.fillText(city.name, s.x + 9, s.y + 3.5);
       ctx.restore();
     }
+
+    // Sort labels: hovered/pinned first, then priority ascending
+    projected.sort((a, b) => {
+      if (a.isHovered !== b.isHovered) return a.isHovered ? -1 : 1;
+      const pa = a.city.priority || 2;
+      const pb = b.city.priority || 2;
+      return pa - pb;
+    });
+
+    const placedBoxes = [];
+    const pad = 4;
+    const boxesOverlap = (a, b) =>
+      !(a.x2 + pad < b.x1 || a.x1 - pad > b.x2 || a.y2 + pad < b.y1 || a.y1 - pad > b.y2);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.92)';
+    ctx.shadowBlur = 4;
+
+    for (const item of projected) {
+      const { city, sx, sy, isHovered } = item;
+      const prio = city.priority || 2;
+      // Hide dense cluster / ancient labels when zoomed out unless hovered/pinned
+      if (prio === 3 && state.zoom < 1.15 && !isHovered) continue;
+
+      const font = `${isHovered || city.featured || city.ancient ? '600' : '400'} 11px "Inter", sans-serif`;
+      ctx.font = font;
+      const tw = ctx.measureText(city.name).width;
+      const th = 13;
+
+      // Candidate placements: right, left, above, below
+      const candidates = [
+        { x: sx + 9, y: sy + 3.5, x1: sx + 9, y1: sy - 7, x2: sx + 9 + tw, y2: sy - 7 + th },
+        { x: sx - 9 - tw, y: sy + 3.5, x1: sx - 9 - tw, y1: sy - 7, x2: sx - 9, y2: sy - 7 + th },
+        { x: sx - tw * 0.5, y: sy - 9, x1: sx - tw * 0.5, y1: sy - 19, x2: sx + tw * 0.5, y2: sy - 19 + th },
+        { x: sx - tw * 0.5, y: sy + 16, x1: sx - tw * 0.5, y1: sy + 6, x2: sx + tw * 0.5, y2: sy + 6 + th }
+      ];
+
+      let chosen = null;
+      for (const cand of candidates) {
+        if (cand.x1 < 6 || cand.x2 > W - 6 || cand.y1 < 6 || cand.y2 > H - 6) continue;
+        if (!placedBoxes.some(b => boxesOverlap(cand, b))) {
+          chosen = cand;
+          break;
+        }
+      }
+      if (!chosen && isHovered) chosen = candidates[0];
+      if (!chosen) continue;
+
+      placedBoxes.push(chosen);
+      ctx.fillStyle = isHovered ? '#fff4c4' : (city.ancient ? '#f5d77f' : 'rgba(242, 237, 226, 0.9)');
+      ctx.fillText(city.name, chosen.x, chosen.y);
+    }
+    ctx.restore();
   }
 
   // --- HUD Telemetry & Sliders Sync ---
@@ -2973,16 +3585,38 @@
   // --- Historical & Religious Calendar Conversions ---
   const calListEl = document.getElementById('cal-list');
   const hudCalendars = document.getElementById('hud-calendars');
+  const elEclipseBanner = document.getElementById('eclipse-banner');
+  const elEclipseText = document.getElementById('eclipse-text');
+  const elEclipseVals = document.getElementById('eclipse-vals');
+  const elTimeStatus = document.getElementById('time-status-badge');
+  const elTimeActions = document.getElementById('time-actions');
   let lastCalDayKey = '';
 
-  function safeIntlDate(date, calendar) {
-    try {
-      return new Intl.DateTimeFormat(`en-u-ca-${calendar}`, {
-        day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
-      }).format(date);
-    } catch {
-      return '—';
+  function formatChineseLunarMonths(str, longFmt, tr) {
+    return str.replace(/\b(?:Mo|M)\s?(\d{1,2})\b/g, (_, num) =>
+      (longFmt ? tr.lunarMonthLong : tr.lunarMonthShort).replace('{n}', num)
+    );
+  }
+
+  function safeIntlDate(date, calendar, monthStyle = 'short') {
+    const tr = t();
+    const locales = [`${currentLang}-u-ca-${calendar}`, `en-u-ca-${calendar}`];
+    for (const loc of locales) {
+      try {
+        let out = new Intl.DateTimeFormat(loc, {
+          day: 'numeric', month: monthStyle, year: 'numeric', timeZone: 'UTC'
+        }).format(date);
+        if (calendar === 'chinese') {
+          out = formatChineseLunarMonths(out, monthStyle === 'long', tr);
+        } else if (calendar === 'ethiopic') {
+          out = out.replace(/\bERA1\b/g, 'EE');
+        }
+        return out;
+      } catch {
+        // try next fallback locale
+      }
     }
+    return '—';
   }
 
   function getMayanLongCount(date) {
@@ -3001,9 +3635,14 @@
     return `${baktun}.${katun}.${tun}.${uinal}.${kin}`;
   }
 
+  function escapeAttr(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
   function updateHistoricalCalendars(date, force = false) {
     if (!hudCalendars.classList.contains('open')) return;
-    const key = `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}-${currentLang}`;
+    const fmt = state.calLongFormat ? 'long' : 'short';
+    const key = `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}-${currentLang}-${fmt}`;
     if (!force && key === lastCalDayKey) return;
     lastCalDayKey = key;
 
@@ -3016,27 +3655,77 @@
     const julDate = new Date(date.getTime() - 13 * 86400000);
     const julStr = `${julDate.getUTCDate()} ${tr.months[julDate.getUTCMonth()]} ${julDate.getUTCFullYear()}`;
     const gregStr = `${d} ${tr.months[m]} ${y}`;
-
-    // Byzantine Anno Mundi (New Year Sep 1, 5509 BC -> y + 5508, or +5509 from Sep 1)
     const byzYear = m >= 8 ? y + 5509 : y + 5508;
+    const mayanStr = getMayanLongCount(date);
 
-    const vals = [
+    const shortVals = [
       gregStr,
       julStr,
-      safeIntlDate(date, 'hebrew'),
-      safeIntlDate(date, 'islamic-umalqura'),
-      safeIntlDate(date, 'persian'),
-      safeIntlDate(date, 'chinese'),
+      safeIntlDate(date, 'hebrew', fmt),
+      safeIntlDate(date, 'islamic-umalqura', fmt),
+      safeIntlDate(date, 'persian', fmt),
+      safeIntlDate(date, 'chinese', fmt),
       `${d} ${tr.months[m]} ${y + 543} BE`,
-      safeIntlDate(date, 'ethiopic'),
+      safeIntlDate(date, 'ethiopic', fmt),
       `${y + 753} AUC`,
       `${byzYear} AM`,
-      getMayanLongCount(date)
+      mayanStr
+    ];
+
+    const fullVals = [
+      safeIntlDate(date, 'gregory', 'long'),
+      julStr,
+      safeIntlDate(date, 'hebrew', 'long'),
+      safeIntlDate(date, 'islamic-umalqura', 'long'),
+      safeIntlDate(date, 'persian', 'long'),
+      safeIntlDate(date, 'chinese', 'long'),
+      `${safeIntlDate(date, 'gregory', 'long')} (${y + 543} BE)`,
+      safeIntlDate(date, 'ethiopic', 'long'),
+      `${y + 753} Ab Urbe Condita`,
+      `${byzYear} Anno Mundi`,
+      mayanStr
     ];
 
     calListEl.innerHTML = tr.calNames
-      .map((name, i) => `<div class="cal-row"><span class="cal-name">${name}</span><span class="cal-val">${vals[i]}</span></div>`)
+      .map((name, i) => {
+        const tip = `${fullVals[i]} — ${tr.calTips[i]}`;
+        return `<div class="cal-row" title="${escapeAttr(tip)}"><span class="cal-name">${name}</span><span class="cal-val">${shortVals[i]}</span></div>`;
+      })
       .join('');
+  }
+
+  function updateEclipseBanner(astro) {
+    if (!state.layers.dragon) {
+      elEclipseBanner.classList.remove('visible', 'alert', 'season');
+      return;
+    }
+    const tr = t();
+    elEclipseBanner.classList.add('visible');
+    elEclipseBanner.classList.toggle('alert', astro.eclipseStatus === 'solar' || astro.eclipseStatus === 'lunar');
+    elEclipseBanner.classList.toggle('season', astro.eclipseStatus === 'season');
+
+    let label = tr.ecSafe;
+    if (astro.eclipseStatus === 'solar') label = tr.ecSolar;
+    else if (astro.eclipseStatus === 'lunar') label = tr.ecLunar;
+    else if (astro.eclipseStatus === 'season') label = tr.ecSeason;
+
+    elEclipseText.textContent = label;
+    elEclipseVals.textContent = `${tr.ecLabelSun}: ${astro.sunNodeDist.toFixed(1)}° · ${tr.ecLabelMoon}: ${astro.moonNodeDist.toFixed(1)}°`;
+  }
+
+  function updateTimeStatusUI() {
+    const tr = t();
+    elTimeActions.classList.toggle('is-live', state.live);
+    if (state.live) {
+      elTimeStatus.textContent = tr.statusLive;
+      elTimeStatus.className = '';
+    } else if (state.playing) {
+      elTimeStatus.textContent = tr.statusPlaying;
+      elTimeStatus.className = 'playing';
+    } else {
+      elTimeStatus.textContent = tr.statusPaused;
+      elTimeStatus.className = 'paused';
+    }
   }
 
   function updateHUD(astro) {
@@ -3048,6 +3737,8 @@
     const tr = t();
     elDate.textContent = `${d.getUTCDate()} ${tr.months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
     updateHistoricalCalendars(d);
+    updateEclipseBanner(astro);
+    updateTimeStatusUI();
 
     elDec.textContent = `${astro.decl >= 0 ? '+' : ''}${astro.decl.toFixed(1)}°`;
     const z = ZODIAC[astro.zodiacIndex];
@@ -3127,7 +3818,7 @@
     }
 
     dragging = true;
-    rotating = e.button === 2 || e.shiftKey;
+    rotating = state.rotateMode || e.button === 2 || e.shiftKey;
     movedDist = 0;
     dragStartX = e.clientX;
     dragStartY = e.clientY;
@@ -3182,7 +3873,7 @@
       }
     }
     state.hoveredCity = closest;
-    canvas.style.cursor = closest ? 'pointer' : 'grab';
+    canvas.style.cursor = closest ? 'pointer' : (state.rotateMode ? 'ew-resize' : 'grab');
   });
 
   function endPointer(e) {
@@ -3201,9 +3892,11 @@
       state.pinnedCity = clicked === state.pinnedCity ? null : clicked;
     }
     if (activePointers.size === 0) {
+      const hadDrag = dragging && movedDist >= 4;
       dragging = false;
       rotating = false;
       canvas.classList.remove('dragging');
+      if (hadDrag) scheduleURLSync();
     }
   }
   canvas.addEventListener('pointerup', endPointer);
@@ -3213,6 +3906,7 @@
     e.preventDefault();
     const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
     state.targetZoom = Math.max(0.45, Math.min(4.8, state.targetZoom * factor));
+    scheduleURLSync();
   }, { passive: false });
 
   // --- HUD Controls Wiring ---
@@ -3223,15 +3917,18 @@
     state.targetRot = 0;
     state.targetPitch3D = 1.02;
     state.pinnedCity = null;
+    scheduleURLSync();
   }
 
   document.getElementById('compass-btn').addEventListener('click', resetView);
   document.getElementById('btn-reset').addEventListener('click', resetView);
   document.getElementById('btn-zoom-in').addEventListener('click', () => {
     state.targetZoom = Math.min(4.8, state.targetZoom * 1.25);
+    scheduleURLSync();
   });
   document.getElementById('btn-zoom-out').addEventListener('click', () => {
     state.targetZoom = Math.max(0.45, state.targetZoom / 1.25);
+    scheduleURLSync();
   });
 
   const btnTilt = document.getElementById('btn-tilt');
@@ -3239,14 +3936,68 @@
     state.tilt3D = !state.tilt3D;
     btnTilt.classList.toggle('active', state.tilt3D);
     btnTilt.textContent = state.tilt3D ? '2D' : '3D';
+    scheduleURLSync();
   });
 
-  // Layers collapse & checkboxes
+  // Rotate Mode toggle for Touch / Trackpad
+  const btnRotateMode = document.getElementById('btn-rotate-mode');
+  btnRotateMode.addEventListener('click', () => {
+    state.rotateMode = !state.rotateMode;
+    btnRotateMode.classList.toggle('active', state.rotateMode);
+    btnRotateMode.setAttribute('aria-pressed', String(state.rotateMode));
+    canvas.style.cursor = state.rotateMode ? 'ew-resize' : 'grab';
+  });
+
+  // Controls Help Popover
+  const btnHelp = document.getElementById('btn-help');
+  const helpPopover = document.getElementById('help-popover');
+  btnHelp.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = helpPopover.classList.toggle('open');
+    btnHelp.classList.toggle('active', open);
+    btnHelp.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', e => {
+    if (helpPopover.classList.contains('open') && !helpPopover.contains(e.target) && e.target !== btnHelp) {
+      helpPopover.classList.remove('open');
+      btnHelp.classList.remove('active');
+      btnHelp.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // Layers collapse, collapsible groups, search & presets
   const hudLayers = document.getElementById('hud-layers');
   document.getElementById('layers-toggle').addEventListener('click', () => {
     hudLayers.classList.toggle('collapsed');
   });
   if (window.innerWidth < 860) hudLayers.classList.add('collapsed');
+
+  document.querySelectorAll('.layer-group-head').forEach(head => {
+    head.addEventListener('click', () => {
+      const grp = head.closest('.layer-group');
+      const collapsed = grp.classList.toggle('collapsed');
+      head.setAttribute('aria-expanded', String(!collapsed));
+    });
+  });
+
+  const layerSearch = document.getElementById('layer-search');
+  layerSearch.addEventListener('input', () => {
+    const q = layerSearch.value.trim().toLowerCase();
+    document.querySelectorAll('.layer-group').forEach(grp => {
+      let anyVisible = false;
+      grp.querySelectorAll('.layer-row').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const match = !q || text.includes(q);
+        row.classList.toggle('filtered-out', !match);
+        if (match) anyVisible = true;
+      });
+      if (q && anyVisible) {
+        grp.classList.remove('collapsed');
+        const h = grp.querySelector('.layer-group-head');
+        if (h) h.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
 
   const layerMap = {
     'chk-orloj': 'orloj',
@@ -3266,33 +4017,70 @@
     'chk-winds': 'winds',
     'chk-ancient': 'ancient'
   };
+  const STATIC_CACHE_KEYS = new Set(['grid', 'timezones', 'winds', 'clouds']);
+
+  function applyLayersToCheckboxes() {
+    for (const [id, key] of Object.entries(layerMap)) {
+      const el = document.getElementById(id);
+      if (el) el.checked = Boolean(state.layers[key]);
+    }
+    staticDiscDirty = true;
+  }
+
   for (const [id, key] of Object.entries(layerMap)) {
     document.getElementById(id).addEventListener('change', e => {
       state.layers[key] = e.target.checked;
+      if (STATIC_CACHE_KEYS.has(key)) staticDiscDirty = true;
+      scheduleURLSync();
     });
   }
 
-  // Historical & Religious Calendars panel toggle (synced with checkbox)
+  document.getElementById('btn-layers-default').addEventListener('click', () => {
+    Object.assign(state.layers, DEFAULT_LAYERS);
+    applyLayersToCheckboxes();
+    setHistCalOpen(false);
+    scheduleURLSync();
+  });
+  document.getElementById('btn-layers-clear').addEventListener('click', () => {
+    for (const key of Object.keys(state.layers)) state.layers[key] = false;
+    applyLayersToCheckboxes();
+    setHistCalOpen(false);
+    scheduleURLSync();
+  });
+
+  // Historical & Religious Calendars panel toggle & Short/Long format toggle
   const chkHistCal = document.getElementById('chk-histcal');
   const btnCalToggle = document.getElementById('btn-cal-toggle');
+  const btnCalFmt = document.getElementById('btn-cal-fmt');
+
   function setHistCalOpen(open) {
     hudCalendars.classList.toggle('open', open);
     chkHistCal.checked = open;
     btnCalToggle.style.borderColor = open ? 'var(--gold-bright)' : '';
     btnCalToggle.style.color = open ? 'var(--gold-bright)' : '';
     if (open) updateHistoricalCalendars(state.simTime, true);
+    scheduleURLSync();
   }
   chkHistCal.addEventListener('change', e => setHistCalOpen(e.target.checked));
   btnCalToggle.addEventListener('click', () => setHistCalOpen(!hudCalendars.classList.contains('open')));
   document.getElementById('btn-cal-close').addEventListener('click', () => setHistCalOpen(false));
 
-  // Season / Solstice & Equinox quick-jump buttons
-  document.querySelectorAll('.season-btn').forEach(btn => {
+  btnCalFmt.addEventListener('click', () => {
+    state.calLongFormat = !state.calLongFormat;
+    btnCalFmt.classList.toggle('long', state.calLongFormat);
+    btnCalFmt.textContent = state.calLongFormat ? t().calLong : t().calShort;
+    updateHistoricalCalendars(state.simTime, true);
+    scheduleURLSync();
+  });
+
+  // Season / Solstice & Equinox quick-jump buttons (BUGFIX: strictly match [data-day]!)
+  document.querySelectorAll('.season-btn[data-day]').forEach(btn => {
     btn.addEventListener('click', () => {
       setManualMode();
       const day = Number(btn.dataset.day);
       const year = state.simTime.getUTCFullYear();
       state.simTime = new Date(Date.UTC(year, 0, day, state.simTime.getUTCHours(), state.simTime.getUTCMinutes(), 0));
+      scheduleURLSync();
     });
   });
 
@@ -3308,7 +4096,12 @@
     if (e.target === guideBackdrop) guideBackdrop.classList.remove('open');
   });
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape') guideBackdrop.classList.remove('open');
+    if (e.key === 'Escape') {
+      guideBackdrop.classList.remove('open');
+      helpPopover.classList.remove('open');
+      btnHelp.classList.remove('active');
+      btnHelp.setAttribute('aria-expanded', 'false');
+    }
   });
 
   // Time controls
@@ -3319,6 +4112,7 @@
   function setManualMode() {
     state.live = false;
     btnLive.classList.remove('active');
+    updateTimeStatusUI();
   }
 
   btnLive.addEventListener('click', () => {
@@ -3327,6 +4121,8 @@
     btnLive.classList.add('active');
     btnPlay.classList.remove('active');
     btnPlay.textContent = t().play;
+    updateTimeStatusUI();
+    scheduleURLSync();
   });
 
   btnPlay.addEventListener('click', () => {
@@ -3334,6 +4130,8 @@
     state.playing = !state.playing;
     btnPlay.classList.toggle('active', state.playing);
     btnPlay.textContent = state.playing ? t().pause : t().play;
+    updateTimeStatusUI();
+    scheduleURLSync();
   });
 
   speedBtns.forEach(btn => {
@@ -3346,7 +4144,135 @@
         btnPlay.classList.add('active');
         btnPlay.textContent = t().pause;
       }
+      updateTimeStatusUI();
+      scheduleURLSync();
     });
+  });
+
+  // --- Shareable URL State ---
+  let urlSyncTimer = null;
+  let urlReady = false;
+  function buildShareURL() {
+    const params = new URLSearchParams();
+    params.set('lang', currentLang);
+    params.set('live', state.live ? '1' : '0');
+    if (!state.live) {
+      params.set('t', state.simTime.toISOString().slice(0, 16) + 'Z');
+    }
+    const activeLayerKeys = Object.keys(state.layers).filter(k => state.layers[k]);
+    params.set('layers', activeLayerKeys.join(','));
+    if (hudCalendars.classList.contains('open')) params.set('cal', '1');
+    if (state.calLongFormat) params.set('calfmt', 'long');
+    params.set('v', state.tilt3D ? '3d' : '2d');
+    if (Math.abs(state.targetZoom - 1) > 0.01) params.set('z', state.targetZoom.toFixed(2));
+    if (Math.abs(state.targetRot) > 0.01) params.set('r', state.targetRot.toFixed(2));
+    if (state.tilt3D && Math.abs(state.targetPitch3D - 1.02) > 0.01) params.set('p', state.targetPitch3D.toFixed(2));
+    if (Math.abs(state.targetX) > 2) params.set('x', Math.round(state.targetX));
+    if (Math.abs(state.targetY) > 2) params.set('y', Math.round(state.targetY));
+    return `${window.location.pathname}?${params.toString()}`;
+  }
+
+  function syncURLStateNow() {
+    if (!urlReady) return;
+    try {
+      window.history.replaceState(null, '', buildShareURL());
+    } catch {
+      // ignore if restricted (e.g. file://)
+    }
+  }
+
+  function scheduleURLSync() {
+    if (!urlReady) return;
+    clearTimeout(urlSyncTimer);
+    urlSyncTimer = setTimeout(syncURLStateNow, 250);
+  }
+
+  function loadStateFromURL() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const lang = params.get('lang');
+      if (lang && I18N[lang]) currentLang = lang;
+
+      const tParam = params.get('t');
+      const liveParam = params.get('live');
+      if (tParam) {
+        const parsed = new Date(tParam);
+        if (!Number.isNaN(parsed.getTime())) {
+          state.simTime = parsed;
+          state.live = false;
+          btnLive.classList.remove('active');
+        }
+      } else if (liveParam === '0') {
+        state.live = false;
+        btnLive.classList.remove('active');
+      }
+
+      if (params.has('layers')) {
+        const raw = params.get('layers');
+        const set = new Set(raw ? raw.split(',').filter(Boolean) : []);
+        for (const key of Object.keys(state.layers)) {
+          state.layers[key] = set.has(key);
+        }
+        applyLayersToCheckboxes();
+      }
+
+      if (params.get('calfmt') === 'long') state.calLongFormat = true;
+      if (params.get('cal') === '1') {
+        hudCalendars.classList.add('open');
+        chkHistCal.checked = true;
+        btnCalToggle.style.borderColor = 'var(--gold-bright)';
+        btnCalToggle.style.color = 'var(--gold-bright)';
+      }
+
+      if (params.get('v') === '3d') {
+        state.tilt3D = true;
+        state.tiltFactor = 1;
+        btnTilt.classList.add('active');
+        btnTilt.textContent = '2D';
+      }
+
+      const z = parseFloat(params.get('z'));
+      if (Number.isFinite(z)) state.zoom = state.targetZoom = Math.max(0.45, Math.min(4.8, z));
+      const r = parseFloat(params.get('r'));
+      if (Number.isFinite(r)) state.rot = state.targetRot = Math.max(-Math.PI * 4, Math.min(Math.PI * 4, r));
+      const p = parseFloat(params.get('p'));
+      if (Number.isFinite(p)) state.pitch3D = state.targetPitch3D = Math.max(0.45, Math.min(1.38, p));
+      const x = parseFloat(params.get('x'));
+      if (Number.isFinite(x)) state.x = state.targetX = Math.max(-2000, Math.min(2000, x));
+      const y = parseFloat(params.get('y'));
+      if (Number.isFinite(y)) state.y = state.targetY = Math.max(-2000, Math.min(2000, y));
+    } catch {
+      // ignore malformed URL params
+    }
+  }
+
+  // Share button
+  const shareToast = document.getElementById('share-toast');
+  let toastTimer = null;
+  document.getElementById('btn-share').addEventListener('click', async () => {
+    syncURLStateNow();
+    const url = window.location.href;
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      } catch {}
+    }
+    if (!copied) {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); copied = true; } catch {}
+      document.body.removeChild(ta);
+    }
+    shareToast.textContent = t().shareCopied;
+    shareToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => shareToast.classList.remove('show'), 2200);
   });
 
   // --- Language Switcher ---
@@ -3366,15 +4292,24 @@
       if (tr[key]) el.textContent = tr[key];
     });
     btnPlay.textContent = state.playing ? tr.pause : tr.play;
+    layerSearch.placeholder = tr.searchPlaceholder;
+    btnCalFmt.textContent = state.calLongFormat ? tr.calLong : tr.calShort;
+    btnCalFmt.classList.toggle('long', state.calLongFormat);
+    btnCalFmt.title = tr.tipCalFmt;
+    btnRotateMode.title = tr.tipRotate;
+    btnHelp.title = tr.tipHelp;
 
     guideGrid.innerHTML = tr.guideCards
       .map(([h, p]) => `<div class="guide-card"><h3>${h}</h3><p>${p}</p></div>`)
       .join('');
     updateHistoricalCalendars(state.simTime, true);
+    updateTimeStatusUI();
   }
 
-  langSelect.addEventListener('change', e => applyLanguage(e.target.value));
-  applyLanguage(currentLang);
+  langSelect.addEventListener('change', e => {
+    applyLanguage(e.target.value);
+    scheduleURLSync();
+  });
 
   elSliderHour.addEventListener('input', e => {
     setManualMode();
@@ -3382,6 +4317,7 @@
     const d = new Date(state.simTime.getTime());
     d.setUTCHours(Math.floor(mins / 60), mins % 60, 0, 0);
     state.simTime = d;
+    scheduleURLSync();
   });
 
   elSliderDay.addEventListener('input', e => {
@@ -3390,9 +4326,14 @@
     const year = state.simTime.getUTCFullYear();
     const d = new Date(Date.UTC(year, 0, day, state.simTime.getUTCHours(), state.simTime.getUTCMinutes(), 0));
     state.simTime = d;
+    scheduleURLSync();
   });
 
-  // Start animation loop
+  // Load URL state, apply language, sync HUD synchronously, then start animation loop
+  loadStateFromURL();
+  applyLanguage(currentLang);
+  updateHUD(getAstro(state.simTime));
+  urlReady = true;
   requestAnimationFrame(render);
 })();
 </script>
