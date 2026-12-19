@@ -744,6 +744,10 @@
       <span data-i18n="lAncient">Forntida platser</span>
       <input type="checkbox" id="chk-ancient" />
     </label>
+    <label class="layer-row">
+      <span data-i18n="lCal13">13-månaderskalender (13×28+1)</span>
+      <input type="checkbox" id="chk-cal13" />
+    </label>
   </div>
 </aside>
 
@@ -753,6 +757,7 @@
     <div class="time-readout">
       <span id="clock-digital">12:00:00 UTC</span>
       <span id="date-display">21 jun 2026</span>
+      <button class="season-btn" id="btn-cal-mode" title="Växla mellan 12-månaders och 13×28+1 kalender">13×28+1</button>
     </div>
     <div class="time-actions">
       <button class="chip-btn active" id="btn-live" title="Synkronisera med realtid">
@@ -916,7 +921,9 @@
       histSection: 'Historiska Orloj-lager', lPlanets: '7 klassiska planeter',
       lDragon: 'Drakvisare (Förmörkelser)', lBabylon: 'Babyloniska timmar',
       lBohemian: 'Gammalböhmisk tid', lLatin: 'Latinska zoner (Ortus)',
-      lWinds: 'Vindros & portolanlinjer', lAncient: 'Forntida platser',
+      lWinds: 'Vindros & portolanlinjer', lAncient: 'Forntida platser', lCal13: '13-månaderskalender (13×28+1)',
+      freeDay: '✦ Fri dag (Utanför tiden)', leapFreeDay: '✦ Skottdag (Fri dag)',
+      months13: ['Jan','Feb','Mar','Apr','Maj','Jun','Sol','Jul','Aug','Sep','Okt','Nov','Dec'],
       play: '▶ Spela', pause: '⏸ Pausa', spHour: '1 tim/s', spDay: '1 dag/s',
       slHour: 'Tid på dygnet (UTC)', slDay: 'Dag på året (Årstid / Vändkrets)', dayPrefix: 'Dag',
       sSpring: '🌸 Vårdagjämning', sSummer: '☀ Sommarsolstånd', sAutumn: '🍂 Höstdagjämning', sWinter: '❄ Vintersolstånd',
@@ -955,7 +962,9 @@
       histSection: 'Historical Orloj Layers', lPlanets: '7 Classical Planets',
       lDragon: 'Dragon Hand (Eclipses)', lBabylon: 'Babylonian Hours',
       lBohemian: 'Old Bohemian Time', lLatin: 'Latin Zones (Ortus)',
-      lWinds: 'Wind Rose & Portolan', lAncient: 'Ancient Sites',
+      lWinds: 'Wind Rose & Portolan', lAncient: 'Ancient Sites', lCal13: '13-Month Calendar (13×28+1)',
+      freeDay: '✦ Year Day (Free Day)', leapFreeDay: '✦ Leap Day (Free Day)',
+      months13: ['Jan','Feb','Mar','Apr','May','Jun','Sol','Jul','Aug','Sep','Oct','Nov','Dec'],
       play: '▶ Play', pause: '⏸ Pause', spHour: '1 hr/s', spDay: '1 day/s',
       slHour: 'Time of Day (UTC)', slDay: 'Day of Year (Season / Tropics)', dayPrefix: 'Day',
       sSpring: '🌸 Vernal Equinox', sSummer: '☀ Summer Solstice', sAutumn: '🍂 Autumn Equinox', sWinter: '❄ Winter Solstice',
@@ -994,7 +1003,9 @@
       histSection: 'Historische Orloj-Ebenen', lPlanets: '7 Klassische Planeten',
       lDragon: 'Drachenzeiger (Finsternisse)', lBabylon: 'Babylonische Stunden',
       lBohemian: 'Altböhmische Zeit', lLatin: 'Lateinische Zonen',
-      lWinds: 'Windrose & Portolan', lAncient: 'Antike Stätten',
+      lWinds: 'Windrose & Portolan', lAncient: 'Antike Stätten', lCal13: '13-Monats-Kalender (13×28+1)',
+      freeDay: '✦ Freier Tag (Jahrestag)', leapFreeDay: '✦ Schalttag (Freier Tag)',
+      months13: ['Jan','Feb','Mär','Apr','Mai','Jun','Sol','Jul','Aug','Sep','Okt','Nov','Dez'],
       play: '▶ Start', pause: '⏸ Pause', spHour: '1 Std/s', spDay: '1 Tag/s',
       slHour: 'Tageszeit (UTC)', slDay: 'Tag des Jahres (Jahreszeit)', dayPrefix: 'Tag',
       sSpring: '🌸 Frühlingsanfang', sSummer: '☀ Sommersonnenwende', sAutumn: '🍂 Herbstanfang', sWinter: '❄ Wintersonnenwende',
@@ -1033,7 +1044,9 @@
       histSection: 'Capas Históricas Orloj', lPlanets: '7 Planetas Clásicos',
       lDragon: 'Manecilla Dragón (Eclipses)', lBabylon: 'Horas Babilónicas',
       lBohemian: 'Hora Bohemia Antigua', lLatin: 'Zonas Latinas (Ortus)',
-      lWinds: 'Rosa de los Vientos', lAncient: 'Sitios Antiguos',
+      lWinds: 'Rosa de los Vientos', lAncient: 'Sitios Antiguos', lCal13: 'Calendario 13 Meses (13×28+1)',
+      freeDay: '✦ Día Libre (Fuera del Tiempo)', leapFreeDay: '✦ Día Bisiesto (Libre)',
+      months13: ['Ene','Feb','Mar','Abr','May','Jun','Sol','Jul','Ago','Sep','Oct','Nov','Dic'],
       play: '▶ Iniciar', pause: '⏸ Pausa', spHour: '1 h/s', spDay: '1 día/s',
       slHour: 'Hora del día (UTC)', slDay: 'Día del año (Estación)', dayPrefix: 'Día',
       sSpring: '🌸 Equinoccio Prim.', sSummer: '☀ Solsticio Verano', sAutumn: '🍂 Equinoccio Otoño', sWinter: '❄ Solsticio Invierno',
@@ -1072,7 +1085,9 @@
       histSection: 'Calques Historiques Orloj', lPlanets: '7 Planètes Classiques',
       lDragon: 'Aiguille Dragon (Éclipses)', lBabylon: 'Heures Babyloniennes',
       lBohemian: 'Heure Bohémienne', lLatin: 'Zones Latines (Ortus)',
-      lWinds: 'Rose des Vents', lAncient: 'Sites Antiques',
+      lWinds: 'Rose des Vents', lAncient: 'Sites Antiques', lCal13: 'Calendrier 13 Mois (13×28+1)',
+      freeDay: '✦ Jour Libre (Hors du Temps)', leapFreeDay: '✦ Jour Bissextile (Libre)',
+      months13: ['Jan','Fév','Mar','Avr','Mai','Jun','Sol','Jul','Aoû','Sep','Oct','Nov','Déc'],
       play: '▶ Lecture', pause: '⏸ Pause', spHour: '1 h/s', spDay: '1 j/s',
       slHour: 'Heure du jour (UTC)', slDay: 'Jour de l’année (Saison)', dayPrefix: 'Jour',
       sSpring: '🌸 Équinoxe Print.', sSummer: '☀ Solstice Été', sAutumn: '🍂 Équinoxe Aut.', sWinter: '❄ Solstice Hiver',
@@ -1111,7 +1126,9 @@
       histSection: 'Historické vrstvy Orloje', lPlanets: '7 klasických planet',
       lDragon: 'Dračí ručička (Zatmění)', lBabylon: 'Babylonské hodiny',
       lBohemian: 'Staročeský čas', lLatin: 'Latinské zóny (Ortus)',
-      lWinds: 'Větrná růžice & portolán', lAncient: 'Starověká místa',
+      lWinds: 'Větrná růžice & portolán', lAncient: 'Starověká místa', lCal13: '13měsíční kalendář (13×28+1)',
+      freeDay: '✦ Volný den (Den mimo čas)', leapFreeDay: '✦ Přestupný volný den',
+      months13: ['Led','Úno','Bře','Dub','Kvě','Čvn','Sol','Čvc','Srp','Zář','Říj','Lis','Pro'],
       play: '▶ Přehrát', pause: '⏸ Pauza', spHour: '1 hod/s', spDay: '1 den/s',
       slHour: 'Denní doba (UTC)', slDay: 'Den v roce (Roční období)', dayPrefix: 'Den',
       sSpring: '🌸 Jarní rovnod.', sSummer: '☀ Letní slunovrat', sAutumn: '🍂 Podzimní rovn.', sWinter: '❄ Zimní slunovrat',
@@ -1250,8 +1267,10 @@
       bohemian: false,
       latin: false,
       winds: false,
-      ancient: false
+      ancient: false,
+      cal13: false
     },
+    cal13Mode: false,
 
     // Interaction
     hoveredCity: null,
@@ -1644,6 +1663,11 @@
     // 3b. Old Bohemian / Italian Sunset Ring (1-24 starting at sunset)
     if (state.layers.bohemian) {
       drawBohemianRing(R, astro);
+    }
+
+    // 3c. 13-Month Perpetual Calendar Ring (13 x 28 days + 1 Free Day)
+    if (state.layers.cal13) {
+      draw13MonthCalendarRing(R, astro);
     }
 
     // 4. Flat Earth Disc (Clipped Circle)
@@ -2228,6 +2252,103 @@
     ctx.restore();
   }
 
+  // --- 13-Month Calendar Calculation (13 x 28 = 364 + 1 Free Day) ---
+  function get13MonthDate(date) {
+    const startOfYear = new Date(Date.UTC(date.getUTCFullYear(), 0, 0));
+    const doy = Math.floor((date.getTime() - startOfYear.getTime()) / 86400000); // 1..366
+    const tr = t();
+    if (doy === 365) {
+      return { isFreeDay: true, label: tr.freeDay, monthIdx: 13, day: 0, doy };
+    }
+    if (doy >= 366) {
+      return { isFreeDay: true, label: tr.leapFreeDay, monthIdx: 13, day: 0, doy };
+    }
+    const monthIdx = Math.floor((doy - 1) / 28); // 0..12
+    const day = ((doy - 1) % 28) + 1;           // 1..28
+    return {
+      isFreeDay: false,
+      monthIdx,
+      day,
+      doy,
+      label: `${day} ${tr.months13[monthIdx]} (${monthIdx + 1}/13)`
+    };
+  }
+
+  // --- 13-Month Perpetual Calendar Ring (13 x 28 + 1 Free Day) ---
+  function draw13MonthCalendarRing(R, astro) {
+    const innerR = R * 0.99;
+    const outerR = R * 1.11;
+    const cal = get13MonthDate(state.simTime);
+    const months = t().months13;
+    const freeArc = (1 / 365) * Math.PI * 2;
+    const monthArc = (28 / 365) * Math.PI * 2;
+    const startA = -Math.PI / 2; // Top = New Year / Free Day boundary
+
+    ctx.save();
+    // Subtle dark-gold ring band
+    ctx.fillStyle = 'rgba(12, 16, 28, 0.72)';
+    ctx.beginPath();
+    ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+    ctx.arc(0, 0, innerR, 0, Math.PI * 2, true);
+    ctx.fill();
+
+    // 13 equal 28-day month sectors
+    for (let m = 0; m < 13; m++) {
+      const a0 = startA + m * monthArc;
+      const a1 = a0 + monthArc;
+      const isCurrent = !cal.isFreeDay && cal.monthIdx === m;
+
+      if (isCurrent) {
+        ctx.fillStyle = 'rgba(245, 215, 127, 0.24)';
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR, a0, a1);
+        ctx.arc(0, 0, innerR, a1, a0, true);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Divider tick
+      ctx.strokeStyle = 'rgba(245, 215, 127, 0.55)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+      ctx.lineTo(Math.cos(a0) * outerR, Math.sin(a0) * outerR);
+      ctx.stroke();
+
+      // Month label
+      const midA = (a0 + a1) * 0.5;
+      const midR = (innerR + outerR) * 0.5;
+      ctx.save();
+      ctx.translate(Math.cos(midA) * midR, Math.sin(midA) * midR);
+      ctx.rotate(midA + Math.PI / 2);
+      ctx.fillStyle = isCurrent ? '#fff4c2' : (m === 6 ? '#ffcf70' : '#d8c28a');
+      ctx.font = `700 ${Math.max(8, R * 0.032)}px "Cinzel", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${m + 1}·${months[m]}`, 0, 0);
+      ctx.restore();
+    }
+
+    // 1 Free Day (Day 365) glowing notch at top
+    const freeA = startA + 13 * monthArc + freeArc * 0.5;
+    ctx.fillStyle = cal.isFreeDay ? '#fff0a8' : '#5cc8ff';
+    ctx.beginPath();
+    ctx.arc(Math.cos(freeA) * ((innerR + outerR) * 0.5), Math.sin(freeA) * ((innerR + outerR) * 0.5), 4.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Current day-of-year pointer dot on the 13-month ring
+    const curA = startA + ((cal.doy - 0.5) / 365) * Math.PI * 2;
+    ctx.fillStyle = '#fff5cc';
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(Math.cos(curA) * innerR, Math.sin(curA) * innerR, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   // --- Old Bohemian / Italian Time Ring (1-24 starting at Sunset) ---
   function drawBohemianRing(R, astro) {
     const innerR = R * 1.245;
@@ -2554,7 +2675,12 @@
     const ss = String(d.getUTCSeconds()).padStart(2, '0');
     elClock.textContent = `${hh}:${mm}:${ss} UTC`;
     const tr = t();
-    elDate.textContent = `${d.getUTCDate()} ${tr.months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    if (state.cal13Mode) {
+      const c13 = get13MonthDate(d);
+      elDate.textContent = `${c13.label} · ${d.getUTCFullYear()}`;
+    } else {
+      elDate.textContent = `${d.getUTCDate()} ${tr.months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    }
 
     elDec.textContent = `${astro.decl >= 0 ? '+' : ''}${astro.decl.toFixed(1)}°`;
     const z = ZODIAC[astro.zodiacIndex];
@@ -2766,13 +2892,23 @@
     'chk-bohemian': 'bohemian',
     'chk-latin': 'latin',
     'chk-winds': 'winds',
-    'chk-ancient': 'ancient'
+    'chk-ancient': 'ancient',
+    'chk-cal13': 'cal13'
   };
   for (const [id, key] of Object.entries(layerMap)) {
     document.getElementById(id).addEventListener('change', e => {
       state.layers[key] = e.target.checked;
     });
   }
+
+  // Toggle 12-month vs 13x28+1 calendar date readout
+  const btnCalMode = document.getElementById('btn-cal-mode');
+  btnCalMode.addEventListener('click', () => {
+    state.cal13Mode = !state.cal13Mode;
+    btnCalMode.style.borderColor = state.cal13Mode ? 'var(--gold-bright)' : '';
+    btnCalMode.style.color = state.cal13Mode ? 'var(--gold-bright)' : '';
+    btnCalMode.textContent = state.cal13Mode ? '12 mån' : '13×28+1';
+  });
 
   // Season / Solstice & Equinox quick-jump buttons
   document.querySelectorAll('.season-btn').forEach(btn => {
