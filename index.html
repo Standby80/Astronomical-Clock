@@ -1002,7 +1002,6 @@
   body.zen-mode #hud-nav,
   body.zen-mode #eclipse-banner,
   body.zen-mode #help-popover,
-  body.zen-mode #marker-card,
   body.zen-mode #capsule-note {
     display: none !important;
   }
@@ -5148,7 +5147,7 @@
   // --- Marker Info Card ---
   const markerCard = document.getElementById('marker-card');
   function updateMarkerCard(astro) {
-    const city = state.pinnedCity || state.hoveredCity;
+    const city = state.zenMode ? state.pinnedCity : (state.pinnedCity || state.hoveredCity);
     if (!city || (!city.isUserLocation && !state.layers.cities && !state.layers.ancient)) {
       markerCard.classList.remove('visible', 'pinned');
       return;
