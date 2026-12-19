@@ -2122,6 +2122,183 @@
     { name: 'Angkor Wat', sub: 'Kambodja · Vårdagjämningsaxel', lat: 13.412, lon: 103.867, ancient: true, priority: 3 }
   ];
 
+  // --- Localized City & Ancient Site Names/Subtitles ---
+  const PLACE_I18N = {
+    'Polaris (Nordpolen)': {
+      en: ['Polaris (North Pole)', 'Geographic center & rotation axis'],
+      de: ['Polaris (Nordpol)', 'Geografisches Zentrum & Drehachse'],
+      es: ['Polaris (Polo Norte)', 'Centro geográfico y eje de rotación'],
+      fr: ['Polaris (Pôle Nord)', 'Centre géographique et axe de rotation'],
+      cs: ['Polárka (Severní pól)', 'Geografický střed a osa otáčení']
+    },
+    'Prag': {
+      en: ['Prague', 'Prague Astronomical Clock (Orloj, 1410)'],
+      de: ['Prag', 'Prager Astronomische Uhr (Orloj, 1410)'],
+      es: ['Praga', 'Reloj Astronómico de Praga (Orloj, 1410)'],
+      fr: ['Prague', 'Horloge astronomique de Prague (Orloj, 1410)'],
+      cs: ['Praha', 'Pražský astronomický orloj (1410)']
+    },
+    'Stockholm': {
+      en: ['Stockholm', 'Sweden'],
+      de: ['Stockholm', 'Schweden'],
+      es: ['Estocolmo', 'Suecia'],
+      fr: ['Stockholm', 'Suède'],
+      cs: ['Stockholm', 'Švédsko']
+    },
+    'London': {
+      en: ['London', 'Prime Meridian (Greenwich)'],
+      de: ['London', 'Nullmeridian (Greenwich)'],
+      es: ['Londres', 'Meridiano cero (Greenwich)'],
+      fr: ['Londres', 'Méridien d’origine (Greenwich)'],
+      cs: ['Londýn', 'Nultý poledník (Greenwich)']
+    },
+    'Reykjavik': {
+      en: ['Reykjavik', 'Iceland'],
+      de: ['Reykjavik', 'Island'],
+      es: ['Reikiavik', 'Islandia'],
+      fr: ['Reykjavik', 'Islande'],
+      cs: ['Reykjavík', 'Island']
+    },
+    'New York': {
+      en: ['New York', 'USA'],
+      de: ['New York', 'USA'],
+      es: ['Nueva York', 'EE. UU.'],
+      fr: ['New York', 'États-Unis'],
+      cs: ['New York', 'USA']
+    },
+    'Los Angeles': {
+      en: ['Los Angeles', 'USA'],
+      de: ['Los Angeles', 'USA'],
+      es: ['Los Ángeles', 'EE. UU.'],
+      fr: ['Los Angeles', 'États-Unis'],
+      cs: ['Los Angeles', 'USA']
+    },
+    'Rio de Janeiro': {
+      en: ['Rio de Janeiro', 'Brazil'],
+      de: ['Rio de Janeiro', 'Brasilien'],
+      es: ['Río de Janeiro', 'Brasil'],
+      fr: ['Rio de Janeiro', 'Brésil'],
+      cs: ['Rio de Janeiro', 'Brazílie']
+    },
+    'Kairo': {
+      en: ['Cairo', 'Egypt'],
+      de: ['Kairo', 'Ägypten'],
+      es: ['El Cairo', 'Egipto'],
+      fr: ['Le Caire', 'Égypte'],
+      cs: ['Káhira', 'Egypt']
+    },
+    'Kapstaden': {
+      en: ['Cape Town', 'South Africa'],
+      de: ['Kapstadt', 'Südafrika'],
+      es: ['Ciudad del Cabo', 'Sudáfrica'],
+      fr: ['Le Cap', 'Afrique du Sud'],
+      cs: ['Kapské Město', 'Jihoafrická republika']
+    },
+    'Jerusalem': {
+      en: ['Jerusalem', 'Historical meridian point'],
+      de: ['Jerusalem', 'Historischer Meridianpunkt'],
+      es: ['Jerusalén', 'Punto meridiano histórico'],
+      fr: ['Jérusalem', 'Point méridien historique'],
+      cs: ['Jeruzalém', 'Historický poledníkový bod']
+    },
+    'Dubai': {
+      en: ['Dubai', 'United Arab Emirates'],
+      de: ['Dubai', 'Vereinigte Arabische Emirate'],
+      es: ['Dubái', 'Emiratos Árabes Unidos'],
+      fr: ['Dubaï', 'Émirats arabes unis'],
+      cs: ['Dubaj', 'Spojené arabské emiráty']
+    },
+    'Mumbai': {
+      en: ['Mumbai', 'India'],
+      de: ['Mumbai', 'Indien'],
+      es: ['Bombay', 'India'],
+      fr: ['Bombay', 'Inde'],
+      cs: ['Bombaj', 'Indie']
+    },
+    'Tokyo': {
+      en: ['Tokyo', 'Japan'],
+      de: ['Tokio', 'Japan'],
+      es: ['Tokio', 'Japón'],
+      fr: ['Tokyo', 'Japon'],
+      cs: ['Tokio', 'Japonsko']
+    },
+    'Sydney': {
+      en: ['Sydney', 'Australia'],
+      de: ['Sydney', 'Australien'],
+      es: ['Sídney', 'Australia'],
+      fr: ['Sydney', 'Australie'],
+      cs: ['Sydney', 'Austrálie']
+    },
+    'Ushuaia': {
+      en: ['Ushuaia', 'Tierra del Fuego — near the ice rim'],
+      de: ['Ushuaia', 'Feuerland — nahe dem Eisrand'],
+      es: ['Ushuaia', 'Tierra del Fuego — cerca del borde de hielo'],
+      fr: ['Ushuaïa', 'Terre de Feu — près du bord de glace'],
+      cs: ['Ushuaia', 'Ohňová země — blízko ledového okraje']
+    },
+    'Gizapyramiderna': {
+      en: ['Pyramids of Giza', 'Egypt · Aligned with Orion & N–S'],
+      de: ['Pyramiden von Gizeh', 'Ägypten · Ausrichtung nach Orion & N–S'],
+      es: ['Pirámides de Guiza', 'Egipto · Alineadas con Orión y N–S'],
+      fr: ['Pyramides de Gizeh', 'Égypte · Alignées sur Orion et N–S'],
+      cs: ['Pyramidy v Gíze', 'Egypt · Orientace k Orionu a S–J']
+    },
+    'Stonehenge': {
+      en: ['Stonehenge', 'England · Solstice monument (~2500 BC)'],
+      de: ['Stonehenge', 'England · Sonnenwendmonument (~2500 v. Chr.)'],
+      es: ['Stonehenge', 'Inglaterra · Monumento de solsticio (~2500 a. C.)'],
+      fr: ['Stonehenge', 'Angleterre · Monument du solstice (~2500 av. J.-C.)'],
+      cs: ['Stonehenge', 'Anglie · Slunovratová památka (~2500 př. n. l.)']
+    },
+    'Babylon': {
+      en: ['Babylon', 'Mesopotamia · Origin of the zodiac & hours'],
+      de: ['Babylon', 'Mesopotamien · Ursprung von Tierkreis & Stunden'],
+      es: ['Babilonia', 'Mesopotamia · Origen del zodíaco y las horas'],
+      fr: ['Babylone', 'Mésopotamie · Origine du zodiaque et des heures'],
+      cs: ['Babylón', 'Mezopotámie · Původ zvěrokruhu a hodin']
+    },
+    'Alexandria': {
+      en: ['Alexandria', 'Egypt · Ptolemy & Eratosthenes'],
+      de: ['Alexandria', 'Ägypten · Ptolemäus & Eratosthenes'],
+      es: ['Alejandría', 'Egipto · Ptolomeo y Eratóstenes'],
+      fr: ['Alexandrie', 'Égypte · Ptolémée & Ératosthène'],
+      cs: ['Alexandrie', 'Egypt · Ptolemaios a Eratosthenés']
+    },
+    'Gamla Uppsala': {
+      en: ['Old Uppsala', 'Sweden · Norse cult & calendar site'],
+      de: ['Alt-Uppsala', 'Schweden · Nordischer Kult- & Kalenderort'],
+      es: ['Vieja Upsala', 'Suecia · Sitio de culto y calendario nórdico'],
+      fr: ['Vieil Uppsala', 'Suède · Site cultuel et calendaire nordique'],
+      cs: ['Stará Uppsala', 'Švédsko · Severské kultovní a kalendářní místo']
+    },
+    'Machu Picchu': {
+      en: ['Machu Picchu', 'Peru · Intihuatana (Sun Stone)'],
+      de: ['Machu Picchu', 'Peru · Intihuatana (Sonnenstein)'],
+      es: ['Machu Picchu', 'Perú · Intihuatana (Piedra del Sol)'],
+      fr: ['Machu Picchu', 'Pérou · Intihuatana (Pierre du Soleil)'],
+      cs: ['Machu Picchu', 'Peru · Intihuatana (Sluneční kámen)']
+    },
+    'Chichén Itzá': {
+      en: ['Chichén Itzá', 'Mexico · El Castillo (Equinox Serpent)'],
+      de: ['Chichén Itzá', 'Mexiko · El Castillo (Tagundnachtgleiche)'],
+      es: ['Chichén Itzá', 'México · El Castillo (Serpiente del Equinoccio)'],
+      fr: ['Chichén Itzá', 'Mexique · El Castillo (Serpent de l’équinoxe)'],
+      cs: ['Chichén Itzá', 'Mexiko · El Castillo (Rovnodennostní had)']
+    },
+    'Angkor Wat': {
+      en: ['Angkor Wat', 'Cambodia · Vernal equinox axis'],
+      de: ['Angkor Wat', 'Kambodscha · Frühlingsäquinoktium-Achse'],
+      es: ['Angkor Wat', 'Camboya · Eje del equinoccio vernal'],
+      fr: ['Angkor Vat', 'Cambodge · Axe de l’équinoxe de printemps'],
+      cs: ['Angkor Vat', 'Kambodža · Osa jarní rovnodennosti']
+    }
+  };
+
+  function getPlaceLabel(city) {
+    const entry = PLACE_I18N[city.name] && PLACE_I18N[city.name][currentLang];
+    return entry ? { name: entry[0], sub: entry[1] } : { name: city.name, sub: city.sub };
+  }
+
   // --- Default Layer Preset ---
   const DEFAULT_LAYERS = {
     orloj: true,
@@ -3936,7 +4113,8 @@
 
       const font = `${isHovered || city.featured || city.ancient ? '600' : '400'} 11px "Inter", sans-serif`;
       ctx.font = font;
-      const tw = ctx.measureText(city.name).width;
+      const placeName = getPlaceLabel(city).name;
+      const tw = ctx.measureText(placeName).width;
       const th = 13;
 
       // Candidate placements: right, left, above, below
@@ -3960,7 +4138,7 @@
 
       placedBoxes.push(chosen);
       ctx.fillStyle = isHovered ? '#fff4c4' : (city.ancient ? '#f5d77f' : 'rgba(242, 237, 226, 0.9)');
-      ctx.fillText(city.name, chosen.x, chosen.y);
+      ctx.fillText(placeName, chosen.x, chosen.y);
     }
     ctx.restore();
   }
@@ -3987,9 +4165,14 @@
   let lastCalDayKey = '';
 
   function formatChineseLunarMonths(str, longFmt, tr) {
-    return str.replace(/\b(?:Mo|M)\s?(\d{1,2})\b/g, (_, num) =>
-      (longFmt ? tr.lunarMonthLong : tr.lunarMonthShort).replace('{n}', num)
-    );
+    return str
+      .replace(/\b(?:Mo|M)\s?(\d{1,2})\b/g, (_, num) =>
+        (longFmt ? tr.lunarMonthLong : tr.lunarMonthShort).replace('{n}', num)
+      )
+      .replace(/(\S)\(/g, '$1 (')
+      .replace(/\b([a-z]{2,6})-([a-z]{2,6})\b/gi, (_, a, b) =>
+        `${a[0].toUpperCase()}${a.slice(1).toLowerCase()}-${b[0].toUpperCase()}${b.slice(1).toLowerCase()}`
+      );
   }
 
   function safeIntlDate(date, calendar, monthStyle = 'short') {
@@ -4361,8 +4544,9 @@
     const lm = String(Math.floor((localSolarH % 1) * 60)).padStart(2, '0');
     const distKm = Math.round((90 - city.lat) * 111.195);
 
-    document.getElementById('mc-name').textContent = city.name;
-    document.getElementById('mc-sub').textContent = city.sub;
+    const placeLabel = getPlaceLabel(city);
+    document.getElementById('mc-name').textContent = placeLabel.name;
+    document.getElementById('mc-sub').textContent = placeLabel.sub;
     const badge = document.getElementById('mc-badge');
     badge.textContent = isDay ? tr.mcDay : tr.mcNight;
     badge.className = `mc-badge ${isDay ? 'day' : 'night'}`;
