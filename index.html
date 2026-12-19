@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Orloj Terra — Platt Jord & Prags Astronomiska Ur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-deep: #04060d;
+    --glass-bg: rgba(10, 13, 24, 0.72);
+    --glass-border: rgba(212, 175, 55, 0.28);
+    --glass-border-hover: rgba(245, 215, 127, 0.55);
+    --gold-bright: #f5d77f;
+    --gold-main: #d4af37;
+    --gold-dim: #8b6914;
+    --bronze: #a07838;
+    --text-main: #f2ede2;
+    --text-muted: #9aa2b8;
+    --accent-cyan: #5cc8ff;
+    --radius-lg: 16px;
+    --radius-md: 11px;
+    --radius-sm: 8px;
+    --shadow-hud: 0 12px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(245, 215, 127, 0.14);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #0c1226 0%, #050811 55%, #020308 100%);
+    color: var(--text-main);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    user-select: none;
+    touch-action: none;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  #stage.dragging {
+    cursor: grabbing;
+  }
+
+  /* Glass HUD Panels */
+  .hud-panel {
+    position: fixed;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-hud);
+    z-index: 20;
+    transition: border-color 0.2s ease, transform 0.25s ease, opacity 0.25s ease;
+  }
+  .hud-panel:hover {
+    border-color: var(--glass-border-hover);
+  }
+
+  /* Top-Left Brand & Live Telemetry */
+  #hud-header {
+    top: 16px;
+    left: 16px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: calc(100vw - 32px);
+  }
+  .brand-emblem {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff2b8, #d4af37 55%, #5a3e08 100%);
+    box-shadow: 0 0 18px rgba(212, 175, 55, 0.45), inset 0 0 6px rgba(255, 255, 255, 0.6);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 18px;
+    color: #1b1304;
+    font-weight: 700;
+  }
+  .brand-text h1 {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    line-height: 1.15;
+  }
+  .brand-text .subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    letter-spacing: 0.03em;
+  }
+  .telemetry-pills {
+    display: flex;
+    gap: 8px;
+    margin-left: 6px;
+    padding-left: 14px;
+    border-left: 1px solid rgba(212, 175, 55, 0.2);
+  }
+  .pill {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .pill-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+  .pill-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--gold-bright);
+    white-space: nowrap;
+  }
+
+  /* Top-Right Layer Controls */
+  #hud-layers {
+    top: 16px;
+    right: 16px;
+    width: 242px;
+    overflow: hidden;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+  }
+  .panel-title {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .chevron {
+    font-size: 11px;
+    color: var(--gold-main);
+    transition: transform 0.2s ease;
+  }
+  #hud-layers.collapsed .chevron {
+    transform: rotate(-90deg);
+  }
+  #hud-layers.collapsed .layer-list {
+    display: none;
+  }
+  .layer-list {
+    padding: 8px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: min(62vh, 460px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.35) transparent;
+  }
+  .layer-section {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-main);
+    margin: 6px 6px 2px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(212, 175, 55, 0.16);
+  }
+  .season-bar {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: -2px;
+  }
+  .season-btn {
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-muted);
+    font-size: 10.5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .season-btn:hover {
+    color: var(--gold-bright);
+    border-color: var(--gold-bright);
+    background: rgba(212, 175, 55, 0.14);
+  }
+  .layer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 6px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s ease;
+    font-size: 12.5px;
+    color: var(--text-main);
+  }
+  .layer-row:hover {
+    background: rgba(212, 175, 55, 0.09);
+  }
+  .layer-row input {
+    appearance: none;
+    width: 34px;
+    height: 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+    flex-shrink: 0;
+  }
+  .layer-row input::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #9aa2b8;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .layer-row input:checked {
+    background: rgba(212, 175, 55, 0.32);
+    border-color: var(--gold-bright);
+  }
+  .layer-row input:checked::after {
+    transform: translateX(16px);
+    background: var(--gold-bright);
+    box-shadow: 0 0 8px rgba(245, 215, 127, 0.7);
+  }
+
+  /* Bottom-Right View & Compass Controls */
+  #hud-nav {
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+  }
+  .nav-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    background: rgba(18, 22, 38, 0.75);
+    color: var(--gold-bright);
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: all 0.15s ease;
+  }
+  .nav-btn:hover {
+    background: rgba(212, 175, 55, 0.18);
+    border-color: var(--gold-bright);
+    transform: translateY(-1px);
+  }
+  .nav-btn:active {
+    transform: scale(0.95);
+  }
+  .nav-btn.active {
+    background: rgba(212, 175, 55, 0.26);
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
+  }
+  .nav-btn.text-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  #compass-btn {
+    position: relative;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+  }
+  #compass-needle {
+    width: 24px;
+    height: 24px;
+    transition: transform 0.08s linear;
+  }
+  .nav-sep {
+    width: 24px;
+    height: 1px;
+    background: rgba(212, 175, 55, 0.22);
+  }
+
+  /* Bottom-Center Time Controls */
+  #hud-time {
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    padding: 12px 16px;
+    width: min(680px, calc(100vw - 148px));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .time-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .time-readout {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  #clock-digital {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--gold-bright);
+    letter-spacing: 0.04em;
+  }
+  #date-display {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .time-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .chip-btn {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-main);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .chip-btn:hover {
+    border-color: var(--gold-bright);
+    background: rgba(212, 175, 55, 0.14);
+  }
+  .chip-btn.active {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.34), rgba(160, 120, 56, 0.28));
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6c768d;
+  }
+  .chip-btn.active .live-dot {
+    background: #44e396;
+    box-shadow: 0 0 8px #44e396;
+  }
+  #lang-select {
+    padding: 5px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 55, 0.32);
+    background: rgba(14, 18, 32, 0.85);
+    color: var(--gold-bright);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+  }
+  #lang-select:hover {
+    border-color: var(--gold-bright);
+  }
+
+  .sliders-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .slider-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+  .slider-meta span:last-child {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--gold-bright);
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(212, 175, 55, 0.22);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff5cc, #d4af37);
+    border: 1px solid #fff3c4;
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.65);
+    cursor: pointer;
+  }
+
+  /* Marker Tooltip / Info Card */
+  #marker-card {
+    position: fixed;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -115%) scale(0.95);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    background: rgba(9, 12, 23, 0.9);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(245, 215, 127, 0.5);
+    border-radius: 12px;
+    padding: 10px 13px;
+    min-width: 195px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+    z-index: 35;
+  }
+  #marker-card.visible {
+    opacity: 1;
+    transform: translate(-50%, -118%) scale(1);
+  }
+  #marker-card.pinned {
+    pointer-events: auto;
+  }
+  .mc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .mc-name {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 13px;
+    color: var(--gold-bright);
+    font-weight: 700;
+  }
+  .mc-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .mc-badge.day {
+    background: rgba(245, 215, 127, 0.2);
+    color: #ffe28a;
+  }
+  .mc-badge.night {
+    background: rgba(92, 200, 255, 0.16);
+    color: #9cdbff;
+  }
+  .mc-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .mc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+    font-size: 11px;
+    border-top: 1px solid rgba(212, 175, 55, 0.18);
+    padding-top: 6px;
+  }
+  .mc-k { color: var(--text-muted); font-size: 10px; }
+  .mc-v { font-family: 'JetBrains Mono', monospace; color: var(--text-main); }
+
+  /* Subtle Hint Toast */
+  #hint-bar {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    font-size: 11px;
+    color: rgba(154, 162, 184, 0.75);
+    pointer-events: none;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* Guide / Explanations Modal */
+  #guide-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 4, 10, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #guide-backdrop.open {
+    display: flex;
+  }
+  #guide-modal {
+    width: min(680px, 100%);
+    max-height: 84vh;
+    overflow-y: auto;
+    background: rgba(10, 14, 26, 0.94);
+    border: 1px solid rgba(245, 215, 127, 0.42);
+    border-radius: 18px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(245, 215, 127, 0.2);
+    padding: 22px 24px;
+    color: var(--text-main);
+  }
+  .guide-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+  }
+  .guide-head h2 {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 17px;
+    letter-spacing: 0.08em;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+  }
+  .guide-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--gold-bright);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .guide-close:hover {
+    background: rgba(212, 175, 55, 0.2);
+  }
+  .guide-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .guide-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .guide-card h3 {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 13px;
+    color: var(--gold-bright);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .guide-card p {
+    font-size: 12px;
+    line-height: 1.55;
+    color: #cfd5e6;
+  }
+  @media (max-width: 640px) {
+    .guide-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Responsive Mobile */
+  @media (max-width: 860px) {
+    .telemetry-pills { display: none; }
+    #hint-bar { display: none; }
+    #hud-header {
+      padding: 9px 12px;
+      gap: 10px;
+    }
+    .brand-emblem { width: 32px; height: 32px; font-size: 15px; }
+    .brand-text h1 { font-size: 13px; }
+    #hud-layers { width: 205px; }
+    #hud-time {
+      left: 12px;
+      right: 68px;
+      transform: none;
+      width: auto;
+      padding: 10px 12px;
+    }
+    .sliders-grid { grid-template-columns: 1fr; gap: 8px; }
+    #hud-nav { right: 10px; bottom: 16px; padding: 7px; gap: 6px; }
+    .nav-btn { width: 36px; height: 36px; font-size: 14px; }
+    #compass-btn { width: 38px; height: 38px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stage" aria-label="Interaktiv platt jord-karta med Prags astronomiska ur"></canvas>
+
+<!-- Top-Left: Brand & Astronomical Telemetry -->
+<header id="hud-header" class="hud-panel">
+  <div class="brand-emblem" title="Polaris — Nordpolens nav">✦</div>
+  <div class="brand-text">
+    <h1>Orloj Terra</h1>
+    <div class="subtitle" data-i18n="subtitle">Azimutal Platt Jord &amp; Astronomiskt Ur</div>
+  </div>
+  <div class="telemetry-pills">
+    <div class="pill">
+      <span class="pill-label" data-i18n="telDec">Soldeklination</span>
+      <span class="pill-val" id="tel-dec">+0.0°</span>
+    </div>
+    <div class="pill">
+      <span class="pill-label" data-i18n="telZodiac">Zodiak</span>
+      <span class="pill-val" id="tel-zodiac">♑ Stenbocken</span>
+    </div>
+    <div class="pill">
+      <span class="pill-label" data-i18n="telMoon">Månfas</span>
+      <span class="pill-val" id="tel-moon">◐ 50%</span>
+    </div>
+  </div>
+  <select id="lang-select" aria-label="Language">
+    <option value="sv">🇸🇪 SV</option>
+    <option value="en">🇬🇧 EN</option>
+    <option value="de">🇩🇪 DE</option>
+    <option value="es">🇪🇸 ES</option>
+    <option value="fr">🇫🇷 FR</option>
+    <option value="cs">🇨🇿 CS</option>
+  </select>
+  <button class="chip-btn" id="btn-guide" data-i18n="btnGuide" title="Öppna förklaringar om Orloj och kartan">ℹ Förklaringar</button>
+</header>
+
+<!-- Top-Right: Layer Controls -->
+<aside id="hud-layers" class="hud-panel">
+  <div class="panel-head" id="layers-toggle">
+    <span class="panel-title" data-i18n="layersTitle">⚙ Lager &amp; Urverk</span>
+    <span class="chevron">▾</span>
+  </div>
+  <div class="layer-list">
+    <label class="layer-row">
+      <span data-i18n="lOrloj">Orloj-kugghjul &amp; ringar</span>
+      <input type="checkbox" id="chk-orloj" checked />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lZodiac">Zodiakring</span>
+      <input type="checkbox" id="chk-zodiac" checked />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lStars">Stjärnbilder &amp; stjärnor</span>
+      <input type="checkbox" id="chk-stars" checked />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lTerm">Dag/natt-skugga</span>
+      <input type="checkbox" id="chk-terminator" checked />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lGrid">Lat/Long-rutnät</span>
+      <input type="checkbox" id="chk-grid" checked />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lTz">Tidszoner (UTC)</span>
+      <input type="checkbox" id="chk-timezones" />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lClouds">Moln &amp; atmosfär</span>
+      <input type="checkbox" id="chk-clouds" checked />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lCities">Stadsnamn &amp; markörer</span>
+      <input type="checkbox" id="chk-cities" checked />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lAnnot">Förklaringar på kartan</span>
+      <input type="checkbox" id="chk-annotations" />
+    </label>
+    <div class="layer-section" data-i18n="histSection">Historiska Orloj-lager</div>
+    <label class="layer-row">
+      <span data-i18n="lPlanets">7 klassiska planeter</span>
+      <input type="checkbox" id="chk-planets" />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lDragon">Drakvisare (Förmörkelser)</span>
+      <input type="checkbox" id="chk-dragon" />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lBabylon">Babyloniska timmar</span>
+      <input type="checkbox" id="chk-babylon" />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lBohemian">Gammalböhmisk tid</span>
+      <input type="checkbox" id="chk-bohemian" />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lLatin">Latinska zoner (Ortus)</span>
+      <input type="checkbox" id="chk-latin" />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lWinds">Vindros &amp; portolanlinjer</span>
+      <input type="checkbox" id="chk-winds" />
+    </label>
+    <label class="layer-row">
+      <span data-i18n="lAncient">Forntida platser</span>
+      <input type="checkbox" id="chk-ancient" />
+    </label>
+  </div>
+</aside>
+
+<!-- Bottom-Center: Time & Date Controls -->
+<section id="hud-time" class="hud-panel">
+  <div class="time-top">
+    <div class="time-readout">
+      <span id="clock-digital">12:00:00 UTC</span>
+      <span id="date-display">21 jun 2026</span>
+    </div>
+    <div class="time-actions">
+      <button class="chip-btn active" id="btn-live" title="Synkronisera med realtid">
+        <span class="live-dot"></span>Live
+      </button>
+      <button class="chip-btn" id="btn-play" title="Spela / Pausa tidsspolning">▶ Spela</button>
+      <button class="chip-btn" data-speed="1">1x</button>
+      <button class="chip-btn" data-speed="60">60x</button>
+      <button class="chip-btn active" data-speed="3600" data-i18n="spHour">1 tim/s</button>
+      <button class="chip-btn" data-speed="86400" data-i18n="spDay">1 dag/s</button>
+    </div>
+  </div>
+  <div class="sliders-grid">
+    <div class="slider-group">
+      <div class="slider-meta">
+        <span data-i18n="slHour">Tid på dygnet (UTC)</span>
+        <span id="lbl-hour">12:00</span>
+      </div>
+      <input type="range" id="slider-hour" min="0" max="1439" step="1" value="720" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-meta">
+        <span data-i18n="slDay">Dag på året (Årstid / Vändkrets)</span>
+        <span id="lbl-day">Dag 172</span>
+      </div>
+      <input type="range" id="slider-day" min="1" max="365" step="1" value="172" />
+    </div>
+  </div>
+  <div class="season-bar" aria-label="Hoppa till solstånd och dagjämningar">
+    <button class="season-btn" data-day="80" data-i18n="sSpring">🌸 Vårdagjämning</button>
+    <button class="season-btn" data-day="172" data-i18n="sSummer">☀ Sommarsolstånd</button>
+    <button class="season-btn" data-day="266" data-i18n="sAutumn">🍂 Höstdagjämning</button>
+    <button class="season-btn" data-day="355" data-i18n="sWinter">❄ Vintersolstånd</button>
+  </div>
+</section>
+
+<!-- Bottom-Right: Compass, 2D/3D Tilt, Zoom & Reset -->
+<nav id="hud-nav" class="hud-panel" aria-label="Kartnavigering">
+  <button class="nav-btn" id="compass-btn" title="Återställ vy &amp; centrera på Polaris">
+    <svg id="compass-needle" viewBox="0 0 24 24" fill="none">
+      <polygon points="12,2 15,12 12,10 9,12" fill="#f5d77f" />
+      <polygon points="12,22 15,12 12,14 9,12" fill="#5b6680" />
+      <circle cx="12" cy="12" r="2" fill="#fff4cc" />
+    </svg>
+  </button>
+  <button class="nav-btn text-btn" id="btn-tilt" title="Växla mellan 2D rakt uppifrån och 3D-perspektiv">3D</button>
+  <div class="nav-sep"></div>
+  <button class="nav-btn" id="btn-zoom-in" title="Zooma in">+</button>
+  <button class="nav-btn" id="btn-zoom-out" title="Zooma ut">−</button>
+  <button class="nav-btn text-btn" id="btn-reset" title="Centrera på Polaris">✦</button>
+</nav>
+
+<!-- Subtle Controls Hint -->
+<div id="hint-bar">
+  <span data-i18n="hint1">Dra: Panorera · Scroll: Zooma · Högerklick/Shift+dra: Rotera</span>
+  <span data-i18n="hint2">Klicka på stad för soltid · Klicka på kompass för att centrera på Polaris</span>
+</div>
+
+<!-- Floating City Marker Card -->
+<div id="marker-card">
+  <div class="mc-head">
+    <span class="mc-name" id="mc-name">Prag</span>
+    <span class="mc-badge day" id="mc-badge">Dag</span>
+  </div>
+  <div class="mc-sub" id="mc-sub">Prags astronomiska ur (Orloj)</div>
+  <div class="mc-grid">
+    <div><div class="mc-k" data-i18n="mcTime">Lokal soltid</div><div class="mc-v" id="mc-time">12:00</div></div>
+    <div><div class="mc-k" data-i18n="mcCoords">Koordinater</div><div class="mc-v" id="mc-coords">50.1°N, 14.4°E</div></div>
+    <div><div class="mc-k" data-i18n="mcDist">Avst. Polaris</div><div class="mc-v" id="mc-dist">4 438 km</div></div>
+    <div><div class="mc-k" data-i18n="mcAlt">Solhöjd</div><div class="mc-v" id="mc-alt">+45°</div></div>
+  </div>
+</div>
+
+<!-- Guide & Explanations Modal -->
+<div id="guide-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+  <div id="guide-modal">
+    <div class="guide-head">
+      <h2 id="guide-title" data-i18n="guideTitle">✦ Förklaringar — Orloj &amp; Platt Jord</h2>
+      <button class="guide-close" id="btn-guide-close" aria-label="Stäng">✕</button>
+    </div>
+    <div class="guide-grid" id="guide-grid"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+
+  // --- Map Texture Loading (High-Res Wikimedia Commons Azimuthal Equidistant) ---
+  const MAP_URLS = [
+    'https://upload.wikimedia.org/wikipedia/commons/e/ec/Azimuthal_equidistant_projection_SW.jpg',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Blue_Marble_2002_Azimuthal_Highres.png/2048px-Blue_Marble_2002_Azimuthal_Highres.png'
+  ];
+  let mapImg = null;
+  let mapLoaded = false;
+
+  function loadMapTexture(idx = 0) {
+    if (idx >= MAP_URLS.length) return;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      mapImg = img;
+      mapLoaded = true;
+    };
+    img.onerror = () => loadMapTexture(idx + 1);
+    img.src = MAP_URLS[idx];
+  }
+  loadMapTexture(0);
+
+  // --- Cities & Landmarks ---
+  const CITIES = [
+    { name: 'Polaris (Nordpolen)', sub: 'Geografisk mittpunkt & rotationsaxel', lat: 90, lon: 0, polaris: true },
+    { name: 'Prag', sub: 'Prags astronomiska ur (Orloj, 1410)', lat: 50.087, lon: 14.421, featured: true },
+    { name: 'Stockholm', sub: 'Sverige', lat: 59.329, lon: 18.069, featured: true },
+    { name: 'London', sub: 'Nollmeridianen (Greenwich)', lat: 51.507, lon: -0.128 },
+    { name: 'Reykjavik', sub: 'Island', lat: 64.147, lon: -21.943 },
+    { name: 'New York', sub: 'USA', lat: 40.713, lon: -74.006 },
+    { name: 'Los Angeles', sub: 'USA', lat: 34.052, lon: -118.244 },
+    { name: 'Rio de Janeiro', sub: 'Brasilien', lat: -22.907, lon: -43.173 },
+    { name: 'Kairo', sub: 'Egypten', lat: 30.044, lon: 31.236 },
+    { name: 'Kapstaden', sub: 'Sydafrika', lat: -33.925, lon: 18.424 },
+    { name: 'Jerusalem', sub: 'Historisk meridianpunkt', lat: 31.768, lon: 35.214 },
+    { name: 'Dubai', sub: 'Förenade Arabemiraten', lat: 25.205, lon: 55.271 },
+    { name: 'Mumbai', sub: 'Indien', lat: 19.076, lon: 72.878 },
+    { name: 'Tokyo', sub: 'Japan', lat: 35.676, lon: 139.650 },
+    { name: 'Sydney', sub: 'Australien', lat: -33.869, lon: 151.209 },
+    { name: 'Ushuaia', sub: 'Eldlandet — nära isranden', lat: -54.802, lon: -68.303 }
+  ];
+
+  // --- Zodiac Data ---
+  const ZODIAC = [
+    { sym: '♈', name: 'Väduren' },
+    { sym: '♉', name: 'Oxen' },
+    { sym: '♊', name: 'Tvillingarna' },
+    { sym: '♋', name: 'Kräftan' },
+    { sym: '♌', name: 'Lejonet' },
+    { sym: '♍', name: 'Jungfrun' },
+    { sym: '♎', name: 'Vågen' },
+    { sym: '♏', name: 'Skorpionen' },
+    { sym: '♐', name: 'Skytten' },
+    { sym: '♑', name: 'Stenbocken' },
+    { sym: '♒', name: 'Vattumannen' },
+    { sym: '♓', name: 'Fiskarna' }
+  ];
+
+  const ROMAN_12 = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+
+  // --- Internationalization (SV, EN, DE, ES, FR, CS) ---
+  const I18N = {
+    sv: {
+      title: 'Orloj Terra — Platt Jord & Prags Astronomiska Ur',
+      subtitle: 'Azimutal Platt Jord & Astronomiskt Ur',
+      telDec: 'Soldeklination', telZodiac: 'Zodiak', telMoon: 'Månfas',
+      btnGuide: 'ℹ Förklaringar', layersTitle: '⚙ Lager & Urverk',
+      lOrloj: 'Orloj-urtavla & visare', lZodiac: 'Zodiakring', lStars: 'Stjärnbilder & stjärnor',
+      lTerm: 'Dag/natt-skugga', lGrid: 'Lat/Long-rutnät', lTz: 'Tidszoner (UTC)',
+      lClouds: 'Moln & atmosfär', lCities: 'Stadsnamn & markörer', lAnnot: 'Förklaringar på kartan',
+      histSection: 'Historiska Orloj-lager', lPlanets: '7 klassiska planeter',
+      lDragon: 'Drakvisare (Förmörkelser)', lBabylon: 'Babyloniska timmar',
+      lBohemian: 'Gammalböhmisk tid', lLatin: 'Latinska zoner (Ortus)',
+      lWinds: 'Vindros & portolanlinjer', lAncient: 'Forntida platser',
+      play: '▶ Spela', pause: '⏸ Pausa', spHour: '1 tim/s', spDay: '1 dag/s',
+      slHour: 'Tid på dygnet (UTC)', slDay: 'Dag på året (Årstid / Vändkrets)', dayPrefix: 'Dag',
+      sSpring: '🌸 Vårdagjämning', sSummer: '☀ Sommarsolstånd', sAutumn: '🍂 Höstdagjämning', sWinter: '❄ Vintersolstånd',
+      hint1: 'Dra: Panorera · Scroll: Zooma · Högerklick/Shift+dra: Rotera',
+      hint2: 'Klicka på stad för soltid · Klicka på kompass för att centrera på Polaris',
+      mcDay: '☀ Dag', mcNight: '☾ Natt', mcTime: 'Lokal soltid', mcCoords: 'Koordinater', mcDist: 'Avst. Polaris', mcAlt: 'Solhöjd',
+      guideTitle: '✦ Förklaringar — Orloj & Platt Jord',
+      months: ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'],
+      zodiac: ['Väduren','Oxen','Tvillingarna','Kräftan','Lejonet','Jungfrun','Vågen','Skorpionen','Skytten','Stenbocken','Vattumannen','Fiskarna'],
+      ann: [
+        ['Polaris (Nordpolen)', 'Fast rotationsaxel i mitten'],
+        ['Kräftans vändkrets', 'Solens inre bana (sommar)'],
+        ['Stenbockens vändkrets', 'Solens yttre bana (vinter)'],
+        ['Antarktis isrand', 'Yttre ringen på skivan'],
+        ['Solvisare & Skugga', 'Skapar dag/natt-terminatorn']
+      ],
+      guideCards: [
+        ['✦ Polaris (Nordpolens nav)', 'Polstjärnan sitter i den exakta geografiska mittpunkten (90°N). Hela stjärnhimlen, stjärnbilderna och det astronomiska urets visare roterar runt detta fasta nav.'],
+        ['☀ Solvisare & Vändkretsar', 'Solvisaren går ett varv på 24 timmar. Den gyllene solen glider radiellt mellan Kräftans vändkrets (sommar i norr) och Stenbockens vändkrets (vinter i norr) efter årstid.'],
+        ['☾ Månvisare & Månfas', 'Månen rör sig något långsammare än solen (29,53 dygn). Den tvåfärgade sfären visar aktuell månfas från nymåne till fullmåne.'],
+        ['♈ Excentrisk Zodiakring', 'Precis som på Prags Orloj (1410) är zodiakringen förskjuten mellan vändkretsarna och roterar i stjärndygn (23h 56m 4s).'],
+        ['★ Stjärnbilder & Stjärnkarta', 'Stjärnbilder som Karlavagnen, Lilla Björnen, Cassiopeia, Orion och Svanen roterar runt Polaris tillsammans med stjärntiden.'],
+        ['🗺 Azimutal Projektion & Skugga', 'Kartan visar hela jorden som en cirkelrund skiva med Antarktis som yttre isrand. Dag/natt-skuggan beräknas i realtid.'],
+        ['☿ 7 Klassiska Planeter & Drakvisare', 'Visar antikens synliga vandringsstjärnor (Merkurius–Saturnus) samt medeltidens drakvisare (Caput & Cauda Draconis) för förmörkelser.'],
+        ['⌛ Babyloniska & Gammalböhmiska timmar', 'Antikens ojämlika timmar delar dagsljuset i 12 bågar. Gammalböhmisk tid (1–24) räknar dygnets start från solnedgången.']
+      ]
+    },
+    en: {
+      title: 'Orloj Terra — Flat Earth & Prague Astronomical Clock',
+      subtitle: 'Azimuthal Flat Earth & Astronomical Clock',
+      telDec: 'Solar Declination', telZodiac: 'Zodiac', telMoon: 'Moon Phase',
+      btnGuide: 'ℹ Guide', layersTitle: '⚙ Layers & Clockwork',
+      lOrloj: 'Orloj Dial & Hands', lZodiac: 'Zodiac Ring', lStars: 'Constellations & Stars',
+      lTerm: 'Day/Night Shadow', lGrid: 'Lat/Lon Graticule', lTz: 'Time Zones (UTC)',
+      lClouds: 'Clouds & Atmosphere', lCities: 'Cities & Markers', lAnnot: 'On-Map Explanations',
+      histSection: 'Historical Orloj Layers', lPlanets: '7 Classical Planets',
+      lDragon: 'Dragon Hand (Eclipses)', lBabylon: 'Babylonian Hours',
+      lBohemian: 'Old Bohemian Time', lLatin: 'Latin Zones (Ortus)',
+      lWinds: 'Wind Rose & Portolan', lAncient: 'Ancient Sites',
+      play: '▶ Play', pause: '⏸ Pause', spHour: '1 hr/s', spDay: '1 day/s',
+      slHour: 'Time of Day (UTC)', slDay: 'Day of Year (Season / Tropics)', dayPrefix: 'Day',
+      sSpring: '🌸 Vernal Equinox', sSummer: '☀ Summer Solstice', sAutumn: '🍂 Autumn Equinox', sWinter: '❄ Winter Solstice',
+      hint1: 'Drag: Pan · Scroll: Zoom · Right-click/Shift+drag: Rotate',
+      hint2: 'Click city for solar time · Click compass to center on Polaris',
+      mcDay: '☀ Day', mcNight: '☾ Night', mcTime: 'Local Solar Time', mcCoords: 'Coordinates', mcDist: 'Dist. Polaris', mcAlt: 'Sun Altitude',
+      guideTitle: '✦ Guide — Orloj & Flat Earth',
+      months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      zodiac: ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'],
+      ann: [
+        ['Polaris (North Pole)', 'Fixed rotation hub at center'],
+        ['Tropic of Cancer', 'Inner solar path (summer)'],
+        ['Tropic of Capricorn', 'Outer solar path (winter)'],
+        ['Antarctic Ice Rim', 'Outer edge of the disc'],
+        ['Sun Hand & Shadow', 'Casts day/night terminator']
+      ],
+      guideCards: [
+        ['✦ Polaris (North Pole Hub)', 'The North Star sits at the exact geographic center (90°N). The entire celestial dome, constellations, and clock hands rotate around this fixed axis.'],
+        ['☀ Sun Hand & Tropics', 'The Sun hand completes one rotation per 24 hours. The golden Sun slides radially between the Tropic of Cancer (summer) and Tropic of Capricorn (winter).'],
+        ['☾ Moon Hand & Phase', 'The Moon moves slightly slower than the Sun (29.53-day synodic month). Its two-tone sphere displays the live lunar phase.'],
+        ['♈ Eccentric Zodiac Ring', 'Inspired by Prague’s Orloj (1410), the off-center Zodiac ring rotates in sidereal time (23h 56m 4s), slightly faster than the Sun.'],
+        ['★ Constellations & Star Dome', 'Famous constellations (Ursa Major, Ursa Minor, Cassiopeia, Orion, Cygnus) and navigation stars rotate around Polaris with sidereal time.'],
+        ['🗺 Azimuthal Projection & Shadow', 'Projects the world as a circular disc with Antarctica forming the outer ice rim, with a real-time day/night terminator shadow.'],
+        ['☿ 7 Classical Planets & Dragon Hand', 'Displays the ancient wandering stars (Mercury–Saturn) and the medieval Dragon Hand (lunar nodes) marking eclipse alignments.'],
+        ['⌛ Babylonian & Old Bohemian Hours', 'Ancient unequal hours divide daylight into 12 curved arcs. Old Bohemian time (1–24) begins each new day at sunset.']
+      ]
+    },
+    de: {
+      title: 'Orloj Terra — Flache Erde & Prager Astronomische Uhr',
+      subtitle: 'Azimutale Flache Erde & Astronomische Uhr',
+      telDec: 'Sonnendeklination', telZodiac: 'Tierkreis', telMoon: 'Mondphase',
+      btnGuide: 'ℹ Erklärung', layersTitle: '⚙ Ebenen & Uhrwerk',
+      lOrloj: 'Orloj-Zifferblatt & Zeiger', lZodiac: 'Tierkreisring', lStars: 'Sternbilder & Sterne',
+      lTerm: 'Tag/Nacht-Schatten', lGrid: 'Gradnetz', lTz: 'Zeitzonen (UTC)',
+      lClouds: 'Wolken & Atmosphäre', lCities: 'Städte & Marker', lAnnot: 'Karten-Erklärungen',
+      histSection: 'Historische Orloj-Ebenen', lPlanets: '7 Klassische Planeten',
+      lDragon: 'Drachenzeiger (Finsternisse)', lBabylon: 'Babylonische Stunden',
+      lBohemian: 'Altböhmische Zeit', lLatin: 'Lateinische Zonen',
+      lWinds: 'Windrose & Portolan', lAncient: 'Antike Stätten',
+      play: '▶ Start', pause: '⏸ Pause', spHour: '1 Std/s', spDay: '1 Tag/s',
+      slHour: 'Tageszeit (UTC)', slDay: 'Tag des Jahres (Jahreszeit)', dayPrefix: 'Tag',
+      sSpring: '🌸 Frühlingsanfang', sSummer: '☀ Sommersonnenwende', sAutumn: '🍂 Herbstanfang', sWinter: '❄ Wintersonnenwende',
+      hint1: 'Ziehen: Schwenken · Scrollen: Zoomen · Rechtsklick/Shift: Drehen',
+      hint2: 'Stadt anklicken für Sonnenzeit · Kompass zentriert auf Polaris',
+      mcDay: '☀ Tag', mcNight: '☾ Nacht', mcTime: 'Orts-Sonnenzeit', mcCoords: 'Koordinaten', mcDist: 'Entf. Polaris', mcAlt: 'Sonnenhöhe',
+      guideTitle: '✦ Erklärungen — Orloj & Flache Erde',
+      months: ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],
+      zodiac: ['Widder','Stier','Zwillinge','Krebs','Löwe','Jungfrau','Waage','Skorpion','Schütze','Steinbock','Wassermann','Fische'],
+      ann: [
+        ['Polaris (Nordpol)', 'Feste Drehachse im Zentrum'],
+        ['Wendekreis des Krebses', 'Innere Sonnenbahn (Sommer)'],
+        ['Wendekreis des Steinbocks', 'Äußere Sonnenbahn (Winter)'],
+        ['Antarktis-Eisrand', 'Äußerer Rand der Scheibe'],
+        ['Sonnenzeiger & Schatten', 'Erzeugt Tag/Nacht-Grenze']
+      ],
+      guideCards: [
+        ['✦ Polaris (Nordpol-Nabe)', 'Der Polarstern liegt im exakten Mittelpunkt (90°N). Sternbilder und Uhrzeiger drehen sich um diese feste Achse.'],
+        ['☀ Sonnenzeiger & Wendekreise', 'Der Sonnenzeiger dreht sich in 24 Stunden einmal herum und gleitet je nach Jahreszeit zwischen Krebs- und Steinbock-Wendekreis.'],
+        ['☾ Mondzeiger & Mondphase', 'Der Mond bewegt sich etwas langsamer als die Sonne (29,53 Tage) und zeigt die aktuelle Mondphase.'],
+        ['♈ Exzentrischer Tierkreisring', 'Wie bei der Prager Orloj (1410) rotiert der versetzte Tierkreisring im Sterntag (23h 56m 4s).'],
+        ['★ Sternbilder & Sternenhimmel', 'Bekannte Sternbilder (Großer Wagen, Kassiopeia, Orion, Schwan) drehen sich mit der Sternzeit um Polaris.'],
+        ['🗺 Azimutale Projektion', 'Zeigt die Welt als runde Scheibe mit der Antarktis als Eisrand und dynamischem Tag/Nacht-Schatten.'],
+        ['☿ 7 Klassische Planeten & Drachenzeiger', 'Zeigt die antiken Wandelsterne (Merkur–Saturn) sowie die Mondknoten für Sonnen- und Mondfinsternisse.'],
+        ['⌛ Babylonische & Altböhmische Zeit', 'Ungleiche Stunden teilen den lichten Tag in 12 Bögen. Altböhmische Zeit (1–24) beginnt bei Sonnenuntergang.']
+      ]
+    },
+    es: {
+      title: 'Orloj Terra — Tierra Plana y Reloj Astronómico de Praga',
+      subtitle: 'Tierra Plana Azimutal y Reloj Astronómico',
+      telDec: 'Declinación Solar', telZodiac: 'Zodíaco', telMoon: 'Fase Lunar',
+      btnGuide: 'ℹ Guía', layersTitle: '⚙ Capas y Mecanismo',
+      lOrloj: 'Esfera y Manecillas Orloj', lZodiac: 'Anillo Zodiacal', lStars: 'Constelaciones y Estrellas',
+      lTerm: 'Sombra Día/Noche', lGrid: 'Cuadrícula Lat/Lon', lTz: 'Zonas Horarias (UTC)',
+      lClouds: 'Nubes y Atmósfera', lCities: 'Ciudades y Marcadores', lAnnot: 'Explicaciones en Mapa',
+      histSection: 'Capas Históricas Orloj', lPlanets: '7 Planetas Clásicos',
+      lDragon: 'Manecilla Dragón (Eclipses)', lBabylon: 'Horas Babilónicas',
+      lBohemian: 'Hora Bohemia Antigua', lLatin: 'Zonas Latinas (Ortus)',
+      lWinds: 'Rosa de los Vientos', lAncient: 'Sitios Antiguos',
+      play: '▶ Iniciar', pause: '⏸ Pausa', spHour: '1 h/s', spDay: '1 día/s',
+      slHour: 'Hora del día (UTC)', slDay: 'Día del año (Estación)', dayPrefix: 'Día',
+      sSpring: '🌸 Equinoccio Prim.', sSummer: '☀ Solsticio Verano', sAutumn: '🍂 Equinoccio Otoño', sWinter: '❄ Solsticio Invierno',
+      hint1: 'Arrastrar: Mover · Rueda: Zoom · Clic der./Shift: Rotar',
+      hint2: 'Clic en ciudad para hora solar · Brújula centra en Polaris',
+      mcDay: '☀ Día', mcNight: '☾ Noche', mcTime: 'Hora Solar Local', mcCoords: 'Coordenadas', mcDist: 'Dist. Polaris', mcAlt: 'Altura Solar',
+      guideTitle: '✦ Guía — Orloj y Tierra Plana',
+      months: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],
+      zodiac: ['Aries','Tauro','Géminis','Cáncer','Leo','Virgo','Libra','Escorpio','Sagitario','Capricornio','Acuario','Piscis'],
+      ann: [
+        ['Polaris (Polo Norte)', 'Eje fijo de rotación central'],
+        ['Trópico de Cáncer', 'Órbita solar interior (verano)'],
+        ['Trópico de Capricornio', 'Órbita solar exterior (invierno)'],
+        ['Borde de Hielo Antártico', 'Borde exterior del disco'],
+        ['Sol y Sombra', 'Crea el terminador día/noche']
+      ],
+      guideCards: [
+        ['✦ Polaris (Polo Norte)', 'La Estrella Polar ocupa el centro exacto (90°N). Todo el cielo y las manecillas giran en torno a este eje fijo.'],
+        ['☀ Manecilla Solar y Trópicos', 'Completa una vuelta cada 24 horas y se desliza entre el Trópico de Cáncer (verano) y Capricornio (invierno).'],
+        ['☾ Manecilla Lunar y Fase', 'La Luna gira más lento que el Sol (mes sinódico de 29,53 días) mostrando su fase en tiempo real.'],
+        ['♈ Anillo Zodiacal Excéntrico', 'Como en el Orloj de Praga (1410), el anillo excéntrico gira en día sidéreo (23h 56m 4s).'],
+        ['★ Constelaciones y Estrellas', 'Constelaciones clásicas (Osa Mayor, Casiopea, Orión, Cisne) giran alrededor de Polaris.'],
+        ['🗺 Proyección Azimutal y Sombra', 'Muestra el mundo en un disco con la Antártida en el borde y sombra día/noche en tiempo real.'],
+        ['☿ 7 Planetas Clásicos y Dragón', 'Incluye los planetas visibles de la antigüedad y los nodos lunares (eclipses).'],
+        ['⌛ Horas Babilónicas y Bohemias', 'Las horas desiguales dividen la luz del día en 12 arcos; la hora bohemia comienza al atardecer.']
+      ]
+    },
+    fr: {
+      title: 'Orloj Terra — Terre Plate & Horloge Astronomique de Prague',
+      subtitle: 'Terre Plate Azimutale & Horloge Astronomique',
+      telDec: 'Déclinaison Solaire', telZodiac: 'Zodiaque', telMoon: 'Phase Lunaire',
+      btnGuide: 'ℹ Guide', layersTitle: '⚙ Calques & Mécanisme',
+      lOrloj: 'Cadran & Aiguilles Orloj', lZodiac: 'Anneau Zodiacal', lStars: 'Constellations & Étoiles',
+      lTerm: 'Ombre Jour/Nuit', lGrid: 'Grille Lat/Lon', lTz: 'Fuseaux Horaires (UTC)',
+      lClouds: 'Nuages & Atmosphère', lCities: 'Villes & Repères', lAnnot: 'Explications sur Carte',
+      histSection: 'Calques Historiques Orloj', lPlanets: '7 Planètes Classiques',
+      lDragon: 'Aiguille Dragon (Éclipses)', lBabylon: 'Heures Babyloniennes',
+      lBohemian: 'Heure Bohémienne', lLatin: 'Zones Latines (Ortus)',
+      lWinds: 'Rose des Vents', lAncient: 'Sites Antiques',
+      play: '▶ Lecture', pause: '⏸ Pause', spHour: '1 h/s', spDay: '1 j/s',
+      slHour: 'Heure du jour (UTC)', slDay: 'Jour de l’année (Saison)', dayPrefix: 'Jour',
+      sSpring: '🌸 Équinoxe Print.', sSummer: '☀ Solstice Été', sAutumn: '🍂 Équinoxe Aut.', sWinter: '❄ Solstice Hiver',
+      hint1: 'Glisser : Déplacer · Molette : Zoom · Clic droit/Shift : Pivoter',
+      hint2: 'Cliquer une ville pour l’heure solaire · Boussole centre sur Polaris',
+      mcDay: '☀ Jour', mcNight: '☾ Nuit', mcTime: 'Heure Solaire', mcCoords: 'Coordonnées', mcDist: 'Dist. Polaris', mcAlt: 'Hauteur Soleil',
+      guideTitle: '✦ Guide — Orloj & Terre Plate',
+      months: ['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'],
+      zodiac: ['Bélier','Taureau','Gémeaux','Cancer','Lion','Vierge','Balance','Scorpion','Sagittaire','Capricorne','Verseau','Poissons'],
+      ann: [
+        ['Polaris (Pôle Nord)', 'Axe fixe de rotation au centre'],
+        ['Tropique du Cancer', 'Trajectoire solaire d’été'],
+        ['Tropique du Capricorne', 'Trajectoire solaire d’hiver'],
+        ['Anneau de Glace Antarctique', 'Bord extérieur du disque'],
+        ['Soleil & Ombre', 'Crée le terminateur jour/nuit']
+      ],
+      guideCards: [
+        ['✦ Polaris (Pôle Nord)', 'L’étoile Polaire est au centre exact (90°N). Toute la voûte céleste et les aiguilles tournent autour d’elle.'],
+        ['☀ Aiguille Solaire & Tropiques', 'Effectue un tour en 24h et glisse radialement entre le Tropique du Cancer (été) et du Capricorne (hiver).'],
+        ['☾ Aiguille Lunaire & Phase', 'La Lune tourne légèrement moins vite que le Soleil (29,53 jours) et indique sa phase actuelle.'],
+        ['♈ Anneau Zodiacal Excentré', 'Inspiré de l’Orloj de Prague (1410), il tourne au rythme du jour sidéral (23h 56m 4s).'],
+        ['★ Constellations & Étoiles', 'Les constellations majeures (Grande Ourse, Cassiopée, Orion, Cygne) tournent autour de Polaris.'],
+        ['🗺 Projection Azimutale', 'Disque centré sur le Pôle Nord avec l’Antarctique en bordure et ombre jour/nuit en temps réel.'],
+        ['☿ 7 Planètes & Aiguille Dragon', 'Affiche les planètes classiques et les nœuds lunaires (éclipses).'],
+        ['⌛ Heures Babyloniennes & Bohémiennes', 'Les heures inégales divisent le jour en 12 arcs ; l’heure bohémienne commence au coucher du soleil.']
+      ]
+    },
+    cs: {
+      title: 'Orloj Terra — Plochá Země & Pražský Astronomický Orloj',
+      subtitle: 'Azimutální Plochá Země & Pražský Orloj',
+      telDec: 'Deklinace Slunce', telZodiac: 'Zvěrokruh', telMoon: 'Fáze Měsíce',
+      btnGuide: 'ℹ Vysvětlení', layersTitle: '⚙ Vrstvy & Strojek',
+      lOrloj: 'Ciferník a ručičky Orloje', lZodiac: 'Zvěrokruhový prstenec', lStars: 'Souhvězdí a hvězdy',
+      lTerm: 'Stín dne a noci', lGrid: 'Zeměpisná síť', lTz: 'Časová pásma (UTC)',
+      lClouds: 'Oblaka a atmosféra', lCities: 'Města a body', lAnnot: 'Popisky na mapě',
+      histSection: 'Historické vrstvy Orloje', lPlanets: '7 klasických planet',
+      lDragon: 'Dračí ručička (Zatmění)', lBabylon: 'Babylonské hodiny',
+      lBohemian: 'Staročeský čas', lLatin: 'Latinské zóny (Ortus)',
+      lWinds: 'Větrná růžice & portolán', lAncient: 'Starověká místa',
+      play: '▶ Přehrát', pause: '⏸ Pauza', spHour: '1 hod/s', spDay: '1 den/s',
+      slHour: 'Denní doba (UTC)', slDay: 'Den v roce (Roční období)', dayPrefix: 'Den',
+      sSpring: '🌸 Jarní rovnod.', sSummer: '☀ Letní slunovrat', sAutumn: '🍂 Podzimní rovn.', sWinter: '❄ Zimní slunovrat',
+      hint1: 'Tažení: Posun · Kolečko: Zoom · Pravé tlačítko/Shift: Otočení',
+      hint2: 'Klikněte na město pro sluneční čas · Kompas vycentruje Polárku',
+      mcDay: '☀ Den', mcNight: '☾ Noc', mcTime: 'Místní slun. čas', mcCoords: 'Souřadnice', mcDist: 'Vzdál. Polárka', mcAlt: 'Výška Slunce',
+      guideTitle: '✦ Vysvětlení — Pražský Orloj & Mapa',
+      months: ['led','úno','bře','dub','kvě','čvn','čvc','srp','zář','říj','lis','pro'],
+      zodiac: ['Beran','Býk','Blíženci','Rak','Lev','Panna','Váhy','Štír','Střelec','Kozoroh','Vodnář','Ryby'],
+      ann: [
+        ['Polárka (Severní pól)', 'Pevná osa otáčení ve středu'],
+        ['Obratník Raka', 'Vnitřní dráha Slunce (léto)'],
+        ['Obratník Kozoroha', 'Vnější dráha Slunce (zima)'],
+        ['Antarktický ledový okraj', 'Vnější okraj disku'],
+        ['Slunce a stín', 'Vytváří hranici dne a noci']
+      ],
+      guideCards: [
+        ['✦ Polárka (Severní pól)', 'Polárka leží v přesném středu (90°S). Celá hvězdná obloha i ručičky orloje se otáčejí kolem této pevné osy.'],
+        ['☀ Sluneční ručička a obratníky', 'Slunce oběhne ciferník za 24 hodin a podle ročního období se posouvá mezi obratníkem Raka a Kozoroha.'],
+        ['☾ Měsíční ručička a fáze', 'Měsíc se pohybuje o něco pomaleji než Slunce (29,53 dne) a ukazuje aktuální měsíční fázi.'],
+        ['♈ Excentrický zvěrokruh', 'Stejně jako na Pražském orloji (1410) se excentrický prstenec otáčí v hvězdném dni (23h 56m 4s).'],
+        ['★ Souhvězdí a hvězdy', 'Známá souhvězdí (Velký vůz, Kasiopeja, Orion, Labuť) se otáčejí kolem Polárky.'],
+        ['🗺 Azimutální projekce', 'Zobrazuje svět jako kruhový disk s Antarktidou po obvodu a dynamickým stínem dne a noci.'],
+        ['☿ 7 klasických planet a Dračí ručička', 'Zobrazuje starověké planety a měsíční uzly (Caput & Cauda Draconis) pro zatmění.'],
+        ['⌛ Babylonský a Staročeský čas', 'Nerovné hodiny dělí denní světlo na 12 oblouků; staročeský čas (1–24) začíná západem Slunce.']
+      ]
+    }
+  };
+
+  let currentLang = localStorage.getItem('orloj_lang') || 'sv';
+  if (!I18N[currentLang]) currentLang = 'sv';
+  function t() { return I18N[currentLang]; }
+
+  // --- Constellations & Bright Navigation Stars (RA in hours, Dec in degrees) ---
+  const CONSTELLATIONS = [
+    {
+      name: 'Lilla Björnen',
+      stars: [
+        [2.53, 89.26, 'Polaris'], [17.54, 86.59], [16.77, 82.04],
+        [15.73, 77.79], [14.85, 74.16], [15.35, 71.83], [16.29, 75.76]
+      ],
+      lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]
+    },
+    {
+      name: 'Karlavagnen',
+      stars: [
+        [11.06, 61.75, 'Dubhe'], [11.03, 56.38], [11.90, 53.69],
+        [12.26, 57.03], [12.90, 55.96], [13.40, 54.93], [13.79, 49.31]
+      ],
+      lines: [[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]]
+    },
+    {
+      name: 'Cassiopeia',
+      stars: [
+        [0.15, 59.15], [0.68, 56.54], [0.95, 60.72], [1.43, 60.24], [1.91, 63.67]
+      ],
+      lines: [[0,1],[1,2],[2,3],[3,4]]
+    },
+    {
+      name: 'Svanen',
+      stars: [
+        [20.69, 45.28, 'Deneb'], [20.37, 40.26], [19.51, 27.96],
+        [19.75, 45.13], [20.77, 33.97]
+      ],
+      lines: [[0,1],[1,2],[3,1],[1,4]]
+    },
+    {
+      name: 'Orion',
+      stars: [
+        [5.92, 7.41, 'Betelgeuse'], [5.42, 6.35], [5.53, -0.30],
+        [5.60, -1.20], [5.68, -1.94], [5.24, -8.20, 'Rigel'], [5.80, -9.67]
+      ],
+      lines: [[0,1],[0,4],[1,2],[2,3],[3,4],[2,5],[4,6],[5,6]]
+    }
+  ];
+
+  const BRIGHT_STARS = [
+    { name: 'Sirius', ra: 6.75, dec: -16.72, color: '#cfe8ff' },
+    { name: 'Vega', ra: 18.62, dec: 38.78, color: '#dceeff' },
+    { name: 'Capella', ra: 5.28, dec: 46.00, color: '#fff1c1' },
+    { name: 'Arcturus', ra: 14.26, dec: 19.18, color: '#ffd99e' },
+    { name: 'Altair', ra: 19.85, dec: 8.87, color: '#e6f2ff' },
+    { name: 'Aldebaran', ra: 4.60, dec: 16.51, color: '#ffcca0' }
+  ];
+
+  // --- 5 Classical Wandering Planets (+ Sun & Moon = 7 Classical Planets) ---
+  const CLASSICAL_PLANETS = [
+    { name: 'Merkurius', sym: '☿', periodDays: 87.97,  phase0: 42,  color: '#c9c4b8' },
+    { name: 'Venus',     sym: '♀', periodDays: 224.70, phase0: 135, color: '#fff0c8' },
+    { name: 'Mars',      sym: '♂', periodDays: 686.98, phase0: 210, color: '#ff8a65' },
+    { name: 'Jupiter',   sym: '♃', periodDays: 4332.6, phase0: 305, color: '#f3d19c' },
+    { name: 'Saturnus',  sym: '♄', periodDays: 10759,  phase0: 15,  color: '#d8be85' }
+  ];
+
+  // --- Ancient Astronomical Sites ---
+  const ANCIENT_SITES = [
+    { name: 'Gizapyramiderna', sub: 'Egypten · Orient. mot Orion & nord-syd', lat: 29.979, lon: 31.134, ancient: true },
+    { name: 'Stonehenge', sub: 'England · Solståndsmonument (~2500 f.Kr.)', lat: 51.179, lon: -1.826, ancient: true },
+    { name: 'Babylon', sub: 'Mesopotamien · Zodiakens & timmarnas ursprung', lat: 32.536, lon: 44.421, ancient: true },
+    { name: 'Alexandria', sub: 'Egypten · Ptolemaios & Eratosthenes', lat: 31.200, lon: 29.919, ancient: true },
+    { name: 'Gamla Uppsala', sub: 'Sverige · Nordisk kult- & kalenderplats', lat: 59.898, lon: 17.634, ancient: true },
+    { name: 'Machu Picchu', sub: 'Peru · Intihuatana (Solstenen)', lat: -13.163, lon: -72.545, ancient: true },
+    { name: 'Chichén Itzá', sub: 'Mexiko · El Castillo (Dagjämningsormen)', lat: 20.684, lon: -88.568, ancient: true },
+    { name: 'Angkor Wat', sub: 'Kambodja · Vårdagjämningsaxel', lat: 13.412, lon: 103.867, ancient: true }
+  ];
+
+  // --- State ---
+  const state = {
+    // Camera
+    x: 0, y: 0, targetX: 0, targetY: 0,
+    zoom: 1, targetZoom: 1,
+    rot: 0, targetRot: 0,
+    tilt3D: false,
+    tiltFactor: 0, // 0 = pure 2D, 1 = 3D tilted perspective
+
+    // Time
+    live: true,
+    playing: false,
+    speed: 3600, // sim seconds per real second
+    simTime: new Date(),
+
+    // Layers
+    layers: {
+      orloj: true,
+      zodiac: true,
+      stars: true,
+      terminator: true,
+      grid: true,
+      timezones: false,
+      clouds: true,
+      cities: true,
+      annotations: false,
+      planets: false,
+      dragon: false,
+      babylon: false,
+      bohemian: false,
+      latin: false,
+      winds: false,
+      ancient: false
+    },
+
+    // Interaction
+    hoveredCity: null,
+    pinnedCity: null,
+    pointerX: 0,
+    pointerY: 0
+  };
+
+  // --- Starfield, Shooting Stars & Procedural Clouds ---
+  const stars = Array.from({ length: 420 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: Math.random() * 1.65 + 0.25,
+    a: Math.random() * 0.75 + 0.2,
+    twinkle: Math.random() * Math.PI * 2,
+    speed: Math.random() * 1.6 + 0.35,
+    tint: Math.random() > 0.82 ? 'gold' : (Math.random() > 0.7 ? 'blue' : 'white')
+  }));
+
+  let shootingStar = null;
+  function maybeSpawnShootingStar() {
+    if (!shootingStar && Math.random() < 0.004) {
+      shootingStar = {
+        x: Math.random() * 0.8 + 0.1,
+        y: Math.random() * 0.5 + 0.05,
+        vx: (Math.random() * 0.35 + 0.25) * (Math.random() > 0.5 ? 1 : -1),
+        vy: Math.random() * 0.22 + 0.12,
+        life: 0,
+        maxLife: 0.75 + Math.random() * 0.45
+      };
+    }
+  }
+
+  const cloudWisps = Array.from({ length: 42 }, (_, i) => ({
+    angle: (i / 42) * Math.PI * 2 + Math.random() * 0.5,
+    radius: 0.14 + Math.random() * 0.74,
+    arc: 0.18 + Math.random() * 0.42,
+    width: 0.025 + Math.random() * 0.055,
+    speed: (Math.random() * 0.004 + 0.0015) * (Math.random() > 0.5 ? 1 : -1),
+    alpha: 0.045 + Math.random() * 0.065
+  }));
+
+  // --- Offscreen Terminator Canvas (for smooth day/night shadow) ---
+  const termCanvas = document.createElement('canvas');
+  termCanvas.width = 256;
+  termCanvas.height = 256;
+  const termCtx = termCanvas.getContext('2d');
+  let lastTermKey = '';
+
+  // --- Coordinate Helpers ---
+  // Azimuthal Equidistant centered on North Pole (90°N).
+  // Prime Meridian (0°) points down (+Y, 6 o'clock), East goes counter-clockwise.
+  function latLonToDisc(lat, lon, R) {
+    const r = R * (90 - lat) / 180;
+    const theta = (90 - lon) * Math.PI / 180;
+    return {
+      x: r * Math.cos(theta),
+      y: r * Math.sin(theta),
+      r,
+      theta
+    };
+  }
+
+  // --- Astronomy Calculations ---
+  function getAstro(date) {
+    const startOfYear = new Date(Date.UTC(date.getUTCFullYear(), 0, 0));
+    const diffMs = date.getTime() - startOfYear.getTime();
+    const dayOfYear = diffMs / 86400000; // 1..366
+    const utcHours = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+
+    // Solar declination (-23.44° to +23.44°)
+    const decl = 23.44 * Math.sin((2 * Math.PI / 365.2422) * (dayOfYear - 80.5));
+    // Subsolar longitude: 0° at 12:00 UTC, moves westward (-15°/hr)
+    let sunLon = (12 - utcHours) * 15;
+    sunLon = ((sunLon + 540) % 360) - 180;
+
+    // Lunar synodic cycle (~29.530588 days from known New Moon: 2000-01-06 18:14 UTC)
+    const synodicMonth = 29.53058867;
+    const refNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const daysSinceRef = (date.getTime() - refNewMoon) / 86400000;
+    const moonPhase = ((daysSinceRef % synodicMonth) + synodicMonth) % synodicMonth / synodicMonth; // 0=New, 0.5=Full
+    // Moon lags behind the Sun by moonPhase * 360° eastward
+    let moonLon = sunLon + moonPhase * 360;
+    moonLon = ((moonLon + 540) % 360) - 180;
+    // Moon declination oscillates slightly faster (~27.32d)
+    const moonDecl = 23.44 * Math.sin((2 * Math.PI / 27.32166) * daysSinceRef);
+
+    // Sidereal angle (Zodiac ring rotates ~1 extra revolution per year, i.e. slightly faster than solar day)
+    const siderealHours = (utcHours * 1.0027379 + (dayOfYear - 80.5) * 0.0657098) % 24;
+    const siderealAngle = (siderealHours / 24) * Math.PI * 2;
+
+    // Sun's current Zodiac sign (approx 0° Aries on Mar 21 = day 80)
+    const eclipticLon = (((dayOfYear - 80) / 365.2422) * 360 + 360) % 360;
+    const zodiacIndex = Math.floor(eclipticLon / 30) % 12;
+
+    return {
+      dayOfYear,
+      utcHours,
+      decl,
+      sunLon,
+      moonPhase,
+      moonLon,
+      moonDecl,
+      siderealAngle,
+      eclipticLon,
+      zodiacIndex
+    };
+  }
+
+  function solarAltitudeDeg(lat, lon, decl, sunLon) {
+    const phi = lat * Math.PI / 180;
+    const d = decl * Math.PI / 180;
+    const h = (lon - sunLon) * Math.PI / 180;
+    const sinAlt = Math.sin(phi) * Math.sin(d) + Math.cos(phi) * Math.cos(d) * Math.cos(h);
+    return Math.asin(Math.max(-1, Math.min(1, sinAlt))) * 180 / Math.PI;
+  }
+
+  // Update cached 256x256 day/night terminator texture
+  function updateTerminatorTexture(decl, sunLon) {
+    const key = `${decl.toFixed(1)}_${sunLon.toFixed(1)}`;
+    if (key === lastTermKey) return;
+    lastTermKey = key;
+
+    const w = termCanvas.width;
+    const h = termCanvas.height;
+    const imgData = termCtx.createImageData(w, h);
+    const data = imgData.data;
+    const half = w / 2;
+    const dRad = decl * Math.PI / 180;
+    const sinD = Math.sin(dRad);
+    const cosD = Math.cos(dRad);
+    const sunLonRad = sunLon * Math.PI / 180;
+
+    for (let py = 0; py < h; py++) {
+      const dy = (py - half) / half;
+      for (let px = 0; px < w; px++) {
+        const dx = (px - half) / half;
+        const dist = Math.hypot(dx, dy);
+        const idx = (py * w + px) * 4;
+        if (dist > 1.0) {
+          data[idx + 3] = 0;
+          continue;
+        }
+        const latRad = (90 - dist * 180) * Math.PI / 180;
+        const theta = Math.atan2(dy, dx);
+        const lonRad = Math.PI / 2 - theta;
+        const sinAlt = Math.sin(latRad) * sinD + Math.cos(latRad) * cosD * Math.cos(lonRad - sunLonRad);
+
+        // Smooth twilight transition around sinAlt = 0
+        if (sinAlt < 0.14) {
+          const t = Math.max(0, Math.min(1, (0.14 - sinAlt) / 0.34));
+          // Twilight warm amber band right near terminator, deep indigo-black in night
+          const twilight = Math.exp(-Math.pow((sinAlt + 0.02) / 0.075, 2));
+          data[idx]     = Math.round(4 + twilight * 45);
+          data[idx + 1] = Math.round(8 + twilight * 18);
+          data[idx + 2] = Math.round(24 + twilight * 6);
+          data[idx + 3] = Math.round(t * 178);
+        } else {
+          data[idx + 3] = 0;
+        }
+      }
+    }
+    termCtx.putImageData(imgData, 0, 0);
+  }
+
+  // --- Canvas Resize ---
+  let W = 0, H = 0, DPR = 1, BASE_R = 260;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    BASE_R = Math.min(W, H) * 0.34;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // --- Screen <-> World Transform (supports 3D tilt compression on Y) ---
+  function getTiltScaleY() {
+    return 1 - state.tiltFactor * 0.36; // 1.0 in 2D, 0.64 in 3D tilted view
+  }
+
+  function worldToScreen(wx, wy) {
+    const cos = Math.cos(state.rot);
+    const sin = Math.sin(state.rot);
+    const rx = (wx * cos - wy * sin) * state.zoom;
+    const ry = (wx * sin + wy * cos) * state.zoom * getTiltScaleY();
+    return {
+      x: W * 0.5 + state.x + rx,
+      y: H * 0.5 + state.y + ry
+    };
+  }
+
+  // --- Drawing Helpers ---
+  function drawGear(cx, cy, outerR, innerR, teeth, rot, strokeColor, fillColor) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    const step = (Math.PI * 2) / teeth;
+    for (let i = 0; i < teeth; i++) {
+      const a0 = i * step;
+      const a1 = a0 + step * 0.25;
+      const a2 = a0 + step * 0.5;
+      const a3 = a0 + step * 0.75;
+      if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+      else ctx.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+      ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+      ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+      ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+    }
+    ctx.closePath();
+    if (fillColor) {
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+    }
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Spokes
+    const hubR = innerR * 0.82;
+    ctx.beginPath();
+    ctx.arc(0, 0, hubR, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let s = 0; s < 6; s++) {
+      const a = (s / 6) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (innerR * 0.22), Math.sin(a) * (innerR * 0.22));
+      ctx.lineTo(Math.cos(a) * hubR, Math.sin(a) * hubR);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawProceduralFallbackMap(R) {
+    // Rich satellite-like ocean + Antarctica ice rim fallback while external image loads
+    const ocean = ctx.createRadialGradient(0, 0, R * 0.02, 0, 0, R);
+    ocean.addColorStop(0, '#102845');
+    ocean.addColorStop(0.55, '#0b1d36');
+    ocean.addColorStop(0.84, '#0d2642');
+    ocean.addColorStop(0.92, '#c8dff0');
+    ocean.addColorStop(1, '#eef7ff');
+    ctx.fillStyle = ocean;
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stylized landmass silhouettes (fallback only)
+    ctx.fillStyle = 'rgba(46, 84, 58, 0.72)';
+    const blobs = [
+      { lat: 52, lon: 15, rx: 0.14, ry: 0.09 },  // Europe
+      { lat: 50, lon: 85, rx: 0.24, ry: 0.16 },  // Asia
+      { lat: 8, lon: 20, rx: 0.14, ry: 0.18 },   // Africa
+      { lat: 46, lon: -100, rx: 0.20, ry: 0.14 },// N America
+      { lat: -15, lon: -60, rx: 0.11, ry: 0.17 },// S America
+      { lat: -25, lon: 135, rx: 0.12, ry: 0.09 } // Australia
+    ];
+    for (const b of blobs) {
+      const p = latLonToDisc(b.lat, b.lon, R);
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, R * b.rx, R * b.ry, p.theta, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // --- Main Render Loop ---
+  let lastFrame = performance.now();
+  let screenCities = [];
+
+  function render(now) {
+    const dt = Math.min((now - lastFrame) / 1000, 0.1);
+    lastFrame = now;
+
+    // Smooth camera interpolation
+    const ease = 1 - Math.exp(-dt * 11);
+    state.x += (state.targetX - state.x) * ease;
+    state.y += (state.targetY - state.y) * ease;
+    state.zoom += (state.targetZoom - state.zoom) * ease;
+    state.rot += (state.targetRot - state.rot) * ease;
+    const targetTilt = state.tilt3D ? 1 : 0;
+    state.tiltFactor += (targetTilt - state.tiltFactor) * ease;
+
+    // Time progression
+    if (state.live) {
+      state.simTime = new Date();
+    } else if (state.playing) {
+      state.simTime = new Date(state.simTime.getTime() + dt * state.speed * 1000);
+    }
+
+    const astro = getAstro(state.simTime);
+    updateHUD(astro);
+
+    // Clear
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. Deep Starfield, Milky Way Glow & Shooting Stars
+    const tSec = now * 0.001;
+    // Subtle Milky Way diagonal cosmic band
+    ctx.save();
+    const mwGrad = ctx.createLinearGradient(0, H * 0.15, W, H * 0.85);
+    mwGrad.addColorStop(0, 'rgba(70, 110, 190, 0)');
+    mwGrad.addColorStop(0.5, 'rgba(95, 130, 215, 0.055)');
+    mwGrad.addColorStop(1, 'rgba(212, 175, 55, 0)');
+    ctx.fillStyle = mwGrad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    for (const s of stars) {
+      const alpha = s.a * (0.62 + 0.38 * Math.sin(tSec * s.speed + s.twinkle));
+      ctx.fillStyle = s.tint === 'gold'
+        ? `rgba(245, 215, 127, ${alpha.toFixed(3)})`
+        : s.tint === 'blue'
+          ? `rgba(155, 205, 255, ${alpha.toFixed(3)})`
+          : `rgba(235, 240, 255, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Occasional shooting star
+    maybeSpawnShootingStar();
+    if (shootingStar) {
+      shootingStar.life += dt;
+      const p = shootingStar.life / shootingStar.maxLife;
+      if (p >= 1) {
+        shootingStar = null;
+      } else {
+        const sx = (shootingStar.x + shootingStar.vx * shootingStar.life) * W;
+        const sy = (shootingStar.y + shootingStar.vy * shootingStar.life) * H;
+        const tailX = sx - shootingStar.vx * W * 0.12;
+        const tailY = sy - shootingStar.vy * H * 0.12;
+        const a = Math.sin(p * Math.PI) * 0.85;
+        const g = ctx.createLinearGradient(sx, sy, tailX, tailY);
+        g.addColorStop(0, `rgba(255, 248, 220, ${a.toFixed(3)})`);
+        g.addColorStop(1, 'rgba(140, 200, 255, 0)');
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+      }
+    }
+
+    // 2. Enter Disc Space (with Pan, Zoom, Rotation & 3D Tilt)
+    const R = BASE_R;
+    const tiltY = getTiltScaleY();
+
+    ctx.save();
+    ctx.translate(W * 0.5 + state.x, H * 0.5 + state.y);
+    ctx.scale(1, tiltY);
+    ctx.scale(state.zoom, state.zoom);
+    ctx.rotate(state.rot);
+
+    // 3D Disc Pedestal / Metallic Rim Thickness when tilted
+    if (state.tiltFactor > 0.02) {
+      const thickness = 18 * state.tiltFactor;
+      const rimGrad = ctx.createLinearGradient(-R * 1.24, 0, R * 1.24, 0);
+      rimGrad.addColorStop(0, '#2b1e08');
+      rimGrad.addColorStop(0.3, '#8b6914');
+      rimGrad.addColorStop(0.5, '#d4af37');
+      rimGrad.addColorStop(0.7, '#7a5a12');
+      rimGrad.addColorStop(1, '#1e1405');
+      ctx.fillStyle = rimGrad;
+      ctx.beginPath();
+      ctx.arc(0, thickness, R * 1.24, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Outer Atmospheric & Cosmic Halo
+    const outerHalo = ctx.createRadialGradient(0, 0, R * 0.92, 0, 0, R * 1.42);
+    outerHalo.addColorStop(0, 'rgba(92, 200, 255, 0.22)');
+    outerHalo.addColorStop(0.45, 'rgba(212, 175, 55, 0.11)');
+    outerHalo.addColorStop(1, 'rgba(4, 6, 13, 0)');
+    ctx.fillStyle = outerHalo;
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 1.42, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. Orloj Outer Brass Dial Rings (24h scale + Roman I-XII twice)
+    if (state.layers.orloj) {
+      drawOrlojOuterDial(R, astro);
+    }
+
+    // 3b. Old Bohemian / Italian Sunset Ring (1-24 starting at sunset)
+    if (state.layers.bohemian) {
+      drawBohemianRing(R, astro);
+    }
+
+    // 4. Flat Earth Disc (Clipped Circle)
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI * 2);
+    ctx.clip();
+
+    if (mapLoaded && mapImg) {
+      ctx.drawImage(mapImg, -R, -R, R * 2, R * 2);
+      // Subtle satellite contrast & deep-space vignette
+      const mapTint = ctx.createRadialGradient(0, 0, R * 0.72, 0, 0, R);
+      mapTint.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      mapTint.addColorStop(0.86, 'rgba(180, 225, 255, 0.08)');
+      mapTint.addColorStop(1, 'rgba(220, 242, 255, 0.28)'); // Antarctica ice rim highlight
+      ctx.fillStyle = mapTint;
+      ctx.fillRect(-R, -R, R * 2, R * 2);
+    } else {
+      drawProceduralFallbackMap(R);
+    }
+
+    // 5. Lat/Long Grid & Tropics
+    if (state.layers.grid) {
+      drawGraticule(R);
+    }
+
+    // 5b. UTC Timezone Wedges
+    if (state.layers.timezones) {
+      drawTimezones(R);
+    }
+
+    // 5c. Portolan Rhumb Lines & Classical Wind Rose
+    if (state.layers.winds) {
+      drawWindRose(R);
+    }
+
+    // 5d. Babylonian Unequal Hours (Orloj Curved Daylight Arcs)
+    if (state.layers.babylon) {
+      drawBabylonianHours(R, astro);
+    }
+
+    // 6. Subtle Drifting Clouds & Atmosphere Glow
+    if (state.layers.clouds) {
+      ctx.save();
+      for (const c of cloudWisps) {
+        const a = c.angle + tSec * c.speed;
+        ctx.strokeStyle = `rgba(235, 246, 255, ${c.alpha})`;
+        ctx.lineWidth = R * c.width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, R * c.radius, a, a + c.arc);
+        ctx.stroke();
+      }
+      const atmo = ctx.createRadialGradient(0, 0, R * 0.85, 0, 0, R);
+      atmo.addColorStop(0, 'rgba(92, 200, 255, 0)');
+      atmo.addColorStop(0.92, 'rgba(110, 210, 255, 0.14)');
+      atmo.addColorStop(1, 'rgba(210, 240, 255, 0.35)');
+      ctx.fillStyle = atmo;
+      ctx.fillRect(-R, -R, R * 2, R * 2);
+      ctx.restore();
+    }
+
+    // 7. Dynamic Day/Night Terminator Shadow
+    if (state.layers.terminator) {
+      updateTerminatorTexture(astro.decl, astro.sunLon);
+      ctx.drawImage(termCanvas, -R, -R, R * 2, R * 2);
+    }
+
+    ctx.restore(); // End Disc Clip
+
+    // Golden Inner Bezel around Earth Disc
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.75)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 8. Eccentric Zodiac Ring & Constellations
+    if (state.layers.zodiac) {
+      drawEccentricZodiacRing(R, astro);
+    }
+
+    // 8b. Rotating Celestial Constellations & Navigation Stars
+    if (state.layers.stars) {
+      drawConstellations(R, astro);
+    }
+
+    // 8c. Latin Twilight / Day / Night Zones (Ortus, Aurora, Crepusculum, Occasus)
+    if (state.layers.latin) {
+      drawLatinZones(R, astro);
+    }
+
+    // 8d. 7 Classical Wandering Planets (Mercury - Saturn)
+    if (state.layers.planets) {
+      drawClassicalPlanets(R, astro);
+    }
+
+    // 8e. Dragon Hand (Caput & Cauda Draconis — Lunar Nodes / Eclipses)
+    if (state.layers.dragon) {
+      drawDragonHand(R, astro);
+    }
+
+    // 9. Sun Hand & Moon Hand (Orloj Mechanics)
+    if (state.layers.orloj) {
+      drawMoonHand(R, astro);
+      drawSunHand(R, astro);
+    }
+
+    // 10. Polaris Hub (Center North Pole)
+    drawPolarisHub(R, tSec);
+
+    ctx.restore(); // Exit Disc Space
+
+    // 11. Interactive City & Ancient Site Markers (drawn in crisp screen space)
+    screenCities = [];
+    if (state.layers.cities) {
+      drawCityMarkers(R, astro, CITIES);
+    }
+    if (state.layers.ancient) {
+      drawCityMarkers(R, astro, ANCIENT_SITES);
+    }
+
+    // 11b. On-Map Educational Explanations / Annotations
+    if (state.layers.annotations) {
+      drawMapAnnotations(R, astro);
+    }
+
+    // Update Compass Needle Rotation
+    const needle = document.getElementById('compass-needle');
+    if (needle) {
+      needle.style.transform = `rotate(${(state.rot * 180 / Math.PI).toFixed(1)}deg)`;
+    }
+
+    // Update Pinned/Hovered Marker Card
+    updateMarkerCard(astro);
+
+    requestAnimationFrame(render);
+  }
+
+  // --- Orloj Outer Dial (Roman I-XII twice + 24h Scale) ---
+  function drawOrlojOuterDial(R, astro) {
+    const outerR = R * 1.23;
+    const midR = R * 1.115;
+
+    // Dark bronze-black dial ring background
+    const dialGrad = ctx.createRadialGradient(0, 0, R, 0, 0, outerR);
+    dialGrad.addColorStop(0, '#0d101c');
+    dialGrad.addColorStop(0.5, '#15120c');
+    dialGrad.addColorStop(0.92, '#241b0c');
+    dialGrad.addColorStop(1, '#574014');
+
+    ctx.fillStyle = dialGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+    ctx.arc(0, 0, R, 0, Math.PI * 2, true);
+    ctx.fill();
+
+    // Concentric brass rings
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.72)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.38)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, midR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 24 Hour Ticks, Roman Numerals (I-XII twice) & 24h Arabic Scale
+    // 12:00 UTC is at bottom (+π/2, Prime Meridian), 00:00 UTC at top (-π/2)
+    for (let h = 0; h < 24; h++) {
+      // At h=12 -> angle = +π/2 (bottom); h increases clockwise
+      const angle = ((h - 12) / 24) * Math.PI * 2 + Math.PI / 2;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+
+      // Major hour tick
+      ctx.strokeStyle = h % 6 === 0 ? 'rgba(245, 215, 127, 0.9)' : 'rgba(212, 175, 55, 0.45)';
+      ctx.lineWidth = h % 6 === 0 ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cos * R, sin * R);
+      ctx.lineTo(cos * outerR, sin * outerR);
+      ctx.stroke();
+
+      // 24-hour number (inner band)
+      ctx.save();
+      ctx.translate(cos * (R * 1.058), sin * (R * 1.058));
+      ctx.rotate(angle + Math.PI / 2);
+      ctx.fillStyle = 'rgba(212, 175, 55, 0.85)';
+      ctx.font = `500 ${Math.max(8, R * 0.036)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(h).padStart(2, '0'), 0, 0);
+      ctx.restore();
+
+      // Roman numeral I-XII twice (outer band, inspired by Prague Orloj)
+      const roman = ROMAN_12[h % 12];
+      ctx.save();
+      ctx.translate(cos * (R * 1.172), sin * (R * 1.172));
+      ctx.rotate(angle + Math.PI / 2);
+      ctx.fillStyle = h % 12 === 0 ? '#fff0b3' : '#e6c567';
+      ctx.font = `700 ${Math.max(10, R * 0.048)}px "Cinzel", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(roman, 0, 0);
+      ctx.restore();
+    }
+
+    // Fine 15-minute sub-ticks
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
+    ctx.lineWidth = 0.7;
+    for (let i = 0; i < 96; i++) {
+      if (i % 4 === 0) continue;
+      const a = (i / 96) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (outerR - R * 0.022), Math.sin(a) * (outerR - R * 0.022));
+      ctx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
+      ctx.stroke();
+    }
+  }
+
+  // --- Graticule (Lat/Long Rings & Tropics) ---
+  function drawGraticule(R) {
+    // Latitude circles
+    const lats = [
+      { lat: 66.56, color: 'rgba(130, 210, 255, 0.28)', dash: [4, 4] }, // Arctic Circle
+      { lat: 23.44, color: 'rgba(245, 215, 127, 0.48)', dash: [6, 4] }, // Tropic of Cancer
+      { lat: 0,     color: 'rgba(245, 215, 127, 0.65)', dash: [] },     // Equator
+      { lat: -23.44,color: 'rgba(245, 215, 127, 0.48)', dash: [6, 4] }, // Tropic of Capricorn
+      { lat: -66.56,color: 'rgba(160, 220, 255, 0.30)', dash: [4, 4] }  // Antarctic Circle
+    ];
+    for (const l of lats) {
+      const r = R * (90 - l.lat) / 180;
+      ctx.save();
+      ctx.strokeStyle = l.color;
+      ctx.lineWidth = l.lat === 0 ? 1.3 : 0.95;
+      ctx.setLineDash(l.dash);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Longitude meridians every 30°
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.16)';
+    ctx.lineWidth = 0.75;
+    for (let lon = 0; lon < 360; lon += 30) {
+      const a = (90 - lon) * Math.PI / 180;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
+      ctx.stroke();
+    }
+  }
+
+  // --- Eccentric Zodiac Ring (Prague Orloj Signature Mechanism) ---
+  function drawEccentricZodiacRing(R, astro) {
+    // In Prague Orloj, the Zodiac ring is tangent to the Tropic of Cancer (inner)
+    // and Tropic of Capricorn (outer), rotating once per sidereal day!
+    const rCancer = R * (90 - 23.44) / 180;
+    const rCapricorn = R * (90 + 23.44) / 180;
+    const ringR = (rCancer + rCapricorn) / 2;
+    const eccOffset = (rCapricorn - rCancer) / 2;
+
+    ctx.save();
+    // Rotates clockwise once per sidereal day
+    ctx.rotate(astro.siderealAngle);
+    ctx.translate(0, eccOffset);
+
+    // Metallic golden band
+    const bandW = R * 0.072;
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.32)';
+    ctx.lineWidth = bandW;
+    ctx.beginPath();
+    ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inner & outer golden borders
+    ctx.strokeStyle = 'rgba(245, 215, 127, 0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, ringR + bandW / 2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, ringR - bandW / 2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 12 Zodiac segments & glyphs
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ctx.strokeStyle = 'rgba(245, 215, 127, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (ringR - bandW / 2), Math.sin(a) * (ringR - bandW / 2));
+      ctx.lineTo(Math.cos(a) * (ringR + bandW / 2), Math.sin(a) * (ringR + bandW / 2));
+      ctx.stroke();
+
+      const midA = a + Math.PI / 12;
+      ctx.save();
+      ctx.translate(Math.cos(midA) * ringR, Math.sin(midA) * ringR);
+      ctx.rotate(midA + Math.PI / 2);
+      ctx.fillStyle = '#fff0b8';
+      ctx.font = `600 ${Math.max(10, R * 0.048)}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ZODIAC[i].sym, 0, 0);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // --- Sun Hand & Golden Sun Emblem ---
+  function drawSunHand(R, astro) {
+    const pos = latLonToDisc(astro.decl, astro.sunLon, R);
+    const angle = pos.theta;
+    const tipR = R * 1.12;
+
+    ctx.save();
+    ctx.rotate(angle);
+
+    // Ornate golden brass pointer arm
+    ctx.strokeStyle = 'rgba(245, 215, 127, 0.92)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.14, 0);
+    ctx.lineTo(tipR, 0);
+    ctx.stroke();
+
+    // Decorative arrowhead at outer dial
+    ctx.fillStyle = '#f5d77f';
+    ctx.beginPath();
+    ctx.moveTo(tipR + 8, 0);
+    ctx.lineTo(tipR - 4, -4.5);
+    ctx.lineTo(tipR - 4, 4.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing Sun Emblem sliding radially between Tropics
+    const sunR = pos.r;
+    const glow = ctx.createRadialGradient(sunR, 0, 2, sunR, 0, R * 0.095);
+    glow.addColorStop(0, 'rgba(255, 245, 190, 1)');
+    glow.addColorStop(0.3, 'rgba(255, 200, 60, 0.72)');
+    glow.addColorStop(1, 'rgba(255, 165, 20, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(sunR, 0, R * 0.095, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sunburst rays
+    ctx.strokeStyle = '#ffe588';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 12; i++) {
+      const ra = (i / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(sunR + Math.cos(ra) * 7, Math.sin(ra) * 7);
+      ctx.lineTo(sunR + Math.cos(ra) * 13, Math.sin(ra) * 13);
+      ctx.stroke();
+    }
+
+    // Core golden sun disc
+    ctx.fillStyle = '#fff4c2';
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(sunR, 0, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // --- Moon Hand & Dynamic Phase Sphere ---
+  function drawMoonHand(R, astro) {
+    const pos = latLonToDisc(astro.moonDecl * 0.85, astro.moonLon, R);
+    const angle = pos.theta;
+    const moonR = pos.r;
+
+    ctx.save();
+    ctx.rotate(angle);
+
+    // Silver-bronze moon arm
+    ctx.strokeStyle = 'rgba(192, 208, 232, 0.65)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.09, 0);
+    ctx.lineTo(R * 1.04, 0);
+    ctx.stroke();
+
+    // Moon phase sphere (Orloj black/silver half-lit sphere)
+    const mr = 8.5;
+    ctx.save();
+    ctx.translate(moonR, 0);
+    // Dark side
+    ctx.fillStyle = '#151926';
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(0, 0, mr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Illuminated portion based on moonPhase (0=New, 0.5=Full)
+    const p = astro.moonPhase;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, mr - 0.8, 0, Math.PI * 2);
+    ctx.clip();
+
+    ctx.fillStyle = '#e8f0ff';
+    const waxing = p < 0.5;
+    const phaseCos = Math.cos(p * Math.PI * 2); // 1 at new, -1 at full
+    ctx.beginPath();
+    ctx.arc(0, 0, mr, waxing ? -Math.PI / 2 : Math.PI / 2, waxing ? Math.PI / 2 : -Math.PI / 2, false);
+    ctx.ellipse(0, 0, Math.abs(phaseCos) * mr, mr, 0, waxing ? Math.PI / 2 : -Math.PI / 2, waxing ? -Math.PI / 2 : Math.PI / 2, phaseCos > 0);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // --- Celestial Constellations & Bright Stars (Sidereal Dome) ---
+  function drawConstellations(R, astro) {
+    ctx.save();
+    ctx.rotate(astro.siderealAngle);
+
+    for (const c of CONSTELLATIONS) {
+      const pts = c.stars.map(([ra, dec, label]) => {
+        const lon = ra * 15;
+        const p = latLonToDisc(dec, lon, R);
+        return { x: p.x, y: p.y, label };
+      });
+
+      // Constellation connecting lines
+      ctx.strokeStyle = 'rgba(155, 208, 255, 0.34)';
+      ctx.lineWidth = 0.9;
+      ctx.setLineDash([3, 3]);
+      for (const [i, j] of c.lines) {
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[j].x, pts[j].y);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Constellation stars
+      let cx = 0, cy = 0;
+      for (const pt of pts) {
+        cx += pt.x;
+        cy += pt.y;
+        ctx.fillStyle = '#e8f4ff';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.label ? 2.5 : 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      cx /= pts.length;
+      cy /= pts.length;
+
+      // Constellation label
+      ctx.fillStyle = 'rgba(175, 218, 255, 0.62)';
+      ctx.font = `500 ${Math.max(8, R * 0.032)}px "Cinzel", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(c.name, cx, cy - 8);
+    }
+
+    // Named bright navigation stars
+    for (const st of BRIGHT_STARS) {
+      const p = latLonToDisc(st.dec, st.ra * 15, R);
+      ctx.fillStyle = st.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle 4-point star glint
+      ctx.strokeStyle = st.color;
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(p.x - 5.5, p.y); ctx.lineTo(p.x + 5.5, p.y);
+      ctx.moveTo(p.x, p.y - 5.5); ctx.lineTo(p.x, p.y + 5.5);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(235, 242, 255, 0.75)';
+      ctx.font = `400 ${Math.max(8, R * 0.028)}px "Inter", sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.fillText(st.name, p.x + 6, p.y + 3);
+    }
+
+    ctx.restore();
+  }
+
+  // --- UTC Timezone Wedges ---
+  function drawTimezones(R) {
+    ctx.save();
+    for (let tz = -11; tz <= 12; tz++) {
+      const lonCenter = tz * 15;
+      const a0 = (90 - (lonCenter - 7.5)) * Math.PI / 180;
+      const a1 = (90 - (lonCenter + 7.5)) * Math.PI / 180;
+
+      if (tz % 2 === 0) {
+        ctx.fillStyle = 'rgba(92, 200, 255, 0.055)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, R, a1, a0);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      const midA = (90 - lonCenter) * Math.PI / 180;
+      const lr = R * 0.86;
+      ctx.save();
+      ctx.translate(Math.cos(midA) * lr, Math.sin(midA) * lr);
+      ctx.rotate(midA + Math.PI / 2);
+      ctx.fillStyle = 'rgba(140, 215, 255, 0.72)';
+      ctx.font = `500 ${Math.max(7.5, R * 0.026)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tz === 0 ? 'UTC' : (tz > 0 ? `+${tz}` : `${tz}`), 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // --- On-Map Educational Callout Annotations ---
+  function drawMapAnnotations(R, astro) {
+    const sunPos = latLonToDisc(astro.decl, astro.sunLon, R);
+    const ann = t().ann;
+    const items = [
+      { wx: 0, wy: 0, dx: 52, dy: -42, title: ann[0][0], desc: ann[0][1] },
+      { wx: R * (90 - 23.44) / 180, wy: 0, dx: 48, dy: -26, title: ann[1][0], desc: ann[1][1] },
+      { wx: 0, wy: R * (90 + 23.44) / 180, dx: 64, dy: 24, title: ann[2][0], desc: ann[2][1] },
+      { wx: -R * 0.96, wy: 0, dx: -56, dy: -28, title: ann[3][0], desc: ann[3][1] },
+      { wx: sunPos.x, wy: sunPos.y, dx: 44, dy: 34, title: ann[4][0], desc: ann[4][1] }
+    ];
+
+    ctx.save();
+    for (const it of items) {
+      const s = worldToScreen(it.wx, it.wy);
+      const lx = Math.max(80, Math.min(W - 140, s.x + it.dx));
+      const ly = Math.max(70, Math.min(H - 120, s.y + it.dy));
+
+      // Leader line
+      ctx.strokeStyle = 'rgba(245, 215, 127, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(lx, ly);
+      ctx.stroke();
+
+      // Anchor dot
+      ctx.fillStyle = '#f5d77f';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Callout pill
+      ctx.font = '600 11px "Inter", sans-serif';
+      const w1 = ctx.measureText(it.title).width;
+      ctx.font = '400 10px "Inter", sans-serif';
+      const w2 = ctx.measureText(it.desc).width;
+      const bw = Math.max(w1, w2) + 16;
+      const bh = 34;
+
+      ctx.fillStyle = 'rgba(8, 12, 24, 0.86)';
+      ctx.strokeStyle = 'rgba(245, 215, 127, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(lx - 4, ly - 17, bw, bh, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f5d77f';
+      ctx.font = '600 11px "Inter", sans-serif';
+      ctx.fillText(it.title, lx + 4, ly - 3);
+      ctx.fillStyle = '#cfd6e8';
+      ctx.font = '400 10px "Inter", sans-serif';
+      ctx.fillText(it.desc, lx + 4, ly + 10);
+    }
+    ctx.restore();
+  }
+
+  // --- Old Bohemian / Italian Time Ring (1-24 starting at Sunset) ---
+  function drawBohemianRing(R, astro) {
+    const innerR = R * 1.245;
+    const outerR = R * 1.345;
+    // Sunset at Prime Meridian shifts with solar declination (~18:00 + decl*0.09h)
+    const sunsetHour = 18 + astro.decl * 0.085;
+    const sunsetAngle = ((sunsetHour - 12) / 24) * Math.PI * 2 + Math.PI / 2;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(18, 13, 8, 0.88)';
+    ctx.beginPath();
+    ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+    ctx.arc(0, 0, innerR, 0, Math.PI * 2, true);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    for (let h = 1; h <= 24; h++) {
+      const a = sunsetAngle + (h / 24) * Math.PI * 2;
+      const cos = Math.cos(a), sin = Math.sin(a);
+      ctx.strokeStyle = h === 24 ? 'rgba(255, 190, 90, 0.9)' : 'rgba(212, 175, 55, 0.35)';
+      ctx.lineWidth = h === 24 ? 1.8 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(cos * innerR, sin * innerR);
+      ctx.lineTo(cos * outerR, sin * outerR);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cos * ((innerR + outerR) * 0.5), sin * ((innerR + outerR) * 0.5));
+      ctx.rotate(a + Math.PI / 2);
+      ctx.fillStyle = h === 24 ? '#ffb85c' : '#d8b468';
+      ctx.font = `700 ${Math.max(8, R * 0.036)}px "Cinzel", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(h), 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // --- Babylonian Unequal Hours (Curved Golden Arcs across Daylight) ---
+  function drawBabylonianHours(R, astro) {
+    const rCancer = R * (90 - 23.44) / 180;
+    const rCapricorn = R * (90 + 23.44) / 180;
+    const sunTheta = (90 - astro.sunLon) * Math.PI / 180;
+
+    ctx.save();
+    ctx.rotate(sunTheta);
+    for (let i = 1; i <= 11; i++) {
+      // Spread 12 unequal daylight hours between sunrise (-π/2) and sunset (+π/2)
+      const frac = (i - 6) / 6; // -0.83 .. +0.83
+      const aInner = frac * (Math.PI * 0.58); // longer summer day near Cancer
+      const aOuter = frac * (Math.PI * 0.42); // shorter winter day near Capricorn
+
+      ctx.strokeStyle = 'rgba(245, 215, 127, 0.42)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(aInner) * rCancer, Math.sin(aInner) * rCancer);
+      const aMid = (aInner + aOuter) * 0.5;
+      const rMid = (rCancer + rCapricorn) * 0.5;
+      ctx.quadraticCurveTo(
+        Math.cos(aMid) * rMid * 1.03,
+        Math.sin(aMid) * rMid * 1.03,
+        Math.cos(aOuter) * rCapricorn,
+        Math.sin(aOuter) * rCapricorn
+      );
+      ctx.stroke();
+
+      // Hour number along equator
+      ctx.save();
+      ctx.translate(Math.cos(aMid) * rMid, Math.sin(aMid) * rMid);
+      ctx.rotate(aMid + Math.PI / 2);
+      ctx.fillStyle = 'rgba(255, 232, 155, 0.85)';
+      ctx.font = `600 ${Math.max(8, R * 0.032)}px "Cinzel", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(i), 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // --- Latin Astronomical Zones (Ortus, Aurora, Crepusculum, Occasus) ---
+  function drawLatinZones(R, astro) {
+    const sunTheta = (90 - astro.sunLon) * Math.PI / 180;
+    const labels = [
+      { a: 0, text: 'MERIDIES' },
+      { a: Math.PI, text: 'MEDIA NOX' },
+      { a: -Math.PI * 0.52, text: 'ORTUS' },
+      { a: -Math.PI * 0.65, text: 'AURORA' },
+      { a: Math.PI * 0.52, text: 'OCCASUS' },
+      { a: Math.PI * 0.65, text: 'CREPUSCULUM' }
+    ];
+    ctx.save();
+    ctx.rotate(sunTheta);
+    for (const lb of labels) {
+      const rr = R * 0.91;
+      ctx.save();
+      ctx.translate(Math.cos(lb.a) * rr, Math.sin(lb.a) * rr);
+      ctx.rotate(lb.a + Math.PI / 2);
+      ctx.fillStyle = 'rgba(245, 215, 127, 0.88)';
+      ctx.font = `700 ${Math.max(8, R * 0.032)}px "Cinzel", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lb.text, 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // --- Portolan Rhumb Lines & Classical Greco-Roman Wind Rose ---
+  function drawWindRose(R) {
+    ctx.save();
+    // 16 Portolan rhumb lines radiating from Polaris
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      ctx.strokeStyle = i % 4 === 0 ? 'rgba(245, 215, 127, 0.34)' : 'rgba(212, 175, 55, 0.14)';
+      ctx.lineWidth = i % 4 === 0 ? 1.2 : 0.7;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
+      ctx.stroke();
+    }
+    // 4 Classical Winds at outer compass points
+    const winds = [
+      { a: -Math.PI / 2, name: 'BOREAS (N)' },
+      { a: 0,            name: 'EURUS (Ö)' },
+      { a: Math.PI / 2,  name: 'NOTUS (S)' },
+      { a: Math.PI,      name: 'ZEPHYRUS (V)' }
+    ];
+    for (const w of winds) {
+      const rr = R * 0.77;
+      ctx.save();
+      ctx.translate(Math.cos(w.a) * rr, Math.sin(w.a) * rr);
+      ctx.rotate(w.a + Math.PI / 2);
+      ctx.fillStyle = 'rgba(245, 215, 127, 0.78)';
+      ctx.font = `700 ${Math.max(8, R * 0.03)}px "Cinzel", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(w.name, 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // --- 7 Classical Wandering Planets (Mercury - Saturn) ---
+  function drawClassicalPlanets(R, astro) {
+    const j2000 = Date.UTC(2000, 0, 1, 12, 0, 0);
+    const days = (state.simTime.getTime() - j2000) / 86400000;
+
+    ctx.save();
+    for (const pl of CLASSICAL_PLANETS) {
+      const eclLon = (pl.phase0 + (days / pl.periodDays) * 360) % 360;
+      const decl = 22.5 * Math.sin(eclLon * Math.PI / 180);
+      // Place relative to sidereal sky
+      const lon = astro.sunLon + (eclLon - astro.eclipticLon);
+      const p = latLonToDisc(decl, lon, R);
+
+      // Soft planetary aura
+      const glow = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, 12);
+      glow.addColorStop(0, pl.color);
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Core orb
+      ctx.fillStyle = pl.color;
+      ctx.strokeStyle = '#121520';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Symbol + Name
+      ctx.fillStyle = pl.color;
+      ctx.font = '600 11px serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`${pl.sym} ${pl.name}`, p.x + 7, p.y + 4);
+    }
+    ctx.restore();
+  }
+
+  // --- Dragon Hand (Caput & Cauda Draconis — Lunar Nodes / Eclipses) ---
+  function drawDragonHand(R, astro) {
+    // Lunar ascending node regresses once every 18.613 years (~6798.4 days)
+    const j2000 = Date.UTC(2000, 0, 1, 12, 0, 0);
+    const days = (state.simTime.getTime() - j2000) / 86400000;
+    const nodeLon = (125.04 - (days / 6798.38) * 360) % 360;
+    const angle = astro.siderealAngle - (nodeLon * Math.PI / 180);
+    const len = R * 0.72;
+
+    ctx.save();
+    ctx.rotate(angle);
+
+    // Crimson-gold dragon axis across Polaris
+    const grad = ctx.createLinearGradient(-len, 0, len, 0);
+    grad.addColorStop(0, 'rgba(180, 70, 70, 0.75)');
+    grad.addColorStop(0.5, 'rgba(212, 175, 55, 0.65)');
+    grad.addColorStop(1, 'rgba(235, 95, 75, 0.9)');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([7, 4]);
+    ctx.beginPath();
+    ctx.moveTo(-len, 0);
+    ctx.lineTo(len, 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Caput Draconis (Head ☊)
+    ctx.fillStyle = '#ff7b6b';
+    ctx.beginPath();
+    ctx.arc(len, 0, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff0e6';
+    ctx.font = '700 11px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('☊', len, 0);
+
+    // Cauda Draconis (Tail ☋)
+    ctx.fillStyle = '#b85a5a';
+    ctx.beginPath();
+    ctx.arc(-len, 0, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff0e6';
+    ctx.fillText('☋', -len, 0);
+
+    ctx.restore();
+  }
+
+  // --- Polaris Hub (Center Axis) ---
+  function drawPolarisHub(R, tSec) {
+    const pulse = 1 + 0.12 * Math.sin(tSec * 2.6);
+    const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, 22 * pulse);
+    glow.addColorStop(0, 'rgba(255, 250, 215, 1)');
+    glow.addColorStop(0.35, 'rgba(245, 215, 127, 0.65)');
+    glow.addColorStop(1, 'rgba(212, 175, 55, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 22 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4-point Polaris star
+    ctx.fillStyle = '#fff8dc';
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const rad = i % 2 === 0 ? 10 : 3.2;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // --- Interactive City & Ancient Site Markers ---
+  function drawCityMarkers(R, astro, list) {
+    for (const city of list) {
+      const d = latLonToDisc(city.lat, city.lon, R);
+      const s = worldToScreen(d.x, d.y);
+      screenCities.push({ city, sx: s.x, sy: s.y });
+
+      if (city.polaris) continue; // Polaris already has its own hub
+
+      const isHovered = state.hoveredCity === city || state.pinnedCity === city;
+      const alt = solarAltitudeDeg(city.lat, city.lon, astro.decl, astro.sunLon);
+      const isDay = alt > 0;
+
+      ctx.save();
+      if (city.ancient) {
+        // Golden pyramid/diamond marker for ancient astronomical sites
+        const sz = isHovered ? 6.5 : 5;
+        ctx.fillStyle = isHovered ? '#fff4c4' : '#f0b849';
+        ctx.strokeStyle = 'rgba(12, 10, 8, 0.92)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y - sz);
+        ctx.lineTo(s.x + sz, s.y + sz * 0.75);
+        ctx.lineTo(s.x - sz, s.y + sz * 0.75);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, isHovered ? 5.5 : (city.featured ? 4 : 3.2), 0, Math.PI * 2);
+        ctx.fillStyle = isHovered ? '#fff4c4' : (isDay ? '#f5d77f' : '#7ec8ff');
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(8, 11, 20, 0.9)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Label
+      ctx.font = `${isHovered || city.featured || city.ancient ? '600' : '400'} 11px "Inter", sans-serif`;
+      ctx.fillStyle = isHovered ? '#fff4c4' : (city.ancient ? '#f5d77f' : 'rgba(242, 237, 226, 0.88)');
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(city.name, s.x + 9, s.y + 3.5);
+      ctx.restore();
+    }
+  }
+
+  // --- HUD Telemetry & Sliders Sync ---
+  const elClock = document.getElementById('clock-digital');
+  const elDate = document.getElementById('date-display');
+  const elDec = document.getElementById('tel-dec');
+  const elZodiac = document.getElementById('tel-zodiac');
+  const elMoon = document.getElementById('tel-moon');
+  const elSliderHour = document.getElementById('slider-hour');
+  const elSliderDay = document.getElementById('slider-day');
+  const elLblHour = document.getElementById('lbl-hour');
+  const elLblDay = document.getElementById('lbl-day');
+
+  function updateHUD(astro) {
+    const d = state.simTime;
+    const hh = String(d.getUTCHours()).padStart(2, '0');
+    const mm = String(d.getUTCMinutes()).padStart(2, '0');
+    const ss = String(d.getUTCSeconds()).padStart(2, '0');
+    elClock.textContent = `${hh}:${mm}:${ss} UTC`;
+    const tr = t();
+    elDate.textContent = `${d.getUTCDate()} ${tr.months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+
+    elDec.textContent = `${astro.decl >= 0 ? '+' : ''}${astro.decl.toFixed(1)}°`;
+    const z = ZODIAC[astro.zodiacIndex];
+    elZodiac.textContent = `${z.sym} ${tr.zodiac[astro.zodiacIndex]}`;
+
+    const illum = Math.round((1 - Math.cos(astro.moonPhase * Math.PI * 2)) * 50);
+    const moonGlyph = illum < 6 ? '🌑' : illum < 44 ? (astro.moonPhase < 0.5 ? '🌒' : '🌘')
+                    : illum < 56 ? (astro.moonPhase < 0.5 ? '🌓' : '🌗')
+                    : illum < 94 ? (astro.moonPhase < 0.5 ? '🌔' : '🌖') : '🌕';
+    elMoon.textContent = `${moonGlyph} ${illum}%`;
+
+    const mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+    if (document.activeElement !== elSliderHour) elSliderHour.value = mins;
+    elLblHour.textContent = `${hh}:${mm}`;
+
+    const doy = Math.max(1, Math.min(365, Math.floor(astro.dayOfYear)));
+    if (document.activeElement !== elSliderDay) elSliderDay.value = doy;
+    elLblDay.textContent = `${tr.dayPrefix} ${doy}`;
+  }
+
+  // --- Marker Info Card ---
+  const markerCard = document.getElementById('marker-card');
+  function updateMarkerCard(astro) {
+    const city = state.pinnedCity || state.hoveredCity;
+    if (!city || (!state.layers.cities && !state.layers.ancient)) {
+      markerCard.classList.remove('visible', 'pinned');
+      return;
+    }
+    const found = screenCities.find(c => c.city === city);
+    if (!found) return;
+
+    const alt = solarAltitudeDeg(city.lat, city.lon, astro.decl, astro.sunLon);
+    const isDay = alt > 0;
+    const localSolarH = ((astro.utcHours + city.lon / 15) % 24 + 24) % 24;
+    const lh = String(Math.floor(localSolarH)).padStart(2, '0');
+    const lm = String(Math.floor((localSolarH % 1) * 60)).padStart(2, '0');
+    const distKm = Math.round((90 - city.lat) * 111.195);
+
+    document.getElementById('mc-name').textContent = city.name;
+    document.getElementById('mc-sub').textContent = city.sub;
+    const badge = document.getElementById('mc-badge');
+    badge.textContent = isDay ? t().mcDay : t().mcNight;
+    badge.className = `mc-badge ${isDay ? 'day' : 'night'}`;
+    document.getElementById('mc-time').textContent = `${lh}:${lm}`;
+    document.getElementById('mc-coords').textContent =
+      `${Math.abs(city.lat).toFixed(1)}°${city.lat >= 0 ? 'N' : 'S'}, ${Math.abs(city.lon).toFixed(1)}°${city.lon >= 0 ? 'E' : 'W'}`;
+    document.getElementById('mc-dist').textContent = `${distKm.toLocaleString('sv-SE')} km`;
+    document.getElementById('mc-alt').textContent = `${alt >= 0 ? '+' : ''}${alt.toFixed(1)}°`;
+
+    markerCard.style.left = `${Math.max(110, Math.min(W - 110, found.sx))}px`;
+    markerCard.style.top = `${Math.max(110, found.sy)}px`;
+    markerCard.classList.add('visible');
+    markerCard.classList.toggle('pinned', Boolean(state.pinnedCity));
+  }
+
+  // --- Pointer, Pan, Zoom, Rotate & Touch Interactions ---
+  let dragging = false;
+  let rotating = false;
+  let dragStartX = 0, dragStartY = 0;
+  let startCamX = 0, startCamY = 0, startRot = 0;
+  let movedDist = 0;
+  let activePointers = new Map();
+  let pinchStartDist = 0, pinchStartZoom = 1;
+
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 2) {
+      const pts = [...activePointers.values()];
+      pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      pinchStartZoom = state.targetZoom;
+      dragging = false;
+      return;
+    }
+
+    dragging = true;
+    rotating = e.button === 2 || e.shiftKey;
+    movedDist = 0;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    startCamX = state.targetX;
+    startCamY = state.targetY;
+    startRot = state.targetRot;
+    canvas.classList.add('dragging');
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    state.pointerX = e.clientX;
+    state.pointerY = e.clientY;
+
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    if (activePointers.size === 2) {
+      const pts = [...activePointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchStartDist > 10) {
+        state.targetZoom = Math.max(0.45, Math.min(4.8, pinchStartZoom * (dist / pinchStartDist)));
+      }
+      return;
+    }
+
+    if (dragging) {
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      movedDist = Math.hypot(dx, dy);
+      if (rotating) {
+        state.targetRot = startRot + dx * 0.008;
+      } else {
+        state.targetX = startCamX + dx;
+        state.targetY = startCamY + dy;
+      }
+      return;
+    }
+
+    // Hover hit-test for city markers
+    let closest = null;
+    let minD = 18;
+    for (const sc of screenCities) {
+      const d = Math.hypot(sc.sx - e.clientX, sc.sy - e.clientY);
+      if (d < minD) {
+        minD = d;
+        closest = sc.city;
+      }
+    }
+    state.hoveredCity = closest;
+    canvas.style.cursor = closest ? 'pointer' : 'grab';
+  });
+
+  function endPointer(e) {
+    activePointers.delete(e.pointerId);
+    if (dragging && movedDist < 6) {
+      // Click on city marker?
+      let clicked = null;
+      let minD = 20;
+      for (const sc of screenCities) {
+        const d = Math.hypot(sc.sx - e.clientX, sc.sy - e.clientY);
+        if (d < minD) {
+          minD = d;
+          clicked = sc.city;
+        }
+      }
+      state.pinnedCity = clicked === state.pinnedCity ? null : clicked;
+    }
+    if (activePointers.size === 0) {
+      dragging = false;
+      rotating = false;
+      canvas.classList.remove('dragging');
+    }
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+    state.targetZoom = Math.max(0.45, Math.min(4.8, state.targetZoom * factor));
+  }, { passive: false });
+
+  // --- HUD Controls Wiring ---
+  function resetView() {
+    state.targetX = 0;
+    state.targetY = 0;
+    state.targetZoom = 1;
+    state.targetRot = 0;
+    state.pinnedCity = null;
+  }
+
+  document.getElementById('compass-btn').addEventListener('click', resetView);
+  document.getElementById('btn-reset').addEventListener('click', resetView);
+  document.getElementById('btn-zoom-in').addEventListener('click', () => {
+    state.targetZoom = Math.min(4.8, state.targetZoom * 1.25);
+  });
+  document.getElementById('btn-zoom-out').addEventListener('click', () => {
+    state.targetZoom = Math.max(0.45, state.targetZoom / 1.25);
+  });
+
+  const btnTilt = document.getElementById('btn-tilt');
+  btnTilt.addEventListener('click', () => {
+    state.tilt3D = !state.tilt3D;
+    btnTilt.classList.toggle('active', state.tilt3D);
+    btnTilt.textContent = state.tilt3D ? '2D' : '3D';
+  });
+
+  // Layers collapse & checkboxes
+  const hudLayers = document.getElementById('hud-layers');
+  document.getElementById('layers-toggle').addEventListener('click', () => {
+    hudLayers.classList.toggle('collapsed');
+  });
+  if (window.innerWidth < 860) hudLayers.classList.add('collapsed');
+
+  const layerMap = {
+    'chk-orloj': 'orloj',
+    'chk-zodiac': 'zodiac',
+    'chk-stars': 'stars',
+    'chk-terminator': 'terminator',
+    'chk-grid': 'grid',
+    'chk-timezones': 'timezones',
+    'chk-clouds': 'clouds',
+    'chk-cities': 'cities',
+    'chk-annotations': 'annotations',
+    'chk-planets': 'planets',
+    'chk-dragon': 'dragon',
+    'chk-babylon': 'babylon',
+    'chk-bohemian': 'bohemian',
+    'chk-latin': 'latin',
+    'chk-winds': 'winds',
+    'chk-ancient': 'ancient'
+  };
+  for (const [id, key] of Object.entries(layerMap)) {
+    document.getElementById(id).addEventListener('change', e => {
+      state.layers[key] = e.target.checked;
+    });
+  }
+
+  // Season / Solstice & Equinox quick-jump buttons
+  document.querySelectorAll('.season-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setManualMode();
+      const day = Number(btn.dataset.day);
+      const year = state.simTime.getUTCFullYear();
+      state.simTime = new Date(Date.UTC(year, 0, day, state.simTime.getUTCHours(), state.simTime.getUTCMinutes(), 0));
+    });
+  });
+
+  // Guide / Explanations Modal
+  const guideBackdrop = document.getElementById('guide-backdrop');
+  document.getElementById('btn-guide').addEventListener('click', () => {
+    guideBackdrop.classList.add('open');
+  });
+  document.getElementById('btn-guide-close').addEventListener('click', () => {
+    guideBackdrop.classList.remove('open');
+  });
+  guideBackdrop.addEventListener('click', e => {
+    if (e.target === guideBackdrop) guideBackdrop.classList.remove('open');
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') guideBackdrop.classList.remove('open');
+  });
+
+  // Time controls
+  const btnLive = document.getElementById('btn-live');
+  const btnPlay = document.getElementById('btn-play');
+  const speedBtns = [...document.querySelectorAll('[data-speed]')];
+
+  function setManualMode() {
+    state.live = false;
+    btnLive.classList.remove('active');
+  }
+
+  btnLive.addEventListener('click', () => {
+    state.live = true;
+    state.playing = false;
+    btnLive.classList.add('active');
+    btnPlay.classList.remove('active');
+    btnPlay.textContent = t().play;
+  });
+
+  btnPlay.addEventListener('click', () => {
+    setManualMode();
+    state.playing = !state.playing;
+    btnPlay.classList.toggle('active', state.playing);
+    btnPlay.textContent = state.playing ? t().pause : t().play;
+  });
+
+  speedBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.speed = Number(btn.dataset.speed);
+      speedBtns.forEach(b => b.classList.toggle('active', b === btn));
+      if (state.live) {
+        setManualMode();
+        state.playing = true;
+        btnPlay.classList.add('active');
+        btnPlay.textContent = t().pause;
+      }
+    });
+  });
+
+  // --- Language Switcher ---
+  const langSelect = document.getElementById('lang-select');
+  const guideGrid = document.getElementById('guide-grid');
+
+  function applyLanguage(lang) {
+    currentLang = I18N[lang] ? lang : 'sv';
+    localStorage.setItem('orloj_lang', currentLang);
+    document.documentElement.lang = currentLang;
+    const tr = t();
+    document.title = tr.title;
+    langSelect.value = currentLang;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (tr[key]) el.textContent = tr[key];
+    });
+    btnPlay.textContent = state.playing ? tr.pause : tr.play;
+
+    guideGrid.innerHTML = tr.guideCards
+      .map(([h, p]) => `<div class="guide-card"><h3>${h}</h3><p>${p}</p></div>`)
+      .join('');
+  }
+
+  langSelect.addEventListener('change', e => applyLanguage(e.target.value));
+  applyLanguage(currentLang);
+
+  elSliderHour.addEventListener('input', e => {
+    setManualMode();
+    const mins = Number(e.target.value);
+    const d = new Date(state.simTime.getTime());
+    d.setUTCHours(Math.floor(mins / 60), mins % 60, 0, 0);
+    state.simTime = d;
+  });
+
+  elSliderDay.addEventListener('input', e => {
+    setManualMode();
+    const day = Number(e.target.value);
+    const year = state.simTime.getUTCFullYear();
+    const d = new Date(Date.UTC(year, 0, day, state.simTime.getUTCHours(), state.simTime.getUTCMinutes(), 0));
+    state.simTime = d;
+  });
+
+  // Start animation loop
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
