@@ -147,12 +147,45 @@
     white-space: nowrap;
   }
 
-  /* Top-Right Layer Controls */
+  /* Top-Right Layer Controls (Desktop) & Bottom Sheet (Mobile <768px) */
+  #mobile-layers-btn {
+    display: none;
+  }
+  #layers-sheet-backdrop {
+    display: none;
+  }
   #hud-layers {
     top: 16px;
     right: 16px;
-    width: 262px;
+    width: 266px;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
+    max-height: max(200px, calc(100vh - 472px));
+  }
+  .layers-sticky-top {
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: transparent;
+  }
+  .layers-sheet-handle {
+    display: none;
+  }
+  .layers-sheet-handle span {
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(245, 215, 127, 0.38);
+  }
+  #btn-layers-sheet-close {
+    display: none;
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+    flex-shrink: 0;
   }
   .panel-head {
     display: flex;
@@ -180,8 +213,9 @@
   #hud-layers.collapsed .chevron {
     transform: rotate(-90deg);
   }
-  #hud-layers.collapsed .layer-list,
-  #hud-layers.collapsed .layers-toolbar {
+  #hud-layers.collapsed .layers-toolbar,
+  #hud-layers.collapsed .layer-tabs,
+  #hud-layers.collapsed .layer-list-wrap {
     display: none;
   }
   .layers-toolbar {
@@ -230,58 +264,137 @@
     border-color: rgba(248, 222, 139, 0.42);
     color: var(--gold-bright);
   }
+  .layer-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    padding: 6px 10px 7px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .layer-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 4px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(5, 8, 18, 0.45);
+    color: var(--text-muted);
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s var(--ease-out);
+  }
+  .layer-tab:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(248, 222, 139, 0.28);
+  }
+  .layer-tab.active {
+    background: rgba(229, 190, 90, 0.18);
+    border-color: rgba(248, 222, 139, 0.52);
+    color: var(--gold-bright);
+    box-shadow: inset 0 1px 0 rgba(255, 240, 185, 0.2);
+  }
+  .layer-tab .tab-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    opacity: 0.82;
+  }
+  #hud-layers.is-searching .layer-tab.active {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #cfd6e8;
+    box-shadow: none;
+  }
+  .layer-list-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
   .layer-list {
-    padding: 6px 10px 10px;
+    padding: 6px 10px 14px;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    max-height: min(56vh, 430px);
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    scrollbar-color: rgba(245, 215, 127, 0.28) transparent;
+  }
+  .layer-list::-webkit-scrollbar { width: 5px; }
+  .layer-list::-webkit-scrollbar-track { background: transparent; }
+  .layer-list::-webkit-scrollbar-thumb {
+    background: rgba(245, 215, 127, 0.26);
+    border-radius: 999px;
+  }
+  .layer-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(245, 215, 127, 0.48);
+  }
+  .layer-list-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 28px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(11, 15, 29, 0), rgba(8, 11, 22, 0.92));
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .layer-list-wrap.has-more .layer-list-fade {
+    opacity: 1;
   }
   .layer-group {
-    border-radius: 11px;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    overflow: hidden;
-  }
-  .layer-group-head {
-    width: 100%;
-    border: none;
-    background: rgba(255, 255, 255, 0.03);
-    padding: 6px 9px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    cursor: pointer;
-    color: var(--gold-main);
-    font-family: 'Space Grotesk', 'Inter', sans-serif;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    transition: background 0.15s ease;
-  }
-  .layer-group-head:hover {
-    background: rgba(255, 255, 255, 0.06);
-  }
-  .layer-group-head .g-chev {
-    font-size: 10px;
-    color: var(--text-muted);
-    transition: transform 0.2s var(--ease-out);
-  }
-  .layer-group.collapsed .g-chev {
-    transform: rotate(-90deg);
-  }
-  .layer-group.collapsed .layer-group-body {
     display: none;
   }
+  .layer-group.tab-active {
+    display: block;
+  }
+  .layer-group-label {
+    display: none;
+    padding: 4px 8px 3px;
+    color: var(--gold-main);
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.88;
+  }
+  #hud-layers.is-searching .layer-group {
+    display: block;
+    margin-bottom: 4px;
+  }
+  #hud-layers.is-searching .layer-group.search-empty {
+    display: none;
+  }
+  #hud-layers.is-searching .layer-group-label {
+    display: block;
+  }
   .layer-group-body {
-    padding: 3px 4px 5px;
     display: flex;
     flex-direction: column;
     gap: 2px;
+  }
+  .layer-empty-msg {
+    display: none;
+    padding: 16px 8px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .layer-empty-msg.visible {
+    display: block;
   }
   .layer-row.filtered-out {
     display: none;
@@ -1149,6 +1262,8 @@
   /* Zen / Screensaver Mode */
   body.zen-mode #hud-header,
   body.zen-mode #hud-layers,
+  body.zen-mode #mobile-layers-btn,
+  body.zen-mode #layers-sheet-backdrop,
   body.zen-mode #hud-calendars,
   body.zen-mode #hud-time,
   body.zen-mode #hud-nav,
@@ -1364,6 +1479,138 @@
       max-height: calc(100vh - 76px);
     }
   }
+
+  /* Mobile Layers Floating Button & Bottom Sheet (<768px) */
+  @media (max-width: 767px) {
+    #mobile-layers-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      position: fixed;
+      top: 68px;
+      right: 10px;
+      min-height: 38px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      color: var(--text-main);
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      z-index: 25;
+      transition: border-color 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+    }
+    #mobile-layers-btn:active {
+      transform: scale(0.95);
+    }
+    #mobile-layers-btn .mlb-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e5be5a, #b88928);
+      color: #0b0f1b;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    #layers-sheet-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.56);
+      backdrop-filter: blur(3px);
+      z-index: 38;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    #layers-sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #hud-layers {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: 58vh;
+      max-height: 58dvh;
+      border-radius: 20px 20px 0 0;
+      border-bottom: none;
+      z-index: 40;
+      transform: translateY(105%);
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #hud-layers.sheet-open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    #hud-layers.collapsed .layers-toolbar,
+    #hud-layers.collapsed .layer-list-wrap {
+      display: flex;
+    }
+    #hud-layers.collapsed .layer-tabs {
+      display: grid;
+    }
+    .layers-sheet-handle {
+      display: flex;
+      justify-content: center;
+      padding: 9px 0 3px;
+      cursor: grab;
+      touch-action: none;
+    }
+    #hud-layers .panel-head {
+      padding: 6px 14px 10px;
+      cursor: default;
+    }
+    #hud-layers .chevron {
+      display: none;
+    }
+    #btn-layers-sheet-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .layers-toolbar {
+      padding: 8px 12px 6px;
+      gap: 7px;
+    }
+    #layer-search {
+      min-height: 38px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    .preset-btn {
+      min-height: 34px;
+      font-size: 11.5px;
+    }
+    .layer-tabs {
+      padding: 7px 12px 8px;
+      gap: 5px;
+    }
+    .layer-tab {
+      min-height: 36px;
+      font-size: 11.5px;
+    }
+    .layer-list {
+      padding: 8px 12px 22px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .layer-row {
+      min-height: 44px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1412,130 +1659,151 @@
 <!-- Share Confirmation Toast -->
 <div id="share-toast" role="status" aria-live="polite"></div>
 
-<!-- Top-Right: Layer Controls -->
+<!-- Mobile Floating Layers Trigger & Bottom Sheet Backdrop (<768px) -->
+<button id="mobile-layers-btn" class="hud-panel" type="button" aria-haspopup="dialog" aria-expanded="false">
+  <span>⚙</span>
+  <span data-i18n="btnMobileLayers">Lager</span>
+  <span class="mlb-badge" id="mobile-layers-badge">13</span>
+</button>
+<div id="layers-sheet-backdrop" aria-hidden="true"></div>
+
+<!-- Top-Right: Layer Controls (Desktop) / Bottom Sheet (Mobile <768px) -->
 <aside id="hud-layers" class="hud-panel">
-  <div class="panel-head" id="layers-toggle">
-    <span class="panel-title" data-i18n="layersTitle">⚙ Lager &amp; Urverk</span>
-    <span class="chevron">▾</span>
+  <div class="layers-sticky-top">
+    <div class="layers-sheet-handle" id="layers-sheet-handle" aria-hidden="true"><span></span></div>
+    <div class="panel-head" id="layers-toggle">
+      <span class="panel-title" data-i18n="layersTitle">⚙ Lager &amp; Urverk</span>
+      <span class="chevron">▾</span>
+      <button type="button" class="guide-close" id="btn-layers-sheet-close" aria-label="Stäng">✕</button>
+    </div>
+    <div class="layers-toolbar">
+      <input type="search" id="layer-search" placeholder="Filtrera lager…" autocomplete="off" aria-label="Filtrera lager" />
+      <div class="layer-presets">
+        <button class="preset-btn" id="btn-layers-default" data-i18n="btnDefault">Standardvy</button>
+        <button class="preset-btn" id="btn-layers-clear" data-i18n="btnClear">Rensa alla</button>
+      </div>
+    </div>
+    <div class="layer-tabs" role="tablist" aria-label="Lagerkategorier">
+      <button type="button" class="layer-tab active" role="tab" aria-selected="true" data-tab="core">
+        <span data-i18n="tabCore">Kärna</span>
+        <span class="tab-count" id="tab-cnt-core">(4)</span>
+      </button>
+      <button type="button" class="layer-tab" role="tab" aria-selected="false" data-tab="map">
+        <span data-i18n="tabMap">Karta</span>
+        <span class="tab-count" id="tab-cnt-map">(6)</span>
+      </button>
+      <button type="button" class="layer-tab" role="tab" aria-selected="false" data-tab="history">
+        <span data-i18n="tabHistory">Historik</span>
+        <span class="tab-count" id="tab-cnt-history">(3)</span>
+      </button>
+    </div>
   </div>
-  <div class="layers-toolbar">
-    <input type="search" id="layer-search" placeholder="Filtrera lager…" autocomplete="off" aria-label="Filtrera lager" />
-    <div class="layer-presets">
-      <button class="preset-btn" id="btn-layers-default" data-i18n="btnDefault">Standardvy</button>
-      <button class="preset-btn" id="btn-layers-clear" data-i18n="btnClear">Rensa alla</button>
-    </div>
-  </div>
-  <div class="layer-list">
-    <div class="layer-group" data-group="core">
-      <button class="layer-group-head" type="button" aria-expanded="true">
-        <span data-i18n="grpCore">Kärna &amp; Urverk</span>
-        <span class="g-chev">▾</span>
-      </button>
-      <div class="layer-group-body">
-        <label class="layer-row">
-          <span data-i18n="lOrloj">Orloj-urtavla &amp; visare</span>
-          <input type="checkbox" id="chk-orloj" checked />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lDegrees">Gradskiva (0°–360°)</span>
-          <input type="checkbox" id="chk-degrees" checked />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lZodiac">Zodiakring</span>
-          <input type="checkbox" id="chk-zodiac" />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lStars">Stjärnbilder &amp; stjärnor</span>
-          <input type="checkbox" id="chk-stars" checked />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lTerm">Dag/natt-skugga</span>
-          <input type="checkbox" id="chk-terminator" checked />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lClouds">Moln &amp; atmosfär</span>
-          <input type="checkbox" id="chk-clouds" />
-        </label>
+  <div class="layer-list-wrap" id="layer-list-wrap">
+    <div class="layer-list" id="layer-list">
+      <div class="layer-group tab-active" data-group="core">
+        <div class="layer-group-label" data-i18n="grpCore">Kärna &amp; Urverk</div>
+        <div class="layer-group-body">
+          <label class="layer-row">
+            <span data-i18n="lOrloj">Orloj-urtavla &amp; visare</span>
+            <input type="checkbox" id="chk-orloj" checked />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lDegrees">Gradskiva (0°–360°)</span>
+            <input type="checkbox" id="chk-degrees" checked />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lZodiac">Zodiakring</span>
+            <input type="checkbox" id="chk-zodiac" />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lStars">Stjärnbilder &amp; stjärnor</span>
+            <input type="checkbox" id="chk-stars" checked />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lTerm">Dag/natt-skugga</span>
+            <input type="checkbox" id="chk-terminator" checked />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lClouds">Moln &amp; atmosfär</span>
+            <input type="checkbox" id="chk-clouds" />
+          </label>
+        </div>
       </div>
-    </div>
 
-    <div class="layer-group" data-group="map">
-      <button class="layer-group-head" type="button" aria-expanded="true">
-        <span data-i18n="grpMap">Karta &amp; Navigation</span>
-        <span class="g-chev">▾</span>
-      </button>
-      <div class="layer-group-body">
-        <label class="layer-row">
-          <span data-i18n="lGrid">Lat/Long-rutnät</span>
-          <input type="checkbox" id="chk-grid" checked />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lTz">Tidszoner (UTC)</span>
-          <input type="checkbox" id="chk-timezones" checked />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lCities">Stadsnamn &amp; markörer</span>
-          <input type="checkbox" id="chk-cities" checked />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lAurora">Norrsken &amp; sydsken</span>
-          <input type="checkbox" id="chk-aurora" checked />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lCurrents">Vind- &amp; havsströmmar</span>
-          <input type="checkbox" id="chk-currents" checked />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lGlint">Nattljus &amp; solglitter</span>
-          <input type="checkbox" id="chk-glint" checked />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lAnnot">Förklaringar på kartan</span>
-          <input type="checkbox" id="chk-annotations" />
-        </label>
+      <div class="layer-group" data-group="map">
+        <div class="layer-group-label" data-i18n="grpMap">Karta &amp; Navigation</div>
+        <div class="layer-group-body">
+          <label class="layer-row">
+            <span data-i18n="lGrid">Lat/Long-rutnät</span>
+            <input type="checkbox" id="chk-grid" checked />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lTz">Tidszoner (UTC)</span>
+            <input type="checkbox" id="chk-timezones" checked />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lCities">Stadsnamn &amp; markörer</span>
+            <input type="checkbox" id="chk-cities" checked />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lAurora">Norrsken &amp; sydsken</span>
+            <input type="checkbox" id="chk-aurora" checked />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lCurrents">Vind- &amp; havsströmmar</span>
+            <input type="checkbox" id="chk-currents" checked />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lGlint">Nattljus &amp; solglitter</span>
+            <input type="checkbox" id="chk-glint" checked />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lAnnot">Förklaringar på kartan</span>
+            <input type="checkbox" id="chk-annotations" />
+          </label>
+        </div>
       </div>
-    </div>
 
-    <div class="layer-group collapsed" data-group="history">
-      <button class="layer-group-head" type="button" aria-expanded="false">
-        <span data-i18n="histSection">Historiska Orloj-lager</span>
-        <span class="g-chev">▾</span>
-      </button>
-      <div class="layer-group-body">
-        <label class="layer-row">
-          <span data-i18n="lPlanets">7 klassiska planeter</span>
-          <input type="checkbox" id="chk-planets" />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lDragon">Drakvisare (Förmörkelser)</span>
-          <input type="checkbox" id="chk-dragon" />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lBabylon">Babyloniska timmar</span>
-          <input type="checkbox" id="chk-babylon" />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lBohemian">Gammalböhmisk tid</span>
-          <input type="checkbox" id="chk-bohemian" />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lLatin">Latinska zoner (Ortus)</span>
-          <input type="checkbox" id="chk-latin" />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lWinds">Vindros &amp; portolanlinjer</span>
-          <input type="checkbox" id="chk-winds" checked />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lAncient">Forntida platser</span>
-          <input type="checkbox" id="chk-ancient" checked />
-        </label>
-        <label class="layer-row">
-          <span data-i18n="lHistCal">Historiska kalendrar</span>
-          <input type="checkbox" id="chk-histcal" checked />
-        </label>
+      <div class="layer-group" data-group="history">
+        <div class="layer-group-label" data-i18n="histSection">Historiska Orloj-lager</div>
+        <div class="layer-group-body">
+          <label class="layer-row">
+            <span data-i18n="lPlanets">7 klassiska planeter</span>
+            <input type="checkbox" id="chk-planets" />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lDragon">Drakvisare (Förmörkelser)</span>
+            <input type="checkbox" id="chk-dragon" />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lBabylon">Babyloniska timmar</span>
+            <input type="checkbox" id="chk-babylon" />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lBohemian">Gammalböhmisk tid</span>
+            <input type="checkbox" id="chk-bohemian" />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lLatin">Latinska zoner (Ortus)</span>
+            <input type="checkbox" id="chk-latin" />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lWinds">Vindros &amp; portolanlinjer</span>
+            <input type="checkbox" id="chk-winds" checked />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lAncient">Forntida platser</span>
+            <input type="checkbox" id="chk-ancient" checked />
+          </label>
+          <label class="layer-row">
+            <span data-i18n="lHistCal">Historiska kalendrar</span>
+            <input type="checkbox" id="chk-histcal" checked />
+          </label>
+        </div>
       </div>
+      <div class="layer-empty-msg" id="layer-empty-msg" data-i18n="layersNoMatch">Inga matchande lager</div>
     </div>
+    <div class="layer-list-fade" aria-hidden="true"></div>
   </div>
 </aside>
 
@@ -1806,6 +2074,7 @@
       btnShare: '🔗 Dela', shareCopied: 'Länk kopierad till urklipp!',
       btnGuide: 'ℹ Förklaringar', layersTitle: '⚙ Lager & Urverk',
       searchPlaceholder: 'Filtrera lager…', btnDefault: 'Standardvy', btnClear: 'Rensa alla',
+      tabCore: 'Kärna', tabMap: 'Karta', tabHistory: 'Historik', btnMobileLayers: 'Lager', layersNoMatch: 'Inga matchande lager',
       grpCore: 'Kärna & Urverk', grpMap: 'Karta & Navigation',
       lOrloj: 'Orloj-urtavla & visare', lDegrees: 'Gradskiva (0°–360°)', lZodiac: 'Zodiakring', lStars: 'Stjärnbilder & stjärnor',
       lTerm: 'Dag/natt-skugga', lGrid: 'Lat/Long-rutnät', lTz: 'Tidszoner (UTC)',
@@ -1914,6 +2183,7 @@
       btnShare: '🔗 Share', shareCopied: 'Link copied to clipboard!',
       btnGuide: 'ℹ Guide', layersTitle: '⚙ Layers & Clockwork',
       searchPlaceholder: 'Filter layers…', btnDefault: 'Default', btnClear: 'Clear all',
+      tabCore: 'Core', tabMap: 'Map', tabHistory: 'History', btnMobileLayers: 'Layers', layersNoMatch: 'No matching layers',
       grpCore: 'Core & Clockwork', grpMap: 'Map & Navigation',
       lOrloj: 'Orloj Dial & Hands', lDegrees: 'Degree Ring (0°–360°)', lZodiac: 'Zodiac Ring', lStars: 'Constellations & Stars',
       lTerm: 'Day/Night Shadow', lGrid: 'Lat/Lon Graticule', lTz: 'Time Zones (UTC)',
@@ -2022,6 +2292,7 @@
       btnShare: '🔗 Teilen', shareCopied: 'Link in die Zwischenablage kopiert!',
       btnGuide: 'ℹ Erklärung', layersTitle: '⚙ Ebenen & Uhrwerk',
       searchPlaceholder: 'Ebenen filtern…', btnDefault: 'Standard', btnClear: 'Alle aus',
+      tabCore: 'Kern', tabMap: 'Karte', tabHistory: 'Historik', btnMobileLayers: 'Ebenen', layersNoMatch: 'Keine passenden Ebenen',
       grpCore: 'Kern & Uhrwerk', grpMap: 'Karte & Navigation',
       lOrloj: 'Orloj-Zifferblatt & Zeiger', lDegrees: 'Gradskala (0°–360°)', lZodiac: 'Tierkreisring', lStars: 'Sternbilder & Sterne',
       lTerm: 'Tag/Nacht-Schatten', lGrid: 'Gradnetz', lTz: 'Zeitzonen (UTC)',
@@ -2130,6 +2401,7 @@
       btnShare: '🔗 Compartir', shareCopied: '¡Enlace copiado al portapapeles!',
       btnGuide: 'ℹ Guía', layersTitle: '⚙ Capas y Mecanismo',
       searchPlaceholder: 'Filtrar capas…', btnDefault: 'Estándar', btnClear: 'Limpiar',
+      tabCore: 'Núcleo', tabMap: 'Mapa', tabHistory: 'Historia', btnMobileLayers: 'Capas', layersNoMatch: 'Sin capas coincidentes',
       grpCore: 'Núcleo y Mecanismo', grpMap: 'Mapa y Navegación',
       lOrloj: 'Esfera y Manecillas Orloj', lDegrees: 'Anillo de Grados (0°–360°)', lZodiac: 'Anillo Zodiacal', lStars: 'Constelaciones y Estrellas',
       lTerm: 'Sombra Día/Noche', lGrid: 'Cuadrícula Lat/Lon', lTz: 'Zonas Horarias (UTC)',
@@ -2238,6 +2510,7 @@
       btnShare: '🔗 Partager', shareCopied: 'Lien copié dans le presse-papiers !',
       btnGuide: 'ℹ Guide', layersTitle: '⚙ Calques & Mécanisme',
       searchPlaceholder: 'Filtrer les calques…', btnDefault: 'Défaut', btnClear: 'Tout effacer',
+      tabCore: 'Cœur', tabMap: 'Carte', tabHistory: 'Histoire', btnMobileLayers: 'Calques', layersNoMatch: 'Aucun calque correspondant',
       grpCore: 'Cœur & Mécanisme', grpMap: 'Carte & Navigation',
       lOrloj: 'Cadran & Aiguilles Orloj', lDegrees: 'Cercle Gradué (0°–360°)', lZodiac: 'Anneau Zodiacal', lStars: 'Constellations & Étoiles',
       lTerm: 'Ombre Jour/Nuit', lGrid: 'Grille Lat/Lon', lTz: 'Fuseaux Horaires (UTC)',
@@ -2346,6 +2619,7 @@
       btnShare: '🔗 Sdílet', shareCopied: 'Odkaz zkopírován do schránky!',
       btnGuide: 'ℹ Vysvětlení', layersTitle: '⚙ Vrstvy & Strojek',
       searchPlaceholder: 'Filtrovat vrstvy…', btnDefault: 'Výchozí', btnClear: 'Vypnout vše',
+      tabCore: 'Jádro', tabMap: 'Mapa', tabHistory: 'Historie', btnMobileLayers: 'Vrstvy', layersNoMatch: 'Žádné odpovídající vrstvy',
       grpCore: 'Jádro & Strojek', grpMap: 'Mapa & Navigace',
       lOrloj: 'Ciferník a ručičky Orloje', lDegrees: 'Stupňový kruh (0°–360°)', lZodiac: 'Zvěrokruhový prstenec', lStars: 'Souhvězdí a hvězdy',
       lTerm: 'Stín dne a noci', lGrid: 'Zeměpisná síť', lTz: 'Časová pásma (UTC)',
@@ -5826,6 +6100,7 @@
       state.layers.dragon = true;
       const chkDr = document.getElementById('chk-dragon');
       if (chkDr) chkDr.checked = true;
+      updateLayerCounts();
     }
     hideCapsuleNote();
     updateHUD(getAstro(d));
@@ -6496,38 +6771,136 @@
     }
   });
 
-  // Layers collapse, collapsible groups, search & presets
+  // Layers Panel: sticky top, tabbed groups, cross-tab search, scroll fade & mobile Bottom Sheet
   const hudLayers = document.getElementById('hud-layers');
-  document.getElementById('layers-toggle').addEventListener('click', () => {
-    hudLayers.classList.toggle('collapsed');
-  });
-  if (window.innerWidth < 860) hudLayers.classList.add('collapsed');
+  const layerList = document.getElementById('layer-list');
+  const layerListWrap = document.getElementById('layer-list-wrap');
+  const layerEmptyMsg = document.getElementById('layer-empty-msg');
+  const layerSearch = document.getElementById('layer-search');
+  const mobileLayersBtn = document.getElementById('mobile-layers-btn');
+  const mobileLayersBadge = document.getElementById('mobile-layers-badge');
+  const layersSheetBackdrop = document.getElementById('layers-sheet-backdrop');
+  const layersSheetHandle = document.getElementById('layers-sheet-handle');
+  const btnLayersSheetClose = document.getElementById('btn-layers-sheet-close');
+  const hudNavEl = document.getElementById('hud-nav');
+  let activeLayerTab = 'core';
 
-  document.querySelectorAll('.layer-group-head').forEach(head => {
-    head.addEventListener('click', () => {
-      const grp = head.closest('.layer-group');
-      const collapsed = grp.classList.toggle('collapsed');
-      head.setAttribute('aria-expanded', String(!collapsed));
+  function updateLayerScrollFade() {
+    if (!layerList || !layerListWrap) return;
+    const hasMore = layerList.scrollHeight - layerList.scrollTop - layerList.clientHeight > 4;
+    layerListWrap.classList.toggle('has-more', hasMore);
+  }
+
+  function updateLayersMaxHeight() {
+    if (window.innerWidth >= 768 && hudNavEl) {
+      const navTop = hudNavEl.getBoundingClientRect().top;
+      hudLayers.style.maxHeight = `${Math.max(180, Math.floor(navTop - 28))}px`;
+    } else {
+      hudLayers.style.maxHeight = '';
+    }
+    requestAnimationFrame(updateLayerScrollFade);
+  }
+
+  function updateLayerCounts() {
+    let total = 0;
+    for (const grp of ['core', 'map', 'history']) {
+      const el = document.querySelector(`.layer-group[data-group="${grp}"]`);
+      const count = el ? el.querySelectorAll('input[type="checkbox"]:checked').length : 0;
+      total += count;
+      const cntEl = document.getElementById(`tab-cnt-${grp}`);
+      if (cntEl) cntEl.textContent = `(${count})`;
+    }
+    if (mobileLayersBadge) mobileLayersBadge.textContent = String(total);
+  }
+
+  function setActiveLayerTab(tab) {
+    activeLayerTab = tab;
+    document.querySelectorAll('.layer-tab').forEach(btn => {
+      const isAct = btn.dataset.tab === tab;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-selected', String(isAct));
+    });
+    document.querySelectorAll('.layer-group').forEach(grp => {
+      grp.classList.toggle('tab-active', grp.dataset.group === tab);
+    });
+    layerList.scrollTop = 0;
+    requestAnimationFrame(updateLayerScrollFade);
+  }
+
+  function setMobileLayersOpen(open) {
+    const isMobile = window.innerWidth < 768;
+    const show = Boolean(open) && isMobile;
+    hudLayers.classList.toggle('sheet-open', show);
+    layersSheetBackdrop.classList.toggle('open', show);
+    mobileLayersBtn.setAttribute('aria-expanded', String(show));
+    if (show) requestAnimationFrame(updateLayerScrollFade);
+  }
+
+  document.getElementById('layers-toggle').addEventListener('click', e => {
+    if (window.innerWidth < 768) return;
+    if (e.target.closest('#btn-layers-sheet-close')) return;
+    hudLayers.classList.toggle('collapsed');
+    requestAnimationFrame(updateLayerScrollFade);
+  });
+
+  document.querySelectorAll('.layer-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (layerSearch.value.trim()) {
+        layerSearch.value = '';
+        applyLayerSearch();
+      }
+      setActiveLayerTab(btn.dataset.tab);
     });
   });
 
-  const layerSearch = document.getElementById('layer-search');
-  layerSearch.addEventListener('input', () => {
+  function applyLayerSearch() {
     const q = layerSearch.value.trim().toLowerCase();
+    hudLayers.classList.toggle('is-searching', Boolean(q));
+    let totalMatches = 0;
     document.querySelectorAll('.layer-group').forEach(grp => {
-      let anyVisible = false;
+      let groupMatches = 0;
       grp.querySelectorAll('.layer-row').forEach(row => {
         const text = row.textContent.toLowerCase();
         const match = !q || text.includes(q);
         row.classList.toggle('filtered-out', !match);
-        if (match) anyVisible = true;
+        if (match) groupMatches++;
       });
-      if (q && anyVisible) {
-        grp.classList.remove('collapsed');
-        const h = grp.querySelector('.layer-group-head');
-        if (h) h.setAttribute('aria-expanded', 'true');
-      }
+      grp.classList.toggle('search-empty', Boolean(q) && groupMatches === 0);
+      totalMatches += groupMatches;
     });
+    layerEmptyMsg.classList.toggle('visible', Boolean(q) && totalMatches === 0);
+    if (!q) setActiveLayerTab(activeLayerTab);
+    else {
+      layerList.scrollTop = 0;
+      requestAnimationFrame(updateLayerScrollFade);
+    }
+  }
+  layerSearch.addEventListener('input', applyLayerSearch);
+  layerList.addEventListener('scroll', updateLayerScrollFade, { passive: true });
+
+  mobileLayersBtn.addEventListener('click', () => {
+    setMobileLayersOpen(!hudLayers.classList.contains('sheet-open'));
+  });
+  btnLayersSheetClose.addEventListener('click', () => setMobileLayersOpen(false));
+  layersSheetBackdrop.addEventListener('click', () => setMobileLayersOpen(false));
+
+  // Touch/pointer swipe-down on mobile Bottom Sheet handle to close
+  let sheetDragY = null;
+  layersSheetHandle.addEventListener('pointerdown', e => {
+    sheetDragY = e.clientY;
+    layersSheetHandle.setPointerCapture(e.pointerId);
+  });
+  layersSheetHandle.addEventListener('pointerup', e => {
+    if (sheetDragY !== null && e.clientY - sheetDragY > 42) {
+      setMobileLayersOpen(false);
+    }
+    sheetDragY = null;
+  });
+  layersSheetHandle.addEventListener('pointercancel', () => { sheetDragY = null; });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 768) setMobileLayersOpen(false);
+    updateLayersMaxHeight();
   });
 
   const layerMap = {
@@ -6561,6 +6934,7 @@
     }
     orlojDialDirty = true;
     staticDiscDirty = true;
+    updateLayerCounts();
   }
 
   for (const [id, key] of Object.entries(layerMap)) {
@@ -6568,6 +6942,7 @@
       state.layers[key] = e.target.checked;
       if (key === 'degrees') orlojDialDirty = true;
       if (STATIC_CACHE_KEYS.has(key)) staticDiscDirty = true;
+      updateLayerCounts();
       scheduleURLSync();
     });
   }
@@ -6579,12 +6954,14 @@
     btnCalFmt.classList.add('long');
     btnCalFmt.textContent = t().calLong;
     setHistCalOpen(true);
+    updateLayerCounts();
     scheduleURLSync();
   });
   document.getElementById('btn-layers-clear').addEventListener('click', () => {
     for (const key of Object.keys(state.layers)) state.layers[key] = false;
     applyLayersToCheckboxes();
     setHistCalOpen(false);
+    updateLayerCounts();
     scheduleURLSync();
   });
 
@@ -6599,8 +6976,11 @@
     btnCalToggle.style.borderColor = open ? 'var(--gold-bright)' : '';
     btnCalToggle.style.color = open ? 'var(--gold-bright)' : '';
     if (open) updateHistoricalCalendars(state.simTime, true);
+    updateLayerCounts();
     scheduleURLSync();
   }
+  updateLayersMaxHeight();
+  updateLayerCounts();
   chkHistCal.addEventListener('change', e => setHistCalOpen(e.target.checked));
   btnCalToggle.addEventListener('click', () => setHistCalOpen(!hudCalendars.classList.contains('open')));
   document.getElementById('btn-cal-close').addEventListener('click', () => setHistCalOpen(false));
@@ -6664,6 +7044,7 @@
       state.layers.dragon = true;
       const chkDr = document.getElementById('chk-dragon');
       if (chkDr) chkDr.checked = true;
+      updateLayerCounts();
     }
     capsuleNoteText.textContent = t().capsules[idx].note;
     capsuleNote.classList.add('visible');
@@ -6795,6 +7176,7 @@
         state.pinnedSky = null;
       }
       openDatePicker(false);
+      setMobileLayersOpen(false);
       guideBackdrop.classList.remove('open');
       helpPopover.classList.remove('open');
       btnHelp.classList.remove('active');
