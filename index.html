@@ -1060,24 +1060,44 @@
     top: 118px;
     left: 16px;
     width: 308px;
-    max-height: min(56vh, 450px);
-    overflow-y: auto;
+    max-height: calc(100vh - 140px);
     display: none;
-    padding: 12px 14px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(212, 175, 55, 0.35) transparent;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
   }
   #hud-calendars.open {
-    display: block;
+    display: flex;
   }
   .cal-head {
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding-bottom: 8px;
-    margin-bottom: 8px;
+    padding: 12px 14px 9px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .cal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 14px 22px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(245, 215, 127, 0.28) transparent;
+  }
+  .cal-body::-webkit-scrollbar { width: 5px; }
+  .cal-body::-webkit-scrollbar-track { background: transparent; }
+  .cal-body::-webkit-scrollbar-thumb {
+    background: rgba(245, 215, 127, 0.26);
+    border-radius: 999px;
+  }
+  .cal-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(245, 215, 127, 0.48);
   }
   .cal-head-actions {
     display: flex;
@@ -1610,6 +1630,27 @@
       padding: 9px 12px;
       font-size: 13.5px;
     }
+    #hud-calendars {
+      top: 112px;
+      left: 10px;
+      right: 64px;
+      width: auto;
+      max-width: 340px;
+      max-height: min(52vh, calc(100dvh - 285px));
+      z-index: 34;
+    }
+    #hud-calendars .cal-head {
+      padding: 10px 12px 8px;
+    }
+    #hud-calendars .cal-body {
+      padding: 6px 12px 24px;
+      -webkit-overflow-scrolling: touch;
+    }
+    #hud-calendars #btn-cal-close {
+      width: 30px !important;
+      height: 30px !important;
+      font-size: 13px !important;
+    }
   }
 </style>
 </head>
@@ -1816,10 +1857,12 @@
       <button class="guide-close" id="btn-cal-close" style="width:24px;height:24px;font-size:12px;" aria-label="Stäng">✕</button>
     </div>
   </div>
-  <div id="cal-list"></div>
-  <div class="cal-events-box">
-    <div class="cal-events-title" data-i18n="nextEventsTitle">✦ Nästa himmelska händelser</div>
-    <div class="cal-events-grid" id="cal-events-grid"></div>
+  <div class="cal-body">
+    <div id="cal-list"></div>
+    <div class="cal-events-box">
+      <div class="cal-events-title" data-i18n="nextEventsTitle">✦ Nästa himmelska händelser</div>
+      <div class="cal-events-grid" id="cal-events-grid"></div>
+    </div>
   </div>
 </aside>
 
@@ -2114,6 +2157,7 @@
       tipCalFmt: 'Växla mellan kort och långt datumformat',
       mcDay: '☀ Dag', mcNight: '☾ Natt', mcTime: 'Lokal soltid', mcCoords: 'Koordinater', mcDist: 'Avst. Polaris', mcAlt: 'Solhöjd',
       mcStarBadge: '★ Stjärna', mcConstBadge: '✦ Stjärnbild', mcRA: 'Rektascension', mcDec: 'Deklination', mcMag: 'Magnitud', mcDistLy: 'Avstånd', mcLyUnit: 'ljusår', mcBrightest: 'Huvudstjärna', mcSeason: 'Bästa årstid', mcStarsWord: 'stjärnor', mcSkyNote: 'Stjärnhimlen roterar ett stjärndygn (23h 56m) kring Polaris.',
+      mcSunName: '☀ Solen', mcSunBadge: '☀ Sol', mcMoonName: '☾ Månen', mcPolarisName: '✦ Polaris', mcPolarisBadge: '✦ Polstjärnan', mcSubsolar: 'Subsolarpunkt', mcEclLon: 'Ekliptikal längd', mcIllum: 'Belysning', mcSublunar: 'Sublunär punkt', mcMoonAge: 'Månålder', mcMoonPhases: ['Nymåne','Tilltagande skära','Första kvarteret','Tilltagande gibbös','Fullmåne','Avtagande gibbös','Sista kvarteret','Avtagande skära'],
       mcNote: 'Modellnotis: Avståndet till Polaris följer azimutal skivgeometri, medan solhöjd & terminator beräknas från sfärisk efemerid.',
       mcSunrise: 'Uppgång', mcZenith: 'Zenit', mcSunset: 'Nedgång',
       mcTwilight: 'Gryning/Skym.', mcDaylight: 'Dagslängd',
@@ -2223,6 +2267,7 @@
       tipCalFmt: 'Toggle short vs. long date format',
       mcDay: '☀ Day', mcNight: '☾ Night', mcTime: 'Local Solar Time', mcCoords: 'Coordinates', mcDist: 'Dist. Polaris', mcAlt: 'Sun Altitude',
       mcStarBadge: '★ Star', mcConstBadge: '✦ Constellation', mcRA: 'Right Ascension', mcDec: 'Declination', mcMag: 'Magnitude', mcDistLy: 'Distance', mcLyUnit: 'ly', mcBrightest: 'Brightest Star', mcSeason: 'Best Season', mcStarsWord: 'stars', mcSkyNote: 'The celestial dome rotates once per sidereal day (23h 56m) around Polaris.',
+      mcSunName: '☀ The Sun', mcSunBadge: '☀ Sun', mcMoonName: '☾ The Moon', mcPolarisName: '✦ Polaris', mcPolarisBadge: '✦ North Star', mcSubsolar: 'Subsolar Point', mcEclLon: 'Ecliptic Lon.', mcIllum: 'Illumination', mcSublunar: 'Sublunar Point', mcMoonAge: 'Lunar Age', mcMoonPhases: ['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'],
       mcNote: 'Model note: Distance to Polaris uses azimuthal disc geometry, while solar altitude & terminator follow spherical ephemeris.',
       mcSunrise: 'Sunrise', mcZenith: 'Zenith', mcSunset: 'Sunset',
       mcTwilight: 'Dawn/Dusk', mcDaylight: 'Daylight',
@@ -2332,6 +2377,7 @@
       tipCalFmt: 'Kurzes / langes Datumsformat umschalten',
       mcDay: '☀ Tag', mcNight: '☾ Nacht', mcTime: 'Orts-Sonnenzeit', mcCoords: 'Koordinaten', mcDist: 'Entf. Polaris', mcAlt: 'Sonnenhöhe',
       mcStarBadge: '★ Stern', mcConstBadge: '✦ Sternbild', mcRA: 'Rektaszension', mcDec: 'Deklination', mcMag: 'Helligkeit', mcDistLy: 'Entfernung', mcLyUnit: 'Lj.', mcBrightest: 'Hauptstern', mcSeason: 'Beste Jahreszeit', mcStarsWord: 'Sterne', mcSkyNote: 'Der Sternenhimmel dreht sich in einem Sterntag (23h 56m) um Polaris.',
+      mcSunName: '☀ Die Sonne', mcSunBadge: '☀ Sonne', mcMoonName: '☾ Der Mond', mcPolarisName: '✦ Polaris', mcPolarisBadge: '✦ Polarstern', mcSubsolar: 'Subsolarer Punkt', mcEclLon: 'Eklipt. Länge', mcIllum: 'Beleuchtung', mcSublunar: 'Sublunarer Punkt', mcMoonAge: 'Mondalter', mcMoonPhases: ['Neumond','Zunehmende Sichel','Erstes Viertel','Zunehmender Mond','Vollmond','Abnehmender Mond','Letztes Viertel','Abnehmende Sichel'],
       mcNote: 'Modellhinweis: Distanz zu Polaris nutzt azimutale Scheibengeometrie; Sonnenhöhe & Terminator folgen sphärischer Ephemeride.',
       mcSunrise: 'Aufgang', mcZenith: 'Zenit', mcSunset: 'Untergang',
       mcTwilight: 'Dämmerung', mcDaylight: 'Tageslänge',
@@ -2441,6 +2487,7 @@
       tipCalFmt: 'Cambiar formato corto / largo',
       mcDay: '☀ Día', mcNight: '☾ Noche', mcTime: 'Hora Solar Local', mcCoords: 'Coordenadas', mcDist: 'Dist. Polaris', mcAlt: 'Altura Solar',
       mcStarBadge: '★ Estrella', mcConstBadge: '✦ Constelación', mcRA: 'Ascensión recta', mcDec: 'Declinación', mcMag: 'Magnitud', mcDistLy: 'Distancia', mcLyUnit: 'años luz', mcBrightest: 'Estrella principal', mcSeason: 'Mejor estación', mcStarsWord: 'estrellas', mcSkyNote: 'La bóveda celeste gira un día sidéreo (23h 56m) alrededor de Polaris.',
+      mcSunName: '☀ El Sol', mcSunBadge: '☀ Sol', mcMoonName: '☾ La Luna', mcPolarisName: '✦ Polaris', mcPolarisBadge: '✦ Estrella Polar', mcSubsolar: 'Punto subsolar', mcEclLon: 'Lon. eclíptica', mcIllum: 'Iluminación', mcSublunar: 'Punto sublunar', mcMoonAge: 'Edad lunar', mcMoonPhases: ['Luna nueva','Creciente','Cuarto creciente','Gibosa creciente','Luna llena','Gibosa menguante','Cuarto menguante','Menguante'],
       mcNote: 'Nota de modelo: La distancia a Polaris usa geometría azimutal; altura solar y terminador siguen efemérides esféricas.',
       mcSunrise: 'Salida', mcZenith: 'Cenit', mcSunset: 'Puesta',
       mcTwilight: 'Alba/Ocaso', mcDaylight: 'Luz solar',
@@ -2550,6 +2597,7 @@
       tipCalFmt: 'Basculer format court / long',
       mcDay: '☀ Jour', mcNight: '☾ Nuit', mcTime: 'Heure Solaire', mcCoords: 'Coordonnées', mcDist: 'Dist. Polaris', mcAlt: 'Hauteur Soleil',
       mcStarBadge: '★ Étoile', mcConstBadge: '✦ Constellation', mcRA: 'Ascension droite', mcDec: 'Déclinaison', mcMag: 'Magnitude', mcDistLy: 'Distance', mcLyUnit: 'a.l.', mcBrightest: 'Étoile principale', mcSeason: 'Meilleure saison', mcStarsWord: 'étoiles', mcSkyNote: 'La voûte céleste tourne en un jour sidéral (23h 56m) autour de Polaris.',
+      mcSunName: '☀ Le Soleil', mcSunBadge: '☀ Soleil', mcMoonName: '☾ La Lune', mcPolarisName: '✦ Polaris', mcPolarisBadge: '✦ Étoile Polaire', mcSubsolar: 'Point subsolaire', mcEclLon: 'Lon. écliptique', mcIllum: 'Illumination', mcSublunar: 'Point sublunaire', mcMoonAge: 'Âge lunaire', mcMoonPhases: ['Nouvelle Lune','Premier croissant','Premier quartier','Gibbeuse croissante','Pleine Lune','Gibbeuse décroissante','Dernier quartier','Dernier croissant'],
       mcNote: 'Note modèle : La distance à Polaris suit la géométrie azimutale ; hauteur solaire et terminateur suivent l’éphéméride sphérique.',
       mcSunrise: 'Lever', mcZenith: 'Zénith', mcSunset: 'Coucher',
       mcTwilight: 'Aube/Crépusc.', mcDaylight: 'Durée jour',
@@ -2659,6 +2707,7 @@
       tipCalFmt: 'Přepnout krátký / dlouhý formát',
       mcDay: '☀ Den', mcNight: '☾ Noc', mcTime: 'Místní slun. čas', mcCoords: 'Souřadnice', mcDist: 'Vzdál. Polárka', mcAlt: 'Výška Slunce',
       mcStarBadge: '★ Hvězda', mcConstBadge: '✦ Souhvězdí', mcRA: 'Rektascenze', mcDec: 'Deklinace', mcMag: 'Hvězdná vel.', mcDistLy: 'Vzdálenost', mcLyUnit: 'sv. let', mcBrightest: 'Nejjasnější hvězda', mcSeason: 'Nejlepší období', mcStarsWord: 'hvězd', mcSkyNote: 'Hvězdná obloha se otočí za jeden hvězdný den (23h 56m) kolem Polárky.',
+      mcSunName: '☀ Slunce', mcSunBadge: '☀ Slunce', mcMoonName: '☾ Měsíc', mcPolarisName: '✦ Polárka', mcPolarisBadge: '✦ Severka', mcSubsolar: 'Subsolární bod', mcEclLon: 'Eklipt. délka', mcIllum: 'Osvětlení', mcSublunar: 'Sublunární bod', mcMoonAge: 'Stáří Měsíce', mcMoonPhases: ['Nov','Dorůstající srpek','První čtvrť','Dorůstající Měsíc','Úplněk','Couvající Měsíc','Poslední čtvrť','Couvající srpek'],
       mcNote: 'Poznámka k modelu: Vzdálenost k Polárce vychází z azimutální geometrie; výška Slunce a terminátor ze sférické efemeridy.',
       mcSunrise: 'Východ', mcZenith: 'Zenit', mcSunset: 'Západ',
       mcTwilight: 'Úsvit/Soumr.', mcDaylight: 'Délka dne',
@@ -2872,8 +2921,43 @@
       es: ['Taurus (Tauro)', 'Conocida como el “ojo rojo del Toro”, una enorme gigante naranja cuyo nombre árabe significa “la que sigue” por ir tras las Pléyades.'],
       fr: ['Taurus (Taureau)', 'Surnommée « l’œil rouge du Taureau », géante orange dont le nom arabe signifie « celle qui suit » car elle poursuit les Pléiades.'],
       cs: ['Taurus (Býk)', 'Přezdívaná „ohnivé oko Býka“ — mohutný oranžový obr, jehož arabské jméno znamená „následovník“, protože následuje Plejády.']
+    },
+    '__sun': {
+      sv: ['Vår stjärna · G2V', 'Glider radiellt mellan Kräftans och Stenbockens vändkrets över året och fullbordar ett varv kring Polaris varje soldygn (24 h).'],
+      en: ['Our Star · G2V', 'Glides radially between the Tropics of Cancer and Capricorn across the year, completing one orbit around Polaris every solar day (24 h).'],
+      de: ['Unser Stern · G2V', 'Gleitet im Jahreslauf zwischen dem Wendekreis des Krebses und des Steinbocks und umrundet Polaris in genau einem Sonnentag (24 h).'],
+      es: ['Nuestra estrella · G2V', 'Se desplaza radialmente entre los trópicos de Cáncer y Capricornio a lo largo del año, completando una vuelta a Polaris cada día solar (24 h).'],
+      fr: ['Notre étoile · G2V', 'Glisse radialement entre les tropiques du Cancer et du Capricorne au fil de l’année, accomplissant un tour autour de Polaris chaque jour solaire (24 h).'],
+      cs: ['Naše hvězda · G2V', 'Během roku se posouvá mezi obratníky Raka a Kozoroha a oběhne Polárku za jeden sluneční den (24 h).']
+    },
+    '__moon': {
+      sv: ['Jordens drabant · 29,53 d', 'Roterar något långsammare än solen längs sin synodiska bana och visar aktuell månfas som en svart-silverfärgad Orloj-sfär.'],
+      en: ['Earth’s Satellite · 29.53 d', 'Orbits slightly slower than the Sun over the synodic month, displaying the live lunar phase as a black-and-silver Orloj sphere.'],
+      de: ['Begleiter der Erde · 29,53 d', 'Zieht im synodischen Monat etwas langsamer als die Sonne seine Bahn und zeigt die aktuelle Mondphase als zweifarbige Orloj-Kugel.'],
+      es: ['Satélite terrestre · 29,53 d', 'Gira ligeramente más lento que el Sol durante el mes sinódico, mostrando la fase lunar en vivo como una esfera Orloj negra y plateada.'],
+      fr: ['Satellite naturel · 29,53 j', 'Tourne légèrement plus lentement que le Soleil au fil du mois synodique, affichant la phase lunaire en direct comme une sphère Orloj.'],
+      cs: ['Družice Země · 29,53 d', 'Obíhá o něco pomaleji než Slunce během synodického měsíce a zobrazuje aktuální fázi Měsíce jako dvoubarevnou kouli Orloje.']
+    },
+    '__polaris': {
+      sv: ['Ursa Minor · F7Ib', 'Den fasta rotationsaxeln rakt över Nordpolen. Hela stjärnhimlen, solen, månen och planeterna kretsar kring denna punkt.'],
+      en: ['Ursa Minor · F7Ib', 'The fixed rotation axis directly above the North Pole. The entire celestial dome, Sun, Moon, and planets revolve around this pivot.'],
+      de: ['Ursa Minor · F7Ib', 'Die feste Drehachse direkt über dem Nordpol. Das gesamte Himmelsgewölbe, Sonne, Mond und Planeten kreisen um diesen Pol.'],
+      es: ['Ursa Minor · F7Ib', 'El eje fijo de rotación directamente sobre el Polo Norte. Toda la bóveda celeste, el Sol, la Luna y los planetas giran en torno a este punto.'],
+      fr: ['Ursa Minor · F7Ib', 'L’axe fixe de rotation directement au-dessus du Pôle Nord. Toute la voûte céleste, le Soleil, la Lune et les planètes tournent autour de ce pivot.'],
+      cs: ['Ursa Minor · F7Ib', 'Pevná osa otáčení přímo nad Severním pólem. Celá nebeská klenba, Slunce, Měsíc i planety krouží kolem tohoto bodu.']
     }
   };
+
+  const CELESTIAL_BODIES = {
+    sun: { id: 'sun' },
+    moon: { id: 'moon' },
+    polaris: { id: 'polaris', ra: 2.53, dec: 89.26, mag: '+1.98', distLy: 433, spec: 'F7Ib' }
+  };
+
+  function formatLonLat(lat, lon) {
+    const nLon = ((lon + 540) % 360) - 180;
+    return `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(nLon).toFixed(1)}°${nLon >= 0 ? 'E' : 'W'}`;
+  }
 
   function formatRA(raHours) {
     const h = Math.floor(raHours);
@@ -4889,6 +4973,10 @@
     const pos = latLonToDisc(astro.decl, astro.sunLon, R);
     const angle = pos.theta;
     const tipR = R * 1.12;
+    const sp = worldToScreen(pos.x, pos.y, 0);
+    screenSkyTargets.push({ kind: 'sun', obj: CELESTIAL_BODIES.sun, sx: sp.x, sy: sp.y });
+    const isSel = (state.pinnedSky && state.pinnedSky.obj === CELESTIAL_BODIES.sun) ||
+                  (!state.zenMode && state.hoveredSky && state.hoveredSky.obj === CELESTIAL_BODIES.sun);
 
     ctx.save();
     ctx.rotate(angle);
@@ -4941,6 +5029,14 @@
     ctx.fill();
     ctx.stroke();
 
+    if (isSel) {
+      ctx.strokeStyle = 'rgba(255, 240, 175, 0.85)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(sunR, 0, 16, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     ctx.restore();
   }
 
@@ -4949,6 +5045,10 @@
     const pos = latLonToDisc(astro.moonDecl * 0.85, astro.moonLon, R);
     const angle = pos.theta;
     const moonR = pos.r;
+    const mp = worldToScreen(pos.x, pos.y, 0);
+    screenSkyTargets.push({ kind: 'moon', obj: CELESTIAL_BODIES.moon, sx: mp.x, sy: mp.y });
+    const isSel = (state.pinnedSky && state.pinnedSky.obj === CELESTIAL_BODIES.moon) ||
+                  (!state.zenMode && state.hoveredSky && state.hoveredSky.obj === CELESTIAL_BODIES.moon);
 
     ctx.save();
     ctx.rotate(angle);
@@ -4989,6 +5089,14 @@
     ctx.ellipse(0, 0, Math.abs(phaseCos) * mr, mr, 0, waxing ? Math.PI / 2 : -Math.PI / 2, waxing ? -Math.PI / 2 : Math.PI / 2, phaseCos > 0);
     ctx.fill();
     ctx.restore();
+
+    if (isSel) {
+      ctx.strokeStyle = 'rgba(215, 232, 255, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     ctx.restore();
     ctx.restore();
@@ -5644,6 +5752,16 @@
       ctx.fill();
       ctx.restore();
 
+      screenSkyTargets.push({ kind: 'moon', obj: CELESTIAL_BODIES.moon, sx: mScr.x, sy: mScr.y });
+      if ((state.pinnedSky && state.pinnedSky.obj === CELESTIAL_BODIES.moon) ||
+          (!state.zenMode && state.hoveredSky && state.hoveredSky.obj === CELESTIAL_BODIES.moon)) {
+        ctx.strokeStyle = 'rgba(215, 232, 255, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(mScr.x, mScr.y, mr + 5.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
       // 6. Sun orbiting inside the 3D dome
       const sPos = latLonToDisc(astro.decl, astro.sunLon, R);
       const sZ = domeHeightAt(sPos.r, R) * tf * 0.62;
@@ -5693,6 +5811,16 @@
       ctx.arc(sScr.x, sScr.y, 8 * Math.min(1.3, Math.max(0.85, state.zoom)), 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+
+      screenSkyTargets.push({ kind: 'sun', obj: CELESTIAL_BODIES.sun, sx: sScr.x, sy: sScr.y });
+      if ((state.pinnedSky && state.pinnedSky.obj === CELESTIAL_BODIES.sun) ||
+          (!state.zenMode && state.hoveredSky && state.hoveredSky.obj === CELESTIAL_BODIES.sun)) {
+        ctx.strokeStyle = 'rgba(255, 240, 175, 0.85)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(sScr.x, sScr.y, 16, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
 
     // 7. Polaris Star at the Crown of the Firmament Dome
@@ -5715,6 +5843,16 @@
     }
     ctx.closePath();
     ctx.fill();
+
+    screenSkyTargets.push({ kind: 'polaris', obj: CELESTIAL_BODIES.polaris, sx: poleTop.x, sy: poleTop.y });
+    if ((state.pinnedSky && state.pinnedSky.obj === CELESTIAL_BODIES.polaris) ||
+        (!state.zenMode && state.hoveredSky && state.hoveredSky.obj === CELESTIAL_BODIES.polaris)) {
+      ctx.strokeStyle = 'rgba(255, 244, 195, 0.88)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(poleTop.x, poleTop.y, 15, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     // 8. Translucent Crystalline Firmament Glass Shell (outer silhouette arch)
     const leftEdge = worldToScreen(-R * Math.cos(state.rot), R * Math.sin(state.rot), 0);
@@ -5777,6 +5915,11 @@
 
   // --- Polaris Hub (Center Axis) ---
   function drawPolarisHub(R, tSec) {
+    const pp = worldToScreen(0, 0, 0);
+    screenSkyTargets.push({ kind: 'polaris', obj: CELESTIAL_BODIES.polaris, sx: pp.x, sy: pp.y });
+    const isSel = (state.pinnedSky && state.pinnedSky.obj === CELESTIAL_BODIES.polaris) ||
+                  (!state.zenMode && state.hoveredSky && state.hoveredSky.obj === CELESTIAL_BODIES.polaris);
+
     const pulse = 1 + 0.12 * Math.sin(tSec * 2.6);
     const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, 22 * pulse);
     glow.addColorStop(0, 'rgba(255, 250, 215, 1)');
@@ -5798,6 +5941,14 @@
     }
     ctx.closePath();
     ctx.fill();
+
+    if (isSel) {
+      ctx.strokeStyle = 'rgba(255, 244, 195, 0.88)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
 
   // --- Discreet Bearing Guide Lines from Selected Place to Polaris, Sun & Moon (2D & 3D) ---
@@ -6348,7 +6499,13 @@
   function updateMarkerCard(astro) {
     const tr = t();
     const city = state.zenMode ? state.pinnedCity : (state.pinnedCity || (!state.pinnedSky ? state.hoveredCity : null));
-    const sky = !city && state.layers.stars ? (state.zenMode ? state.pinnedSky : (state.pinnedSky || state.hoveredSky)) : null;
+    const rawSky = !city ? (state.zenMode ? state.pinnedSky : (state.pinnedSky || state.hoveredSky)) : null;
+    const skyAllowed = rawSky && (
+      rawSky.kind === 'polaris' ||
+      ((rawSky.kind === 'sun' || rawSky.kind === 'moon') && state.layers.orloj) ||
+      ((rawSky.kind === 'star' || rawSky.kind === 'constellation') && state.layers.stars)
+    );
+    const sky = skyAllowed ? rawSky : null;
 
     if (city && (city.isUserLocation || state.layers.cities || state.layers.ancient)) {
       mcK1.textContent = tr.mcTime;
@@ -6432,7 +6589,58 @@
       const badge = document.getElementById('mc-badge');
       badge.className = 'mc-badge sky';
 
-      if (sky.kind === 'star') {
+      if (sky.kind === 'sun') {
+        const info = (SKY_I18N.__sun && (SKY_I18N.__sun[currentLang] || SKY_I18N.__sun.en)) || ['', ''];
+        const z = ZODIAC[astro.zodiacIndex];
+        document.getElementById('mc-name').textContent = tr.mcSunName;
+        badge.textContent = tr.mcSunBadge;
+        badge.className = 'mc-badge day';
+        document.getElementById('mc-sub').textContent = `${info[0]} · ${z.sym} ${tr.zodiac[astro.zodiacIndex]}`;
+        mcK1.textContent = tr.telDec;
+        mcK2.textContent = tr.mcSubsolar;
+        mcK3.textContent = tr.mcEclLon;
+        mcK4.textContent = tr.telZodiac;
+        document.getElementById('mc-time').textContent = `${astro.decl >= 0 ? '+' : ''}${astro.decl.toFixed(1)}°`;
+        document.getElementById('mc-coords').textContent = formatLonLat(astro.decl, astro.sunLon);
+        document.getElementById('mc-dist').textContent = `${astro.eclipticLon.toFixed(1)}°`;
+        document.getElementById('mc-alt').textContent = `${z.sym} ${tr.zodiac[astro.zodiacIndex]}`;
+        mcSkyDesc.textContent = info[1];
+      } else if (sky.kind === 'moon') {
+        const info = (SKY_I18N.__moon && (SKY_I18N.__moon[currentLang] || SKY_I18N.__moon.en)) || ['', ''];
+        const illum = Math.round(((1 - Math.cos(astro.moonPhase * Math.PI * 2)) / 2) * 100);
+        const phaseIdx = Math.floor(((astro.moonPhase + 0.0625) % 1) * 8) % 8;
+        const phaseName = (tr.mcMoonPhases && tr.mcMoonPhases[phaseIdx]) || '';
+        const moonAge = (astro.moonPhase * 29.530588).toFixed(1);
+        document.getElementById('mc-name').textContent = tr.mcMoonName;
+        badge.textContent = `${illum}%`;
+        badge.className = 'mc-badge night';
+        document.getElementById('mc-sub').textContent = `${info[0]} · ${phaseName}`;
+        mcK1.textContent = tr.mcIllum;
+        mcK2.textContent = tr.mcSublunar;
+        mcK3.textContent = tr.mcMoonAge;
+        mcK4.textContent = tr.telDec;
+        document.getElementById('mc-time').textContent = `${illum}%`;
+        document.getElementById('mc-coords').textContent = formatLonLat(astro.moonDecl * 0.85, astro.moonLon);
+        document.getElementById('mc-dist').textContent = `${moonAge} d`;
+        document.getElementById('mc-alt').textContent = `${(astro.moonDecl * 0.85) >= 0 ? '+' : ''}${(astro.moonDecl * 0.85).toFixed(1)}°`;
+        mcSkyDesc.textContent = info[1];
+      } else if (sky.kind === 'polaris') {
+        const st = CELESTIAL_BODIES.polaris;
+        const info = (SKY_I18N.__polaris && (SKY_I18N.__polaris[currentLang] || SKY_I18N.__polaris.en)) || ['', ''];
+        document.getElementById('mc-name').textContent = tr.mcPolarisName;
+        badge.textContent = tr.mcPolarisBadge;
+        badge.className = 'mc-badge sky';
+        document.getElementById('mc-sub').textContent = info[0];
+        mcK1.textContent = tr.mcRA;
+        mcK2.textContent = tr.mcDec;
+        mcK3.textContent = tr.mcMag;
+        mcK4.textContent = tr.mcDistLy;
+        document.getElementById('mc-time').textContent = formatRA(st.ra);
+        document.getElementById('mc-coords').textContent = `+${st.dec.toFixed(2)}°`;
+        document.getElementById('mc-dist').textContent = `${st.mag} mag`;
+        document.getElementById('mc-alt').textContent = `${st.distLy} ${tr.mcLyUnit}`;
+        mcSkyDesc.textContent = info[1];
+      } else if (sky.kind === 'star') {
         const st = sky.obj;
         const info = (SKY_I18N[st.name] && (SKY_I18N[st.name][currentLang] || SKY_I18N[st.name].en)) || [st.constLatin, ''];
         document.getElementById('mc-name').textContent = `★ ${st.name}`;
@@ -6541,7 +6749,15 @@
       return;
     }
 
-    // Hover hit-test for city markers, bright stars & constellations
+    // Hover hit-test: Sun/Moon/Polaris first, then cities, then stars & constellations
+    const primaryHover = hitTestPrimaryBodies(e.clientX, e.clientY, 20);
+    if (primaryHover) {
+      state.hoveredCity = null;
+      state.hoveredSky = primaryHover;
+      canvas.style.cursor = 'pointer';
+      return;
+    }
+
     let closest = null;
     let minD = 18;
     for (const sc of screenCities) {
@@ -6560,6 +6776,17 @@
     }
     canvas.style.cursor = (state.hoveredCity || state.hoveredSky) ? 'pointer' : (state.rotateMode ? 'ew-resize' : 'grab');
   });
+
+  function hitTestPrimaryBodies(x, y, radius) {
+    let best = null, minD = radius;
+    for (const target of screenSkyTargets) {
+      if (target.kind !== 'sun' && target.kind !== 'moon' && target.kind !== 'polaris') continue;
+      if ((target.kind === 'sun' || target.kind === 'moon') && !state.layers.orloj) continue;
+      const d = Math.hypot(target.sx - x, target.sy - y);
+      if (d < minD) { minD = d; best = target; }
+    }
+    return best ? { kind: best.kind, obj: best.obj } : null;
+  }
 
   function hitTestSky(x, y, starRadius, constRadius) {
     if (!state.layers.stars) return null;
@@ -6590,27 +6817,34 @@
   function endPointer(e) {
     activePointers.delete(e.pointerId);
     if (dragging && movedDist < 6) {
-      // Click on city marker?
-      let clicked = null;
-      let minD = 20;
-      for (const sc of screenCities) {
-        const d = Math.hypot(sc.sx - e.clientX, sc.sy - e.clientY);
-        if (d < minD) {
-          minD = d;
-          clicked = sc.city;
-        }
-      }
-      if (clicked) {
-        state.pinnedCity = clicked === state.pinnedCity ? null : clicked;
-        state.pinnedSky = null;
+      // Primary celestial bodies first (Sun, Moon, Polaris)
+      const clickedPrimary = hitTestPrimaryBodies(e.clientX, e.clientY, 22);
+      if (clickedPrimary) {
+        state.pinnedSky = (state.pinnedSky && state.pinnedSky.obj === clickedPrimary.obj) ? null : clickedPrimary;
+        state.pinnedCity = null;
       } else {
-        const clickedSky = hitTestSky(e.clientX, e.clientY, 18, 26);
-        if (clickedSky) {
-          state.pinnedSky = (state.pinnedSky && state.pinnedSky.obj === clickedSky.obj) ? null : clickedSky;
-          state.pinnedCity = null;
-        } else {
-          state.pinnedCity = null;
+        // Click on city marker?
+        let clicked = null;
+        let minD = 20;
+        for (const sc of screenCities) {
+          const d = Math.hypot(sc.sx - e.clientX, sc.sy - e.clientY);
+          if (d < minD) {
+            minD = d;
+            clicked = sc.city;
+          }
+        }
+        if (clicked) {
+          state.pinnedCity = clicked === state.pinnedCity ? null : clicked;
           state.pinnedSky = null;
+        } else {
+          const clickedSky = hitTestSky(e.clientX, e.clientY, 18, 26);
+          if (clickedSky) {
+            state.pinnedSky = (state.pinnedSky && state.pinnedSky.obj === clickedSky.obj) ? null : clickedSky;
+            state.pinnedCity = null;
+          } else {
+            state.pinnedCity = null;
+            state.pinnedSky = null;
+          }
         }
       }
     }
@@ -6901,6 +7135,7 @@
   window.addEventListener('resize', () => {
     if (window.innerWidth >= 768) setMobileLayersOpen(false);
     updateLayersMaxHeight();
+    updateCalendarsMaxHeight();
   });
 
   const layerMap = {
@@ -6970,16 +7205,37 @@
   const btnCalToggle = document.getElementById('btn-cal-toggle');
   const btnCalFmt = document.getElementById('btn-cal-fmt');
 
+  function updateCalendarsMaxHeight() {
+    if (window.innerWidth >= 768) {
+      const calTop = 118;
+      const hudTimeEl = document.getElementById('hud-time');
+      if (hudTimeEl) {
+        const tRect = hudTimeEl.getBoundingClientRect();
+        if (tRect.left < 332) {
+          hudCalendars.style.maxHeight = `${Math.max(200, Math.floor(tRect.top - calTop - 12))}px`;
+          return;
+        }
+      }
+      hudCalendars.style.maxHeight = `${Math.max(220, window.innerHeight - 140)}px`;
+    } else {
+      hudCalendars.style.maxHeight = '';
+    }
+  }
+
   function setHistCalOpen(open) {
     hudCalendars.classList.toggle('open', open);
     chkHistCal.checked = open;
     btnCalToggle.style.borderColor = open ? 'var(--gold-bright)' : '';
     btnCalToggle.style.color = open ? 'var(--gold-bright)' : '';
-    if (open) updateHistoricalCalendars(state.simTime, true);
+    if (open) {
+      updateHistoricalCalendars(state.simTime, true);
+      updateCalendarsMaxHeight();
+    }
     updateLayerCounts();
     scheduleURLSync();
   }
   updateLayersMaxHeight();
+  updateCalendarsMaxHeight();
   updateLayerCounts();
   chkHistCal.addEventListener('change', e => setHistCalOpen(e.target.checked));
   btnCalToggle.addEventListener('click', () => setHistCalOpen(!hudCalendars.classList.contains('open')));
