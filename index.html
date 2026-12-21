@@ -1283,6 +1283,246 @@
     box-shadow: 0 0 14px rgba(92, 230, 255, 0.36);
   }
 
+  /* Dual-Needle True/Magnetic North Compass Popover */
+  #compass-popover {
+    position: fixed;
+    right: 76px;
+    bottom: 16px;
+    width: 274px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    padding: 12px 14px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 33;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(245, 215, 127, 0.28) transparent;
+  }
+  #compass-popover.open {
+    display: flex;
+  }
+  .cp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .cp-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold-bright);
+    letter-spacing: 0.03em;
+  }
+  .cp-rose-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  #cp-rose-svg {
+    width: 118px;
+    height: 118px;
+    display: block;
+    filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.48));
+  }
+  .cp-readout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  #cp-heading-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+  #cp-offset-badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(118, 212, 255, 0.35);
+    background: rgba(118, 212, 255, 0.12);
+    color: #9de1ff;
+  }
+  .cp-legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 9.5px;
+    color: var(--text-muted);
+  }
+  .cp-leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .cp-dot-n, .cp-dot-m {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .cp-dot-n { background: #f8de8b; }
+  .cp-dot-m { background: #76d4ff; }
+  .cp-mode-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: rgba(5, 8, 18, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 3px;
+  }
+  .cp-mode-btn {
+    padding: 6px 6px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s var(--ease-out);
+  }
+  .cp-mode-btn:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .cp-mode-btn.active[data-cmode="true"] {
+    background: rgba(229, 190, 90, 0.22);
+    border-color: rgba(248, 222, 139, 0.58);
+    color: var(--gold-bright);
+  }
+  .cp-mode-btn.active[data-cmode="magnetic"] {
+    background: rgba(92, 200, 255, 0.2);
+    border-color: rgba(118, 212, 255, 0.58);
+    color: #9de1ff;
+  }
+  .cp-decl-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .cp-decl-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+  .cp-auto-btn {
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    font-size: 9.5px;
+    font-weight: 500;
+    cursor: pointer;
+    max-width: 132px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .cp-auto-btn.active {
+    color: var(--gold-bright);
+    border-color: rgba(248, 222, 139, 0.5);
+    background: rgba(229, 190, 90, 0.16);
+  }
+  .cp-decl-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cp-decl-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+  #cp-decl-input {
+    width: 56px;
+    padding: 4px 5px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(6, 9, 18, 0.78);
+    color: var(--text-main);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    text-align: right;
+    color-scheme: dark;
+    outline: none;
+  }
+  #cp-decl-input:focus {
+    border-color: rgba(248, 222, 139, 0.6);
+  }
+  #cp-decl-slider {
+    flex: 1;
+    min-width: 0;
+    accent-color: #e5be5a;
+    cursor: pointer;
+  }
+  .cp-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .cp-act-btn {
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #d6deef;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .cp-act-btn:hover {
+    border-color: rgba(248, 222, 139, 0.5);
+    color: var(--gold-bright);
+    background: rgba(229, 190, 90, 0.14);
+  }
+  .cp-act-btn.live-on {
+    border-color: #5ce6ff;
+    background: rgba(92, 230, 255, 0.18);
+    color: #bff0ff;
+  }
+  .cp-act-btn.primary {
+    border-color: rgba(248, 222, 139, 0.48);
+    background: rgba(229, 190, 90, 0.16);
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+  .cp-calib {
+    padding-top: 6px;
+    border-top: 1px dashed rgba(212, 175, 55, 0.22);
+    font-size: 10px;
+    line-height: 1.4;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
   /* Zen / Screensaver Mode */
   body.zen-mode #hud-header,
   body.zen-mode #hud-layers,
@@ -1293,6 +1533,7 @@
   body.zen-mode #hud-nav,
   body.zen-mode #eclipse-banner,
   body.zen-mode #help-popover,
+  body.zen-mode #compass-popover,
   body.zen-mode #date-picker-popover,
   body.zen-mode #capsule-note {
     display: none !important;
@@ -1655,6 +1896,16 @@
       height: 30px !important;
       font-size: 13px !important;
     }
+    #compass-popover {
+      top: 112px;
+      right: 64px;
+      left: auto;
+      bottom: auto;
+      width: min(272px, calc(100vw - 74px));
+      max-height: calc(100dvh - 300px);
+      padding: 11px 12px;
+      -webkit-overflow-scrolling: touch;
+    }
   }
 </style>
 </head>
@@ -1950,15 +2201,21 @@
 
 <!-- Bottom-Right: Compass, 2D/3D Tilt, Rotate Mode, Zoom, Reset & Help -->
 <nav id="hud-nav" class="hud-panel" aria-label="Kartnavigering">
-  <button class="nav-btn" id="compass-btn" aria-pressed="false" title="Återställ rotation mot Polaris (0° N)">
+  <button class="nav-btn" id="compass-btn" aria-pressed="false" aria-expanded="false" aria-haspopup="dialog" title="Öppna kompass (Geografisk / Magnetisk norr)">
     <svg id="compass-needle" viewBox="0 0 24 24" fill="none">
       <circle cx="12" cy="12" r="10.5" stroke="rgba(245,215,127,0.28)" stroke-width="0.9" />
       <line x1="12" y1="1" x2="12" y2="3" stroke="rgba(245,215,127,0.75)" stroke-width="1" />
       <line x1="12" y1="21" x2="12" y2="23" stroke="rgba(147,157,181,0.55)" stroke-width="1" />
       <line x1="1" y1="12" x2="3" y2="12" stroke="rgba(147,157,181,0.55)" stroke-width="1" />
       <line x1="21" y1="12" x2="23" y2="12" stroke="rgba(147,157,181,0.55)" stroke-width="1" />
-      <polygon points="12,3.5 14.8,12 12,10.2 9.2,12" fill="#f5d77f" />
-      <polygon points="12,20.5 14.8,12 12,13.8 9.2,12" fill="#5b6680" />
+      <g id="compass-mag-group">
+        <line x1="12" y1="4.0" x2="12" y2="12" stroke="rgba(118,212,255,0.78)" stroke-width="1.35" stroke-linecap="round" />
+        <circle cx="12" cy="4.2" r="1.3" fill="#76d4ff" />
+      </g>
+      <g id="compass-true-group">
+        <polygon points="12,3.5 14.8,12 12,10.2 9.2,12" fill="#f5d77f" />
+        <polygon points="12,20.5 14.8,12 12,13.8 9.2,12" fill="#5b6680" />
+      </g>
       <circle cx="12" cy="12" r="1.8" fill="#fff4cc" />
     </svg>
   </button>
@@ -1981,6 +2238,80 @@
   <div class="hp-item" data-i18n="hint2">↻ Rotera-läge eller Högerklick/Shift+dra: Rotera (i 3D även luta)</div>
   <div class="hp-item" data-i18n="hint3">Klicka på stad/plats för soltid · Kompass centrerar på Polaris</div>
   <div class="hp-item" data-i18n="hint4">Esc: Stäng öppna fönster</div>
+</div>
+
+<!-- True / Magnetic North Dual-Needle Compass Popover -->
+<div id="compass-popover" class="hud-panel" role="dialog" aria-label="Kompass">
+  <div class="cp-head">
+    <span class="cp-title" data-i18n="cpTitle">🧭 Kompass</span>
+    <button class="guide-close" id="btn-cp-close" type="button" style="width:22px;height:22px;font-size:11px;" aria-label="Stäng">✕</button>
+  </div>
+  <div class="cp-rose-wrap">
+    <svg id="cp-rose-svg" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="rgba(5,9,20,0.66)" stroke="rgba(245,215,127,0.34)" stroke-width="1.2" />
+      <circle cx="60" cy="60" r="41" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.9" />
+      <polygon points="60,2 56.5,8.5 63.5,8.5" fill="rgba(248,222,139,0.9)" />
+      <g id="cp-rose-dial">
+        <line x1="60" y1="8" x2="60" y2="14" stroke="#f8de8b" stroke-width="1.5" />
+        <line x1="60" y1="106" x2="60" y2="112" stroke="rgba(147,157,181,0.6)" stroke-width="1.2" />
+        <line x1="8" y1="60" x2="14" y2="60" stroke="rgba(147,157,181,0.6)" stroke-width="1.2" />
+        <line x1="106" y1="60" x2="112" y2="60" stroke="rgba(147,157,181,0.6)" stroke-width="1.2" />
+        <line x1="60" y1="8" x2="60" y2="12" transform="rotate(30 60 60)" stroke="rgba(255,255,255,0.22)" stroke-width="0.9" />
+        <line x1="60" y1="8" x2="60" y2="12" transform="rotate(60 60 60)" stroke="rgba(255,255,255,0.22)" stroke-width="0.9" />
+        <line x1="60" y1="8" x2="60" y2="12" transform="rotate(120 60 60)" stroke="rgba(255,255,255,0.22)" stroke-width="0.9" />
+        <line x1="60" y1="8" x2="60" y2="12" transform="rotate(150 60 60)" stroke="rgba(255,255,255,0.22)" stroke-width="0.9" />
+        <line x1="60" y1="8" x2="60" y2="12" transform="rotate(210 60 60)" stroke="rgba(255,255,255,0.22)" stroke-width="0.9" />
+        <line x1="60" y1="8" x2="60" y2="12" transform="rotate(240 60 60)" stroke="rgba(255,255,255,0.22)" stroke-width="0.9" />
+        <line x1="60" y1="8" x2="60" y2="12" transform="rotate(300 60 60)" stroke="rgba(255,255,255,0.22)" stroke-width="0.9" />
+        <line x1="60" y1="8" x2="60" y2="12" transform="rotate(330 60 60)" stroke="rgba(255,255,255,0.22)" stroke-width="0.9" />
+        <text id="cp-card-n" x="60" y="23" text-anchor="middle" fill="#f8de8b" font-size="9" font-weight="700" font-family="Space Grotesk, sans-serif">N</text>
+        <text id="cp-card-e" x="98" y="63" text-anchor="middle" fill="#9fb0cf" font-size="8.5" font-weight="600" font-family="Space Grotesk, sans-serif">Ö</text>
+        <text id="cp-card-s" x="60" y="102" text-anchor="middle" fill="#9fb0cf" font-size="8.5" font-weight="600" font-family="Space Grotesk, sans-serif">S</text>
+        <text id="cp-card-w" x="22" y="63" text-anchor="middle" fill="#9fb0cf" font-size="8.5" font-weight="600" font-family="Space Grotesk, sans-serif">V</text>
+      </g>
+      <path id="cp-decl-arc" fill="none" stroke="rgba(118,212,255,0.72)" stroke-width="2" stroke-linecap="round" />
+      <g id="cp-mag-group" opacity="0.86">
+        <line x1="60" y1="26" x2="60" y2="60" stroke="#76d4ff" stroke-width="1.8" stroke-dasharray="3,2" stroke-linecap="round" />
+        <polygon points="60,20 56.5,27 63.5,27" fill="#76d4ff" />
+        <circle cx="60" cy="36" r="6" fill="rgba(6,16,32,0.9)" stroke="#76d4ff" stroke-width="1" />
+        <text x="60" y="39" text-anchor="middle" fill="#9de1ff" font-size="7.5" font-weight="700" font-family="JetBrains Mono, monospace">M</text>
+      </g>
+      <g id="cp-true-group">
+        <polygon points="60,18 65.5,60 60,54 54.5,60" fill="#f8de8b" />
+        <polygon points="60,102 65.5,60 60,66 54.5,60" fill="#515c74" />
+        <circle cx="60" cy="40" r="6" fill="rgba(28,22,8,0.92)" stroke="#f8de8b" stroke-width="1" />
+        <text x="60" y="43" text-anchor="middle" fill="#fff3c4" font-size="7.5" font-weight="700" font-family="JetBrains Mono, monospace">N</text>
+      </g>
+      <circle cx="60" cy="60" r="3.4" fill="#fff6d6" stroke="#181208" stroke-width="1" />
+    </svg>
+    <div class="cp-readout">
+      <span id="cp-heading-val">000° N</span>
+      <span id="cp-offset-badge">N ↔ M: 0.0°</span>
+    </div>
+    <div class="cp-legend">
+      <span class="cp-leg-item"><span class="cp-dot-n"></span><span data-i18n="cpModeTrue">Geografisk (N)</span></span>
+      <span class="cp-leg-item"><span class="cp-dot-m"></span><span data-i18n="cpModeMag">Magnetisk (M)</span></span>
+    </div>
+  </div>
+  <div class="cp-mode-toggle" role="group">
+    <button type="button" class="cp-mode-btn active" data-cmode="true" data-i18n="cpModeTrue">Geografisk (N)</button>
+    <button type="button" class="cp-mode-btn" data-cmode="magnetic" data-i18n="cpModeMag">Magnetisk (M)</button>
+  </div>
+  <div class="cp-decl-box">
+    <div class="cp-decl-top">
+      <span data-i18n="cpDeclLabel">Missvisning (deklination)</span>
+      <button type="button" id="btn-cp-auto" class="cp-auto-btn active">Auto</button>
+    </div>
+    <div class="cp-decl-controls">
+      <span class="cp-decl-num"><input type="number" id="cp-decl-input" min="-45" max="45" step="0.5" value="0.0" aria-label="Declination degrees" />°</span>
+      <input type="range" id="cp-decl-slider" min="-45" max="45" step="0.5" value="0" aria-label="Declination slider" />
+    </div>
+  </div>
+  <div class="cp-actions">
+    <button type="button" class="cp-act-btn" id="btn-cp-live" data-i18n="cpLiveBtn">📡 Live-kompass</button>
+    <button type="button" class="cp-act-btn primary" id="btn-cp-reset-true" data-i18n="cpResetTrue">✦ Nollställ till geografisk norr</button>
+  </div>
+  <div class="cp-calib" data-i18n="cpCalib">ℹ Rör mobilen i en åtta (∞) om riktningen driver.</div>
 </div>
 
 <!-- Floating City Marker Card -->
@@ -2196,6 +2527,7 @@
       compassDenied: 'Kompassbehörighet nekades.',
       compassNoSensor: 'Ingen kompasssensor tillgänglig på enheten.',
       compassReset: 'Rotation återställd mot Polaris (0° N)',
+      cpTitle: '🧭 Kompass', cpModeTrue: 'Geografisk (N)', cpModeMag: 'Magnetisk (M)', cpDeclLabel: 'Missvisning (deklination)', cpAuto: 'Auto', cpManual: 'Manuell', cpLiveBtn: '📡 Live-kompass', cpLiveStop: '⏹ Stoppa Live', cpResetTrue: '✦ Nollställ till geografisk norr', cpCalib: 'ℹ Rör mobilen i en åtta (∞) om riktningen driver.', cpNoPlace: 'Ingen plats', tipCompassBtn: 'Öppna kompass (Geografisk / Magnetisk norr)',
       ecSafe: '🐉 Drakvisare aktiv', ecSeason: '⚠ Förmörkelsesäsong',
       ecSolar: '☀ Solförmörkelse nära!', ecLunar: '☾ Månförmörkelse nära!',
       ecLabelSun: 'Sol–knut', ecLabelMoon: 'Måne–knut',
@@ -2306,6 +2638,7 @@
       compassDenied: 'Compass permission denied.',
       compassNoSensor: 'No compass sensor available on this device.',
       compassReset: 'Rotation reset toward Polaris (0° N)',
+      cpTitle: '🧭 Compass', cpModeTrue: 'True North (N)', cpModeMag: 'Magnetic (M)', cpDeclLabel: 'Declination (offset)', cpAuto: 'Auto', cpManual: 'Manual', cpLiveBtn: '📡 Live Compass', cpLiveStop: '⏹ Stop Live', cpResetTrue: '✦ Reset to True North', cpCalib: 'ℹ Move your phone in a figure-8 (∞) if heading drifts.', cpNoPlace: 'No location', tipCompassBtn: 'Open Compass (True / Magnetic North)',
       ecSafe: '🐉 Dragon Hand active', ecSeason: '⚠ Eclipse season',
       ecSolar: '☀ Solar eclipse near!', ecLunar: '☾ Lunar eclipse near!',
       ecLabelSun: 'Sun–node', ecLabelMoon: 'Moon–node',
@@ -2416,6 +2749,7 @@
       compassDenied: 'Kompasszugriff verweigert.',
       compassNoSensor: 'Kein Kompasssensor auf diesem Gerät verfügbar.',
       compassReset: 'Drehung auf Polaris zurückgesetzt (0° N)',
+      cpTitle: '🧭 Kompass', cpModeTrue: 'Geografisch (N)', cpModeMag: 'Magnetisch (M)', cpDeclLabel: 'Deklination (Missweisung)', cpAuto: 'Auto', cpManual: 'Manuell', cpLiveBtn: '📡 Live-Kompass', cpLiveStop: '⏹ Live stoppen', cpResetTrue: '✦ Auf geografisch Nord setzen', cpCalib: 'ℹ Gerät in einer Acht (∞) bewegen, falls die Richtung driftet.', cpNoPlace: 'Kein Ort', tipCompassBtn: 'Kompass öffnen (Geografisch / Magnetisch)',
       ecSafe: '🐉 Drachenzeiger aktiv', ecSeason: '⚠ Finsternis-Saison',
       ecSolar: '☀ Sonnenfinsternis nahe!', ecLunar: '☾ Mondfinsternis nahe!',
       ecLabelSun: 'Sonne–Knoten', ecLabelMoon: 'Mond–Knoten',
@@ -2526,6 +2860,7 @@
       compassDenied: 'Permiso de brújula denegado.',
       compassNoSensor: 'No hay sensor de brújula disponible.',
       compassReset: 'Rotación restablecida hacia Polaris (0° N)',
+      cpTitle: '🧭 Brújula', cpModeTrue: 'Geográfico (N)', cpModeMag: 'Magnético (M)', cpDeclLabel: 'Declinación magnética', cpAuto: 'Auto', cpManual: 'Manual', cpLiveBtn: '📡 Brújula en vivo', cpLiveStop: '⏹ Detener', cpResetTrue: '✦ Restablecer a norte geográfico', cpCalib: 'ℹ Mueve el móvil en forma de 8 (∞) si la dirección deriva.', cpNoPlace: 'Sin lugar', tipCompassBtn: 'Abrir brújula (Norte geográfico / magnético)',
       ecSafe: '🐉 Dragón activo', ecSeason: '⚠ Temporada de eclipses',
       ecSolar: '☀ ¡Eclipse solar cercano!', ecLunar: '☾ ¡Eclipse lunar cercano!',
       ecLabelSun: 'Sol–nodo', ecLabelMoon: 'Luna–nodo',
@@ -2636,6 +2971,7 @@
       compassDenied: 'Autorisation de boussole refusée.',
       compassNoSensor: 'Aucun capteur de boussole disponible.',
       compassReset: 'Rotation réinitialisée vers Polaris (0° N)',
+      cpTitle: '🧭 Boussole', cpModeTrue: 'Vrai Nord (N)', cpModeMag: 'Magnétique (M)', cpDeclLabel: 'Déclinaison magnétique', cpAuto: 'Auto', cpManual: 'Manuel', cpLiveBtn: '📡 Boussole en direct', cpLiveStop: '⏹ Arrêter', cpResetTrue: '✦ Réinitialiser au vrai Nord', cpCalib: 'ℹ Déplacez le téléphone en 8 (∞) si le cap dérive.', cpNoPlace: 'Aucun lieu', tipCompassBtn: 'Ouvrir la boussole (Nord géographique / magnétique)',
       ecSafe: '🐉 Dragon actif', ecSeason: '⚠ Saison d’éclipses',
       ecSolar: '☀ Éclipse solaire proche !', ecLunar: '☾ Éclipse lunaire proche !',
       ecLabelSun: 'Soleil–nœud', ecLabelMoon: 'Lune–nœud',
@@ -2746,6 +3082,7 @@
       compassDenied: 'Přístup ke kompasu byl odepřen.',
       compassNoSensor: 'Na tomto zařízení není dostupný kompas.',
       compassReset: 'Natočení obnoveno k Polárce (0° S)',
+      cpTitle: '🧭 Kompas', cpModeTrue: 'Geografický (N)', cpModeMag: 'Magnetický (M)', cpDeclLabel: 'Magnetická deklinace', cpAuto: 'Auto', cpManual: 'Ruční', cpLiveBtn: '📡 Živý kompas', cpLiveStop: '⏹ Zastavit', cpResetTrue: '✦ Obnovit na geografický sever', cpCalib: 'ℹ Pokud se směr odchyluje, opište mobilem osmičku (∞).', cpNoPlace: 'Bez místa', tipCompassBtn: 'Otevřít kompas (Geografický / Magnetický sever)',
       ecSafe: '🐉 Dračí ručička aktivní', ecSeason: '⚠ Období zatmění',
       ecSolar: '☀ Blízko zatmění Slunce!', ecLunar: '☾ Blízko zatmění Měsíce!',
       ecLabelSun: 'Slunce–uzel', ecLabelMoon: 'Měsíc–uzel',
@@ -3328,8 +3665,11 @@
     // Zen / Screensaver mode
     zenMode: false,
 
-    // Live device compass mode (mobile/tablet)
+    // Live device compass mode & True/Magnetic North settings
     liveCompass: false,
+    compassMode: 'true',     // 'true' (Geographic N) | 'magnetic' (Magnetic M)
+    compassDeclDeg: 0,       // Magnetic declination (+East, -West)
+    compassDeclAuto: true,   // Auto-estimate from selected place/location (fallback 0°)
 
     // Layers
     layers: { ...DEFAULT_LAYERS },
@@ -4722,10 +5062,14 @@
       drawMapAnnotations(R, astro);
     }
 
-    // Update Compass Needle Rotation
-    const needle = document.getElementById('compass-needle');
-    if (needle) {
-      needle.style.transform = `rotate(${(state.rot * 180 / Math.PI).toFixed(1)}deg)`;
+    // Update Compass Dual-Needle Rotation (True N & Magnetic M)
+    const rotDeg = state.rot * 180 / Math.PI;
+    const trueGrp = document.getElementById('compass-true-group');
+    const magGrp = document.getElementById('compass-mag-group');
+    if (trueGrp) trueGrp.setAttribute('transform', `rotate(${rotDeg.toFixed(1)} 12 12)`);
+    if (magGrp) magGrp.setAttribute('transform', `rotate(${(rotDeg + state.compassDeclDeg).toFixed(1)} 12 12)`);
+    if (compassPopover && compassPopover.classList.contains('open')) {
+      updateCompassRoseVisual(rotDeg);
     }
 
     // Update Pinned/Hovered Marker Card
@@ -6498,6 +6842,7 @@
     e.stopPropagation();
     state.pinnedCity = null;
     state.pinnedSky = null;
+    syncAutoDeclination();
   });
 
   function updateMarkerCard(astro) {
@@ -6850,6 +7195,7 @@
             state.pinnedSky = null;
           }
         }
+        syncAutoDeclination();
       }
     }
     if (activePointers.size === 0) {
@@ -6870,10 +7216,151 @@
     scheduleURLSync();
   }, { passive: false });
 
-  // --- HUD Controls Wiring ---
+  // --- HUD Controls Wiring & True/Magnetic North Compass ---
   const compassBtn = document.getElementById('compass-btn');
+  const compassPopover = document.getElementById('compass-popover');
+  const btnCpClose = document.getElementById('btn-cp-close');
+  const btnCpAuto = document.getElementById('btn-cp-auto');
+  const cpDeclInput = document.getElementById('cp-decl-input');
+  const cpDeclSlider = document.getElementById('cp-decl-slider');
+  const btnCpLive = document.getElementById('btn-cp-live');
+  const btnCpResetTrue = document.getElementById('btn-cp-reset-true');
+  const cpRoseDial = document.getElementById('cp-rose-dial');
+  const cpTrueGroup = document.getElementById('cp-true-group');
+  const cpMagGroup = document.getElementById('cp-mag-group');
+  const cpDeclArc = document.getElementById('cp-decl-arc');
+  const cpHeadingVal = document.getElementById('cp-heading-val');
+  const cpOffsetBadge = document.getElementById('cp-offset-badge');
   let compassWatchdog = null;
   let compassGotEvent = false;
+
+  // WMM-2025 degree-3 spherical harmonic geomagnetic declination estimator (deg, +East / -West)
+  function estimateMagneticDeclinationDeg(latDeg, lonDeg) {
+    if (!Number.isFinite(latDeg) || !Number.isFinite(lonDeg) || Math.abs(latDeg) > 89) return 0;
+    const lat = latDeg * Math.PI / 180;
+    const lon = lonDeg * Math.PI / 180;
+    const theta = Math.PI / 2 - lat;
+    const st = Math.sin(theta), ct = Math.cos(theta);
+    if (Math.abs(st) < 1e-4) return 0;
+    const g10 = -29350, g11 = -1410, h11 = 4553;
+    const g20 = -2556, g21 = 2951, h21 = -3134, g22 = 1649, h22 = -815;
+    const g30 = 1361, g31 = -2404, h31 = -56, g32 = 1243, h32 = 238, g33 = 453, h33 = -539;
+    const c1 = Math.cos(lon), s1 = Math.sin(lon);
+    const c2 = Math.cos(2 * lon), s2 = Math.sin(2 * lon);
+    const c3 = Math.cos(3 * lon), s3 = Math.sin(3 * lon);
+    const sq3 = Math.sqrt(3), sq6 = Math.sqrt(6), sq15 = Math.sqrt(15), sq10 = Math.sqrt(10);
+    const dP10 = -st, dP11 = ct;
+    const dP20 = -3 * ct * st, dP21 = sq3 * (ct * ct - st * st), dP22 = sq3 * st * ct;
+    const dP30 = -1.5 * st * (5 * ct * ct - 1);
+    const dP31 = (sq6 / 4) * (ct * (5 * ct * ct - 1) - 10 * st * st * ct);
+    const dP32 = (sq15 / 2) * (2 * st * ct * ct - st * st * st);
+    const dP33 = (3 * sq10 / 4) * st * st * ct;
+    const X = dP10 * g10 + dP11 * (g11 * c1 + h11 * s1)
+            + dP20 * g20 + dP21 * (g21 * c1 + h21 * s1) + dP22 * (g22 * c2 + h22 * s2)
+            + dP30 * g30 + dP31 * (g31 * c1 + h31 * s1) + dP32 * (g32 * c2 + h32 * s2) + dP33 * (g33 * c3 + h33 * s3);
+    const Y = (g11 * s1 - h11 * c1)
+            + sq3 * ct * (g21 * s1 - h21 * c1) + sq3 * st * (g22 * s2 - h22 * c2)
+            + (sq6 / 4) * (5 * ct * ct - 1) * (g31 * s1 - h31 * c1)
+            + sq15 * ct * st * (g32 * s2 - h32 * c2)
+            + (3 * sq10 / 4) * st * st * (g33 * s3 - h33 * c3);
+    const deg = Math.atan2(Y, X) * 180 / Math.PI;
+    return Math.max(-45, Math.min(45, Math.round(deg * 10) / 10));
+  }
+
+  function getActiveDeclRef() {
+    if (state.pinnedCity && !state.pinnedCity.polaris) return state.pinnedCity;
+    if (state.userLocation) return state.userLocation;
+    return null;
+  }
+
+  function formatDeclText(deg) {
+    const abs = Math.abs(deg).toFixed(1);
+    if (Math.abs(deg) < 0.05) return '0.0°';
+    const tr = t();
+    const dir = deg > 0 ? tr.cardinals[1] : tr.cardinals[3];
+    return `${deg > 0 ? '+' : '-'}${abs}° ${dir}`;
+  }
+
+  function updateCompassUI() {
+    const tr = t();
+    document.querySelectorAll('.cp-mode-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.cmode === state.compassMode);
+    });
+    const decl = state.compassDeclDeg;
+    if (document.activeElement !== cpDeclInput) cpDeclInput.value = decl.toFixed(1);
+    if (document.activeElement !== cpDeclSlider) cpDeclSlider.value = String(decl);
+    const ref = getActiveDeclRef();
+    btnCpAuto.classList.toggle('active', state.compassDeclAuto);
+    if (state.compassDeclAuto) {
+      btnCpAuto.textContent = ref ? `${tr.cpAuto} · ${getPlaceLabel(ref).name}` : `${tr.cpAuto} · 0°`;
+    } else {
+      btnCpAuto.textContent = tr.cpManual;
+    }
+    cpOffsetBadge.textContent = `N ↔ M: ${formatDeclText(decl)}`;
+    btnCpLive.textContent = state.liveCompass ? tr.cpLiveStop : tr.cpLiveBtn;
+    btnCpLive.classList.toggle('live-on', state.liveCompass);
+    const liveOk = supportsLiveCompass();
+    btnCpLive.style.display = liveOk ? '' : 'none';
+    updateCompassRoseVisual(state.rot * 180 / Math.PI);
+  }
+
+  function updateCompassRoseVisual(rotDeg) {
+    const decl = state.compassDeclDeg;
+    if (cpRoseDial) cpRoseDial.setAttribute('transform', `rotate(${rotDeg.toFixed(1)} 60 60)`);
+    if (cpTrueGroup) cpTrueGroup.setAttribute('transform', `rotate(${rotDeg.toFixed(1)} 60 60)`);
+    if (cpMagGroup) cpMagGroup.setAttribute('transform', `rotate(${(rotDeg + decl).toFixed(1)} 60 60)`);
+    if (cpDeclArc) {
+      if (Math.abs(decl) < 0.2) {
+        cpDeclArc.setAttribute('d', '');
+      } else {
+        const r = 34;
+        const a0 = (rotDeg - 90) * Math.PI / 180;
+        const a1 = (rotDeg + decl - 90) * Math.PI / 180;
+        const x0 = 60 + Math.cos(a0) * r;
+        const y0 = 60 + Math.sin(a0) * r;
+        const x1 = 60 + Math.cos(a1) * r;
+        const y1 = 60 + Math.sin(a1) * r;
+        const sweep = decl >= 0 ? 1 : 0;
+        cpDeclArc.setAttribute('d', `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 ${sweep} ${x1.toFixed(2)} ${y1.toFixed(2)}`);
+      }
+    }
+    if (cpHeadingVal) {
+      const refOffset = state.compassMode === 'magnetic' ? decl : 0;
+      const h = (((-(rotDeg + refOffset)) % 360) + 360) % 360;
+      const idx = Math.round(h / 45) % 8;
+      const tag = state.compassMode === 'magnetic' ? 'M' : t().dirs8[idx];
+      const valStr = `${String(Math.round(h) % 360).padStart(3, '0')}° ${t().dirs8[idx]}${state.compassMode === 'magnetic' ? ` (${tag})` : ''}`;
+      cpHeadingVal.textContent = valStr;
+    }
+  }
+
+  function syncAutoDeclination() {
+    if (!state.compassDeclAuto) {
+      updateCompassUI();
+      return;
+    }
+    const oldDecl = state.compassDeclDeg;
+    const ref = getActiveDeclRef();
+    const nextDecl = ref ? estimateMagneticDeclinationDeg(ref.lat, ref.lon) : 0;
+    state.compassDeclDeg = nextDecl;
+    if (state.compassMode === 'magnetic' && !state.liveCompass && Math.abs(nextDecl - oldDecl) > 0.01) {
+      state.targetRot -= ((nextDecl - oldDecl) * Math.PI / 180);
+    }
+    updateCompassUI();
+  }
+
+  function setCompassPopoverOpen(open) {
+    const show = Boolean(open);
+    compassPopover.classList.toggle('open', show);
+    compassBtn.setAttribute('aria-expanded', String(show));
+    if (show) {
+      helpPopover.classList.remove('open');
+      btnHelp.classList.remove('active');
+      btnHelp.setAttribute('aria-expanded', 'false');
+      if (typeof setMobileLayersOpen === 'function') setMobileLayersOpen(false);
+      updateCompassUI();
+    }
+  }
 
   function supportsLiveCompass() {
     if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return false;
@@ -6891,7 +7378,11 @@
     }
     if (heading == null) return;
     compassGotEvent = true;
-    const desired = -(heading * Math.PI / 180);
+    // Sensor heading is relative to Magnetic North; add declination (+East) for True North mode
+    const effectiveHeading = state.compassMode === 'true'
+      ? heading + state.compassDeclDeg
+      : heading;
+    const desired = -(effectiveHeading * Math.PI / 180);
     let delta = desired - state.targetRot;
     while (delta > Math.PI) delta -= Math.PI * 2;
     while (delta < -Math.PI) delta += Math.PI * 2;
@@ -6909,33 +7400,17 @@
     state.liveCompass = false;
     compassBtn.classList.remove('active', 'live-compass');
     compassBtn.setAttribute('aria-pressed', 'false');
+    updateCompassUI();
     if (wasOn && !silent) showToast(t().compassOff, false, 1800);
   }
 
-  function resetView() {
-    stopLiveCompass(true);
-    state.targetX = 0;
-    state.targetY = 0;
-    state.targetZoom = 1;
-    state.targetRot = 0;
-    state.targetPitch3D = 1.02;
-    state.pinnedCity = null;
-    state.pinnedSky = null;
-    scheduleURLSync();
-  }
-
-  compassBtn.addEventListener('click', async () => {
+  async function toggleLiveCompass() {
     if (!supportsLiveCompass()) {
-      const moved = Math.abs(state.targetRot) > 0.01;
-      state.targetRot = 0;
-      if (moved) showToast(t().compassReset, false, 1800);
-      scheduleURLSync();
+      showToast(t().compassNoSensor, true, 2600);
       return;
     }
     if (state.liveCompass) {
       stopLiveCompass(false);
-      state.targetRot = 0;
-      scheduleURLSync();
       return;
     }
     if (typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -6954,6 +7429,7 @@
     state.liveCompass = true;
     compassBtn.classList.add('active', 'live-compass');
     compassBtn.setAttribute('aria-pressed', 'true');
+    updateCompassUI();
     window.addEventListener('deviceorientationabsolute', handleDeviceOrientation);
     window.addEventListener('deviceorientation', handleDeviceOrientation);
     showToast(t().compassOn, false, 2000);
@@ -6963,7 +7439,77 @@
         showToast(t().compassNoSensor, true, 3200);
       }
     }, 2500);
+  }
+
+  function resetToTrueNorth() {
+    stopLiveCompass(true);
+    state.compassMode = 'true';
+    state.targetRot = 0;
+    updateCompassUI();
+    showToast(t().compassReset, false, 1800);
+    scheduleURLSync();
+  }
+
+  function resetView() {
+    stopLiveCompass(true);
+    state.compassMode = 'true';
+    state.targetX = 0;
+    state.targetY = 0;
+    state.targetZoom = 1;
+    state.targetRot = 0;
+    state.targetPitch3D = 1.02;
+    state.pinnedCity = null;
+    state.pinnedSky = null;
+    syncAutoDeclination();
+    scheduleURLSync();
+  }
+
+  compassBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    setCompassPopoverOpen(!compassPopover.classList.contains('open'));
   });
+  btnCpClose.addEventListener('click', () => setCompassPopoverOpen(false));
+  document.addEventListener('click', e => {
+    if (compassPopover.classList.contains('open') &&
+        !compassPopover.contains(e.target) &&
+        !compassBtn.contains(e.target)) {
+      setCompassPopoverOpen(false);
+    }
+  });
+  document.querySelectorAll('.cp-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.cmode;
+      if (next === state.compassMode) return;
+      const declRad = state.compassDeclDeg * Math.PI / 180;
+      state.compassMode = next;
+      if (!state.liveCompass) {
+        state.targetRot += (next === 'magnetic' ? -declRad : declRad);
+      }
+      updateCompassUI();
+      scheduleURLSync();
+    });
+  });
+  function setManualDeclination(val) {
+    const parsed = parseFloat(val);
+    if (!Number.isFinite(parsed)) return;
+    const clamped = Math.max(-45, Math.min(45, Math.round(parsed * 2) / 2));
+    const oldDecl = state.compassDeclDeg;
+    state.compassDeclAuto = false;
+    state.compassDeclDeg = clamped;
+    if (state.compassMode === 'magnetic' && !state.liveCompass && Math.abs(clamped - oldDecl) > 0.01) {
+      state.targetRot -= ((clamped - oldDecl) * Math.PI / 180);
+    }
+    updateCompassUI();
+  }
+  cpDeclInput.addEventListener('input', e => setManualDeclination(e.target.value));
+  cpDeclSlider.addEventListener('input', e => setManualDeclination(e.target.value));
+  btnCpAuto.addEventListener('click', () => {
+    state.compassDeclAuto = true;
+    syncAutoDeclination();
+  });
+  btnCpLive.addEventListener('click', toggleLiveCompass);
+  btnCpResetTrue.addEventListener('click', resetToTrueNorth);
+  updateCompassUI();
   document.getElementById('btn-reset').addEventListener('click', resetView);
   document.getElementById('btn-zoom-in').addEventListener('click', () => {
     state.targetZoom = Math.min(4.8, state.targetZoom * 1.25);
@@ -7000,6 +7546,7 @@
     const open = helpPopover.classList.toggle('open');
     btnHelp.classList.toggle('active', open);
     btnHelp.setAttribute('aria-expanded', String(open));
+    if (open) setCompassPopoverOpen(false);
   });
   document.addEventListener('click', e => {
     if (helpPopover.classList.contains('open') && !helpPopover.contains(e.target) && e.target !== btnHelp) {
@@ -7071,7 +7618,10 @@
     hudLayers.classList.toggle('sheet-open', show);
     layersSheetBackdrop.classList.toggle('open', show);
     mobileLayersBtn.setAttribute('aria-expanded', String(show));
-    if (show) requestAnimationFrame(updateLayerScrollFade);
+    if (show) {
+      setCompassPopoverOpen(false);
+      requestAnimationFrame(updateLayerScrollFade);
+    }
   }
 
   document.getElementById('layers-toggle').addEventListener('click', e => {
@@ -7436,6 +7986,7 @@
         state.pinnedSky = null;
       }
       openDatePicker(false);
+      setCompassPopoverOpen(false);
       setMobileLayersOpen(false);
       guideBackdrop.classList.remove('open');
       helpPopover.classList.remove('open');
@@ -7670,6 +8221,7 @@
         state.pinnedSky = null;
         lastSolarDayKey = '';
         btnLocate.classList.add('active');
+        syncAutoDeclination();
       },
       err => {
         btnLocate.classList.remove('loading');
@@ -7712,7 +8264,16 @@
     document.getElementById('btn-zoom-out').title = tr.tipZoomOut;
     document.getElementById('btn-reset').title = tr.tipReset;
     btnTilt.title = state.tilt3D ? tr.tipTilt2D : tr.tipTilt3D;
-    compassBtn.title = supportsLiveCompass() ? tr.tipCompassMobile : tr.tipCompassDesktop;
+    compassBtn.title = tr.tipCompassBtn;
+    const cn = document.getElementById('cp-card-n');
+    const ce = document.getElementById('cp-card-e');
+    const cs = document.getElementById('cp-card-s');
+    const cw = document.getElementById('cp-card-w');
+    if (cn) cn.textContent = tr.cardinals[0];
+    if (ce) ce.textContent = tr.cardinals[1];
+    if (cs) cs.textContent = tr.cardinals[2];
+    if (cw) cw.textContent = tr.cardinals[3];
+    updateCompassUI();
     populateCapsules();
 
     guideGrid.innerHTML = tr.guideCards
