@@ -6023,15 +6023,17 @@
       const sc = toScreen2D(cx, cy);
       screenSkyTargets.push({ kind: 'constellation', obj: c, idx, sx: sc.x, sy: sc.y, pts: screenPts });
 
-      // Constellation label (always upright in screen space & localized)
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(-(astro.siderealAngle + state.rot));
-      ctx.fillStyle = isSel ? '#fff0b3' : 'rgba(175, 218, 255, 0.62)';
-      ctx.font = `${isSel ? 700 : 500} ${Math.max(8, R * 0.032)}px "Cinzel", Georgia, serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText(constNames[idx] || c.name, 0, -8);
-      ctx.restore();
+      // Constellation label (only shown when clicked/pinned, upright & localized)
+      if (state.pinnedSky && state.pinnedSky.obj === c) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-(astro.siderealAngle + state.rot));
+        ctx.fillStyle = '#fff0b3';
+        ctx.font = `700 ${Math.max(8, R * 0.032)}px "Cinzel", Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(constNames[idx] || c.name, 0, -8);
+        ctx.restore();
+      }
     });
 
     // Named bright navigation stars
@@ -6064,14 +6066,14 @@
       ctx.moveTo(p.x, p.y - gLen); ctx.lineTo(p.x, p.y + gLen);
       ctx.stroke();
 
-      if (state.zoom >= 1.25 || isSel) {
+      if (state.pinnedSky && state.pinnedSky.obj === st) {
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(-(astro.siderealAngle + state.rot));
-        ctx.fillStyle = isSel ? '#fff4cc' : 'rgba(235, 242, 255, 0.75)';
-        ctx.font = `${isSel ? 600 : 400} ${Math.max(8, R * 0.028)}px "Inter", sans-serif`;
+        ctx.fillStyle = '#fff4cc';
+        ctx.font = `600 ${Math.max(8, R * 0.028)}px "Inter", sans-serif`;
         ctx.textAlign = 'left';
-        ctx.fillText(st.name, isSel ? 10 : 6, 3);
+        ctx.fillText(st.name, 10, 3);
         ctx.restore();
       }
     }
@@ -6507,7 +6509,7 @@
           ctx.arc(pt.x, pt.y, isSel ? 2.8 : 1.9, 0, Math.PI * 2);
           ctx.fill();
         }
-        if (isSel) {
+        if (state.pinnedSky && state.pinnedSky.obj === c) {
           ctx.fillStyle = '#fff0b3';
           ctx.font = `700 ${Math.max(9, R * 0.032)}px "Cinzel", Georgia, serif`;
           ctx.textAlign = 'center';
@@ -6532,10 +6534,10 @@
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, isSel ? 3.4 : 2.5, 0, Math.PI * 2);
         ctx.fill();
-        if (state.zoom >= 1.25 || isSel) {
-          ctx.fillStyle = isSel ? '#fff4cc' : 'rgba(235, 244, 255, 0.72)';
-          ctx.font = `${isSel ? 600 : 400} 9.5px "Inter", sans-serif`;
-          ctx.fillText(st.name, pt.x + (isSel ? 9 : 5), pt.y + 3);
+        if (state.pinnedSky && state.pinnedSky.obj === st) {
+          ctx.fillStyle = '#fff4cc';
+          ctx.font = `600 9.5px "Inter", sans-serif`;
+          ctx.fillText(st.name, pt.x + 9, pt.y + 3);
         }
       }
     }
@@ -7469,7 +7471,10 @@
   function updateMarkerCard(astro) {
     const tr = t();
     const city = state.zenMode ? state.pinnedCity : (state.pinnedCity || (!state.pinnedSky ? state.hoveredCity : null));
-    const rawSky = !city ? (state.zenMode ? state.pinnedSky : (state.pinnedSky || state.hoveredSky)) : null;
+    const hoverSky = (!state.zenMode && state.hoveredSky &&
+      state.hoveredSky.kind !== 'star' && state.hoveredSky.kind !== 'constellation')
+      ? state.hoveredSky : null;
+    const rawSky = !city ? (state.pinnedSky || hoverSky) : null;
     const skyAllowed = rawSky && (
       rawSky.kind === 'polaris' ||
       ((rawSky.kind === 'sun' || rawSky.kind === 'moon') && state.layers.orloj) ||
