@@ -856,6 +856,27 @@
     line-height: 1.48;
     color: #d6dfef;
   }
+  .mc-detail-btn {
+    display: none;
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 222, 139, 0.5);
+    background: rgba(229, 190, 90, 0.16);
+    color: var(--gold-bright);
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: all 0.16s var(--ease-out);
+  }
+  .mc-detail-btn:hover {
+    background: rgba(229, 190, 90, 0.28);
+    border-color: rgba(255, 236, 172, 0.8);
+    transform: translateY(-1px);
+  }
   .mc-note {
     margin-top: 7px;
     padding-top: 6px;
@@ -1534,6 +1555,7 @@
   body.zen-mode #eclipse-banner,
   body.zen-mode #help-popover,
   body.zen-mode #compass-popover,
+  body.zen-mode #detail-zoom-pill,
   body.zen-mode #date-picker-popover,
   body.zen-mode #capsule-note {
     display: none !important;
@@ -1704,6 +1726,201 @@
   }
   @media (max-width: 640px) {
     .guide-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Deep-Zoom Detail Map Trigger Pill & Leaflet Detail Map Modal */
+  #detail-zoom-pill {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 28;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 222, 139, 0.52);
+    background: rgba(10, 14, 28, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58), 0 0 18px rgba(229, 190, 90, 0.18);
+    color: var(--gold-bright);
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out), background 0.16s ease, border-color 0.16s ease;
+  }
+  #detail-zoom-pill.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+  #detail-zoom-pill:hover {
+    background: rgba(24, 30, 52, 0.94);
+    border-color: rgba(255, 238, 178, 0.82);
+  }
+  #detail-zoom-pill .dzp-loc {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #cfd8ec;
+    border-left: 1px solid rgba(248, 222, 139, 0.28);
+    padding-left: 7px;
+  }
+  #detail-map-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 4, 10, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 55;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #detail-map-backdrop.open {
+    display: flex;
+  }
+  #detail-map-modal {
+    width: min(980px, 100%);
+    height: min(82vh, 700px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: rgba(10, 14, 26, 0.96);
+    border: 1px solid rgba(245, 215, 127, 0.46);
+    border-radius: 18px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(245, 215, 127, 0.18);
+    color: var(--text-main);
+  }
+  .dm-head {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+    background: rgba(8, 12, 23, 0.92);
+  }
+  .dm-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .dm-title-group h2 {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: var(--gold-bright);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dm-coords {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+  .dm-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .dm-layers {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(4, 7, 15, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .dm-layer-btn {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #c2cbe0;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s var(--ease-out);
+  }
+  .dm-layer-btn:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .dm-layer-btn.active {
+    background: rgba(229, 190, 90, 0.22);
+    border-color: rgba(248, 222, 139, 0.56);
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+  .dm-canvas-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #0a101d;
+  }
+  #detail-leaflet-map {
+    width: 100%;
+    height: 100%;
+    background: #0a101d;
+  }
+  .dm-status {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-main);
+    background: rgba(6, 10, 20, 0.82);
+    z-index: 600;
+  }
+  .dm-status.visible {
+    display: flex;
+  }
+  .dm-orloj-pin {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff8dc 25%, #e5be5a 70%, rgba(229, 190, 90, 0.15) 100%);
+    border: 2px solid #0b0f1b;
+    box-shadow: 0 0 14px rgba(248, 222, 139, 0.9), 0 0 4px rgba(0, 0, 0, 0.7);
+  }
+  #detail-leaflet-map .leaflet-control-attribution {
+    background: rgba(8, 11, 22, 0.84) !important;
+    color: #cfd8ec !important;
+    font-size: 10px !important;
+    padding: 3px 7px !important;
+    border-top-left-radius: 8px;
+  }
+  #detail-leaflet-map .leaflet-control-attribution a {
+    color: var(--gold-bright) !important;
+  }
+  #detail-leaflet-map .leaflet-popup-content-wrapper,
+  #detail-leaflet-map .leaflet-popup-tip {
+    background: rgba(10, 14, 26, 0.94);
+    color: var(--text-main);
+    border: 1px solid rgba(245, 215, 127, 0.42);
   }
 
   /* Responsive Mobile */
@@ -1905,6 +2122,27 @@
       max-height: calc(100dvh - 300px);
       padding: 11px 12px;
       -webkit-overflow-scrolling: touch;
+    }
+    #detail-zoom-pill {
+      top: 68px;
+      max-width: calc(100vw - 120px);
+      font-size: 11px;
+      padding: 6px 11px;
+    }
+    #detail-map-backdrop {
+      padding: 8px;
+    }
+    #detail-map-modal {
+      height: min(86dvh, 660px);
+      border-radius: 14px;
+    }
+    .dm-head {
+      padding: 10px 12px;
+      gap: 8px;
+    }
+    .dm-layer-btn {
+      font-size: 10.5px;
+      padding: 4px 8px;
     }
   }
 </style>
@@ -2336,6 +2574,7 @@
   </div>
   <div class="mc-bearings" id="mc-bearings"></div>
   <div class="mc-sky-desc" id="mc-sky-desc"></div>
+  <button type="button" class="mc-detail-btn" id="mc-detail-map-btn" data-i18n="btnDetailMap">🗺 Detaljkarta</button>
   <div class="mc-note" id="mc-note" data-i18n="mcNote">Modellnotis: Avståndet till Polaris följer azimutal skivgeometri, medan solhöjd &amp; terminator beräknas från sfärisk efemerid.</div>
 </div>
 
@@ -2347,6 +2586,36 @@
 <div class="zen-corner-bar">
   <button id="btn-zen-clock-toggle" type="button" aria-pressed="true" title="Visa/dölj UTC- och datumrad">🕒</button>
   <button id="btn-zen-exit" type="button" aria-label="Avsluta Zen">✕ <span data-i18n="zenExit">Avsluta Zen</span></button>
+</div>
+
+<!-- Deep-Zoom Detail Map Trigger Pill -->
+<button type="button" id="detail-zoom-pill" aria-haspopup="dialog">
+  <span data-i18n="btnDetailMap">🗺 Detaljkarta</span>
+  <span class="dzp-loc" id="detail-zoom-loc"></span>
+</button>
+
+<!-- Leaflet Street & Topographic Detail Map Modal -->
+<div id="detail-map-backdrop" role="dialog" aria-modal="true" aria-labelledby="dm-title">
+  <div id="detail-map-modal">
+    <div class="dm-head">
+      <div class="dm-title-group">
+        <h2 id="dm-title" data-i18n="dmTitle">🗺 Detaljkarta</h2>
+        <span id="dm-coords" class="dm-coords"></span>
+      </div>
+      <div class="dm-controls">
+        <div class="dm-layers" role="group">
+          <button type="button" class="dm-layer-btn active" data-dmlayer="osm" data-i18n="dmLayerOsm">🛣 Vägar (OSM)</button>
+          <button type="button" class="dm-layer-btn" data-dmlayer="topo" data-i18n="dmLayerTopo">⛰ Berg &amp; floder (Topo)</button>
+          <button type="button" class="dm-layer-btn" data-dmlayer="dark" data-i18n="dmLayerDark">🌙 Mörk</button>
+        </div>
+        <button type="button" class="guide-close" id="btn-dm-close" aria-label="Stäng">✕</button>
+      </div>
+    </div>
+    <div class="dm-canvas-wrap">
+      <div id="detail-leaflet-map"></div>
+      <div class="dm-status" id="dm-status"></div>
+    </div>
+  </div>
 </div>
 
 <!-- Guide & Explanations Modal -->
@@ -2528,6 +2797,7 @@
       compassNoSensor: 'Ingen kompasssensor tillgänglig på enheten.',
       compassReset: 'Rotation återställd mot Polaris (0° N)',
       cpTitle: '🧭 Kompass', cpModeTrue: 'Geografisk (N)', cpModeMag: 'Magnetisk (M)', cpDeclLabel: 'Missvisning (deklination)', cpAuto: 'Auto', cpManual: 'Manuell', cpLiveBtn: '📡 Live-kompass', cpLiveStop: '⏹ Stoppa Live', cpResetTrue: '✦ Nollställ till geografisk norr', cpCalib: 'ℹ Rör mobilen i en åtta (∞) om riktningen driver.', cpNoPlace: 'Ingen plats', tipCompassBtn: 'Öppna kompass (Geografisk / Magnetisk norr)',
+      btnDetailMap: '🗺 Detaljkarta', dmTitle: '🗺 Detaljkarta', dmLayerOsm: '🛣 Vägar (OSM)', dmLayerTopo: '⛰ Berg & floder (Topo)', dmLayerDark: '🌙 Mörk', dmLoading: 'Laddar detaljkarta…', dmError: 'Kunde inte ladda kartbiblioteket (kontrollera internetanslutning).', dmBackToDisc: 'Tillbaka till polarskiva', dmZoomHint: 'Zooma djupare eller klicka för vägar, berg & floder',
       ecSafe: '🐉 Drakvisare aktiv', ecSeason: '⚠ Förmörkelsesäsong',
       ecSolar: '☀ Solförmörkelse nära!', ecLunar: '☾ Månförmörkelse nära!',
       ecLabelSun: 'Sol–knut', ecLabelMoon: 'Måne–knut',
@@ -2639,6 +2909,7 @@
       compassNoSensor: 'No compass sensor available on this device.',
       compassReset: 'Rotation reset toward Polaris (0° N)',
       cpTitle: '🧭 Compass', cpModeTrue: 'True North (N)', cpModeMag: 'Magnetic (M)', cpDeclLabel: 'Declination (offset)', cpAuto: 'Auto', cpManual: 'Manual', cpLiveBtn: '📡 Live Compass', cpLiveStop: '⏹ Stop Live', cpResetTrue: '✦ Reset to True North', cpCalib: 'ℹ Move your phone in a figure-8 (∞) if heading drifts.', cpNoPlace: 'No location', tipCompassBtn: 'Open Compass (True / Magnetic North)',
+      btnDetailMap: '🗺 Detail Map', dmTitle: '🗺 Detail Map', dmLayerOsm: '🛣 Roads (OSM)', dmLayerTopo: '⛰ Topo (Mountains & Rivers)', dmLayerDark: '🌙 Dark', dmLoading: 'Loading detail map…', dmError: 'Could not load map library (check internet connection).', dmBackToDisc: 'Back to Polar Disc', dmZoomHint: 'Zoom further or click for roads, mountains & rivers',
       ecSafe: '🐉 Dragon Hand active', ecSeason: '⚠ Eclipse season',
       ecSolar: '☀ Solar eclipse near!', ecLunar: '☾ Lunar eclipse near!',
       ecLabelSun: 'Sun–node', ecLabelMoon: 'Moon–node',
@@ -2750,6 +3021,7 @@
       compassNoSensor: 'Kein Kompasssensor auf diesem Gerät verfügbar.',
       compassReset: 'Drehung auf Polaris zurückgesetzt (0° N)',
       cpTitle: '🧭 Kompass', cpModeTrue: 'Geografisch (N)', cpModeMag: 'Magnetisch (M)', cpDeclLabel: 'Deklination (Missweisung)', cpAuto: 'Auto', cpManual: 'Manuell', cpLiveBtn: '📡 Live-Kompass', cpLiveStop: '⏹ Live stoppen', cpResetTrue: '✦ Auf geografisch Nord setzen', cpCalib: 'ℹ Gerät in einer Acht (∞) bewegen, falls die Richtung driftet.', cpNoPlace: 'Kein Ort', tipCompassBtn: 'Kompass öffnen (Geografisch / Magnetisch)',
+      btnDetailMap: '🗺 Detailkarte', dmTitle: '🗺 Detailkarte', dmLayerOsm: '🛣 Straßen (OSM)', dmLayerTopo: '⛰ Berge & Flüsse (Topo)', dmLayerDark: '🌙 Dunkel', dmLoading: 'Detailkarte wird geladen…', dmError: 'Kartenbibliothek konnte nicht geladen werden.', dmBackToDisc: 'Zurück zur Polarkarte', dmZoomHint: 'Weiter zoomen oder klicken für Straßen, Berge & Flüsse',
       ecSafe: '🐉 Drachenzeiger aktiv', ecSeason: '⚠ Finsternis-Saison',
       ecSolar: '☀ Sonnenfinsternis nahe!', ecLunar: '☾ Mondfinsternis nahe!',
       ecLabelSun: 'Sonne–Knoten', ecLabelMoon: 'Mond–Knoten',
@@ -2861,6 +3133,7 @@
       compassNoSensor: 'No hay sensor de brújula disponible.',
       compassReset: 'Rotación restablecida hacia Polaris (0° N)',
       cpTitle: '🧭 Brújula', cpModeTrue: 'Geográfico (N)', cpModeMag: 'Magnético (M)', cpDeclLabel: 'Declinación magnética', cpAuto: 'Auto', cpManual: 'Manual', cpLiveBtn: '📡 Brújula en vivo', cpLiveStop: '⏹ Detener', cpResetTrue: '✦ Restablecer a norte geográfico', cpCalib: 'ℹ Mueve el móvil en forma de 8 (∞) si la dirección deriva.', cpNoPlace: 'Sin lugar', tipCompassBtn: 'Abrir brújula (Norte geográfico / magnético)',
+      btnDetailMap: '🗺 Mapa detallado', dmTitle: '🗺 Mapa detallado', dmLayerOsm: '🛣 Carreteras (OSM)', dmLayerTopo: '⛰ Montañas y ríos (Topo)', dmLayerDark: '🌙 Oscuro', dmLoading: 'Cargando mapa detallado…', dmError: 'No se pudo cargar la biblioteca de mapas.', dmBackToDisc: 'Volver al disco polar', dmZoomHint: 'Acerca más o haz clic para ver carreteras, montañas y ríos',
       ecSafe: '🐉 Dragón activo', ecSeason: '⚠ Temporada de eclipses',
       ecSolar: '☀ ¡Eclipse solar cercano!', ecLunar: '☾ ¡Eclipse lunar cercano!',
       ecLabelSun: 'Sol–nodo', ecLabelMoon: 'Luna–nodo',
@@ -2972,6 +3245,7 @@
       compassNoSensor: 'Aucun capteur de boussole disponible.',
       compassReset: 'Rotation réinitialisée vers Polaris (0° N)',
       cpTitle: '🧭 Boussole', cpModeTrue: 'Vrai Nord (N)', cpModeMag: 'Magnétique (M)', cpDeclLabel: 'Déclinaison magnétique', cpAuto: 'Auto', cpManual: 'Manuel', cpLiveBtn: '📡 Boussole en direct', cpLiveStop: '⏹ Arrêter', cpResetTrue: '✦ Réinitialiser au vrai Nord', cpCalib: 'ℹ Déplacez le téléphone en 8 (∞) si le cap dérive.', cpNoPlace: 'Aucun lieu', tipCompassBtn: 'Ouvrir la boussole (Nord géographique / magnétique)',
+      btnDetailMap: '🗺 Carte détaillée', dmTitle: '🗺 Carte détaillée', dmLayerOsm: '🛣 Routes (OSM)', dmLayerTopo: '⛰ Relief & rivières (Topo)', dmLayerDark: '🌙 Sombre', dmLoading: 'Chargement de la carte…', dmError: 'Impossible de charger la bibliothèque cartographique.', dmBackToDisc: 'Retour au disque polaire', dmZoomHint: 'Zoomez ou cliquez pour routes, montagnes et rivières',
       ecSafe: '🐉 Dragon actif', ecSeason: '⚠ Saison d’éclipses',
       ecSolar: '☀ Éclipse solaire proche !', ecLunar: '☾ Éclipse lunaire proche !',
       ecLabelSun: 'Soleil–nœud', ecLabelMoon: 'Lune–nœud',
@@ -3083,6 +3357,7 @@
       compassNoSensor: 'Na tomto zařízení není dostupný kompas.',
       compassReset: 'Natočení obnoveno k Polárce (0° S)',
       cpTitle: '🧭 Kompas', cpModeTrue: 'Geografický (N)', cpModeMag: 'Magnetický (M)', cpDeclLabel: 'Magnetická deklinace', cpAuto: 'Auto', cpManual: 'Ruční', cpLiveBtn: '📡 Živý kompas', cpLiveStop: '⏹ Zastavit', cpResetTrue: '✦ Obnovit na geografický sever', cpCalib: 'ℹ Pokud se směr odchyluje, opište mobilem osmičku (∞).', cpNoPlace: 'Bez místa', tipCompassBtn: 'Otevřít kompas (Geografický / Magnetický sever)',
+      btnDetailMap: '🗺 Podrobná mapa', dmTitle: '🗺 Podrobná mapa', dmLayerOsm: '🛣 Silnice (OSM)', dmLayerTopo: '⛰ Hory a řeky (Topo)', dmLayerDark: '🌙 Tmavá', dmLoading: 'Načítání podrobné mapy…', dmError: 'Nepodařilo se načíst mapovou knihovnu.', dmBackToDisc: 'Zpět na polární disk', dmZoomHint: 'Přibližte nebo klikněte pro silnice, hory a řeky',
       ecSafe: '🐉 Dračí ručička aktivní', ecSeason: '⚠ Období zatmění',
       ecSolar: '☀ Blízko zatmění Slunce!', ecLunar: '☾ Blízko zatmění Měsíce!',
       ecLabelSun: 'Slunce–uzel', ecLabelMoon: 'Měsíc–uzel',
@@ -5072,8 +5347,9 @@
       updateCompassRoseVisual(rotDeg);
     }
 
-    // Update Pinned/Hovered Marker Card
+    // Update Pinned/Hovered Marker Card & Deep-Zoom Detail Pill
     updateMarkerCard(astro);
+    updateDetailZoomPill(now);
 
     requestAnimationFrame(render);
   }
@@ -5469,9 +5745,15 @@
       const isSel = (state.pinnedSky && state.pinnedSky.obj === c) ||
                     (!state.zenMode && state.hoveredSky && state.hoveredSky.obj === c);
 
+      const zOver = Math.max(0, state.zoom - 1.25);
+      const constLineAlpha = isSel ? 0.85 : Math.max(0.14, 0.34 - zOver * 0.08);
+      const constLabelScale = state.zoom > 1.25 ? 1 / Math.pow(state.zoom / 1.25, 0.88) : 1;
+      const constLabelAlpha = isSel ? 1 : Math.max(0.09, 0.62 - zOver * 0.24);
+      const constFontSize = Math.max(4.5, Math.max(8, R * 0.032) * constLabelScale);
+
       // Constellation connecting lines
-      ctx.strokeStyle = isSel ? 'rgba(248, 222, 139, 0.85)' : 'rgba(155, 208, 255, 0.34)';
-      ctx.lineWidth = isSel ? 1.5 : 0.9;
+      ctx.strokeStyle = isSel ? 'rgba(248, 222, 139, 0.85)' : `rgba(155, 208, 255, ${constLineAlpha.toFixed(3)})`;
+      ctx.lineWidth = isSel ? 1.5 : Math.max(0.45, 0.9 * constLabelScale);
       ctx.setLineDash(isSel ? [4, 2] : [3, 3]);
       for (const [i, j] of c.lines) {
         ctx.beginPath();
@@ -5488,7 +5770,7 @@
         cx += pt.x;
         cy += pt.y;
         screenPts.push(toScreen2D(pt.x, pt.y));
-        ctx.fillStyle = isSel ? '#fff4cc' : '#e8f4ff';
+        ctx.fillStyle = isSel ? '#fff4cc' : `rgba(232, 244, 255, ${Math.max(0.45, 1 - zOver * 0.14).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, isSel ? (pt.label ? 3.2 : 2.3) : (pt.label ? 2.5 : 1.7), 0, Math.PI * 2);
         ctx.fill();
@@ -5498,14 +5780,14 @@
       const sc = toScreen2D(cx, cy);
       screenSkyTargets.push({ kind: 'constellation', obj: c, idx, sx: sc.x, sy: sc.y, pts: screenPts });
 
-      // Constellation label (always upright in screen space & localized)
+      // Constellation label (always upright in screen space, scaled & faded on deep zoom so cities stay clear)
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(-(astro.siderealAngle + state.rot));
-      ctx.fillStyle = isSel ? '#fff0b3' : 'rgba(175, 218, 255, 0.62)';
-      ctx.font = `${isSel ? 700 : 500} ${Math.max(8, R * 0.032)}px "Cinzel", Georgia, serif`;
+      ctx.fillStyle = isSel ? '#fff0b3' : `rgba(175, 218, 255, ${constLabelAlpha.toFixed(3)})`;
+      ctx.font = `${isSel ? 700 : 500} ${constFontSize.toFixed(2)}px "Cinzel", Georgia, serif`;
       ctx.textAlign = 'center';
-      ctx.fillText(constNames[idx] || c.name, 0, -8);
+      ctx.fillText(constNames[idx] || c.name, 0, -8 * constLabelScale);
       ctx.restore();
     });
 
@@ -5540,13 +5822,16 @@
       ctx.stroke();
 
       if (state.zoom >= 1.25 || isSel) {
+        const starZoomOver = Math.max(0, state.zoom - 1.25);
+        const starFontSize = Math.max(5.5, Math.max(8, R * 0.028) / Math.pow(Math.max(1, state.zoom), 0.72));
+        const starAlpha = isSel ? 1 : Math.max(0.32, 0.75 - starZoomOver * 0.14);
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(-(astro.siderealAngle + state.rot));
-        ctx.fillStyle = isSel ? '#fff4cc' : 'rgba(235, 242, 255, 0.75)';
-        ctx.font = `${isSel ? 600 : 400} ${Math.max(8, R * 0.028)}px "Inter", sans-serif`;
+        ctx.fillStyle = isSel ? '#fff4cc' : `rgba(235, 242, 255, ${starAlpha.toFixed(3)})`;
+        ctx.font = `${isSel ? 600 : 400} ${starFontSize.toFixed(2)}px "Inter", sans-serif`;
         ctx.textAlign = 'left';
-        ctx.fillText(st.name, isSel ? 10 : 6, 3);
+        ctx.fillText(st.name, isSel ? 10 : 5.5, 3);
         ctx.restore();
       }
     }
@@ -6837,6 +7122,7 @@
   const mcSkyDesc = document.getElementById('mc-sky-desc');
   const mcNote = document.getElementById('mc-note');
   const mcBearings = document.getElementById('mc-bearings');
+  const mcDetailMapBtn = document.getElementById('mc-detail-map-btn');
 
   document.getElementById('mc-close').addEventListener('click', e => {
     e.stopPropagation();
@@ -6863,6 +7149,7 @@
       mcK4.textContent = tr.mcAlt;
       mcSolarBox.style.display = '';
       mcSkyDesc.style.display = 'none';
+      mcDetailMapBtn.style.display = city.polaris ? 'none' : 'block';
       mcNote.textContent = tr.mcNote;
 
       const alt = solarAltitudeDeg(city.lat, city.lon, astro.decl, astro.sunLon);
@@ -6934,6 +7221,7 @@
       mcBearings.style.display = 'none';
       mcBearings.innerHTML = '';
       mcSkyDesc.style.display = 'block';
+      mcDetailMapBtn.style.display = 'none';
       mcNote.textContent = tr.mcSkyNote;
       const badge = document.getElementById('mc-badge');
       badge.className = 'mc-badge sky';
@@ -7209,9 +7497,264 @@
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
 
+  // --- Inverse Polar Disc Projection & Lazy-Loaded Leaflet Detail Map ---
+  const detailZoomPill = document.getElementById('detail-zoom-pill');
+  const detailZoomLoc = document.getElementById('detail-zoom-loc');
+  const detailMapBackdrop = document.getElementById('detail-map-backdrop');
+  const dmTitle = document.getElementById('dm-title');
+  const dmCoords = document.getElementById('dm-coords');
+  const dmStatus = document.getElementById('dm-status');
+  const btnDmClose = document.getElementById('btn-dm-close');
+  let detailMap = null;
+  let detailTileLayers = null;
+  let detailActiveLayerKey = 'osm';
+  let detailTargetMarker = null;
+  let detailCitiesGroup = null;
+  let detailMapOpen = false;
+  let detailOpenedByAutoZoom = false;
+  let detailAutoCooldownUntil = 0;
+  let detailOverscrollTicks = 0;
+  let lastDetailPillTick = 0;
+  let leafletLoadPromise = null;
+
+  function getViewportCenterLatLon(R) {
+    const cosR = Math.cos(state.rot);
+    const sinR = Math.sin(state.rot);
+    const cosTilt = Math.max(0.2, Math.cos(getTiltAngle()));
+    const rx = -state.x / state.zoom;
+    const ry = -state.y / (state.zoom * cosTilt);
+    const wx = rx * cosR + ry * sinR;
+    const wy = -rx * sinR + ry * cosR;
+    const r = Math.min(R * 0.96, Math.hypot(wx, wy));
+    const lat = Math.max(-82, Math.min(84, 90 - (r / R) * 180));
+    const theta = Math.atan2(wy, wx);
+    const lon = ((90 - theta * 180 / Math.PI) + 540) % 360 - 180;
+    return { lat, lon };
+  }
+
+  function getDetailMapTarget(explicitCity = null) {
+    if (explicitCity && !explicitCity.polaris) {
+      const lbl = getPlaceLabel(explicitCity);
+      return { lat: explicitCity.lat, lon: explicitCity.lon, name: lbl.name, sub: lbl.sub, zoom: 12 };
+    }
+    if (Math.hypot(state.x, state.y) > 18) {
+      const center = getViewportCenterLatLon(BASE_R);
+      const pool = [...CITIES, ...ANCIENT_SITES];
+      if (state.userLocation) pool.push(state.userLocation);
+      let best = null, bestDist = 2.6;
+      for (const c of pool) {
+        if (c.polaris) continue;
+        const dLon = ((c.lon - center.lon + 540) % 360) - 180;
+        const d = Math.hypot(c.lat - center.lat, dLon * Math.cos(center.lat * Math.PI / 180));
+        if (d < bestDist) { bestDist = d; best = c; }
+      }
+      if (best) {
+        const lbl = getPlaceLabel(best);
+        return { lat: best.lat, lon: best.lon, name: lbl.name, sub: lbl.sub, zoom: 11 };
+      }
+      return { lat: center.lat, lon: center.lon, name: formatLonLat(center.lat, center.lon), sub: t().dmTitle, zoom: 9 };
+    }
+    if (state.pinnedCity && !state.pinnedCity.polaris) {
+      const lbl = getPlaceLabel(state.pinnedCity);
+      return { lat: state.pinnedCity.lat, lon: state.pinnedCity.lon, name: lbl.name, sub: lbl.sub, zoom: 12 };
+    }
+    if (state.userLocation) {
+      const lbl = getPlaceLabel(state.userLocation);
+      return { lat: state.userLocation.lat, lon: state.userLocation.lon, name: lbl.name, sub: lbl.sub, zoom: 12 };
+    }
+    return { lat: 78.22, lon: 15.63, name: formatLonLat(78.22, 15.63), sub: 'Svalbard', zoom: 6 };
+  }
+
+  function updateDetailZoomPill(now) {
+    if (now - lastDetailPillTick < 180) return;
+    lastDetailPillTick = now;
+    const show = state.zoom >= 2.8 && !state.zenMode && !detailMapOpen;
+    detailZoomPill.classList.toggle('visible', show);
+    if (show) {
+      const tgt = getDetailMapTarget(null);
+      detailZoomLoc.textContent = tgt.name;
+      detailZoomPill.title = t().dmZoomHint;
+    }
+  }
+
+  function loadStylesheet(href) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`link[href="${href}"]`)) { resolve(); return; }
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.onload = () => resolve();
+      link.onerror = () => reject(new Error('CSS failed'));
+      document.head.appendChild(link);
+    });
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+      const sc = document.createElement('script');
+      sc.src = src;
+      sc.async = true;
+      sc.onload = () => resolve();
+      sc.onerror = () => reject(new Error('JS failed'));
+      document.head.appendChild(sc);
+    });
+  }
+
+  function ensureLeafletLoaded() {
+    if (typeof window.L !== 'undefined') return Promise.resolve(window.L);
+    if (leafletLoadPromise) return leafletLoadPromise;
+    const cdns = [
+      { css: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', js: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js' },
+      { css: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css', js: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js' }
+    ];
+    leafletLoadPromise = (async () => {
+      for (const cdn of cdns) {
+        try {
+          await loadStylesheet(cdn.css);
+          await loadScript(cdn.js);
+          if (typeof window.L !== 'undefined') return window.L;
+        } catch {
+          // try fallback CDN
+        }
+      }
+      leafletLoadPromise = null;
+      throw new Error('Leaflet unavailable');
+    })();
+    return leafletLoadPromise;
+  }
+
+  function setDetailMapLayer(key) {
+    if (!detailMap || !detailTileLayers || !detailTileLayers[key]) return;
+    if (detailTileLayers[detailActiveLayerKey] && detailMap.hasLayer(detailTileLayers[detailActiveLayerKey])) {
+      detailMap.removeLayer(detailTileLayers[detailActiveLayerKey]);
+    }
+    detailActiveLayerKey = key;
+    detailTileLayers[key].addTo(detailMap);
+    document.querySelectorAll('.dm-layer-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.dmlayer === key);
+    });
+  }
+
+  function refreshDetailCities() {
+    if (!detailMap || !detailCitiesGroup || typeof window.L === 'undefined') return;
+    detailCitiesGroup.clearLayers();
+    const pool = [...CITIES, ...ANCIENT_SITES];
+    if (state.userLocation) pool.push(state.userLocation);
+    for (const c of pool) {
+      if (c.polaris) continue;
+      const lbl = getPlaceLabel(c);
+      const color = c.isUserLocation ? '#66e3ff' : (c.ancient ? '#f5d77f' : '#e5be5a');
+      window.L.circleMarker([c.lat, c.lon], {
+        radius: c.featured || c.isUserLocation ? 5 : 3.5,
+        color: '#0b0f1b',
+        weight: 1.5,
+        fillColor: color,
+        fillOpacity: 0.9
+      }).bindTooltip(lbl.name, { direction: 'top', offset: [0, -4] }).addTo(detailCitiesGroup);
+    }
+  }
+
+  async function openDetailMap(explicitCity = null, fromAutoZoom = false) {
+    const target = getDetailMapTarget(explicitCity);
+    detailMapOpen = true;
+    detailOpenedByAutoZoom = fromAutoZoom;
+    detailOverscrollTicks = 0;
+    detailZoomPill.classList.remove('visible');
+    detailMapBackdrop.classList.add('open');
+    dmTitle.textContent = `🗺 ${target.name}`;
+    dmCoords.textContent = formatLonLat(target.lat, target.lon);
+    dmStatus.textContent = t().dmLoading;
+    dmStatus.classList.add('visible');
+
+    try {
+      const L = await ensureLeafletLoaded();
+      dmStatus.classList.remove('visible');
+      if (!detailMap) {
+        detailMap = L.map('detail-leaflet-map', {
+          zoomControl: true,
+          attributionControl: true
+        }).setView([target.lat, target.lon], target.zoom);
+
+        detailTileLayers = {
+          osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+          }),
+          topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+            maxZoom: 17,
+            attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)'
+          }),
+          dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            subdomains: 'abcd',
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+          })
+        };
+        detailTileLayers[detailActiveLayerKey].addTo(detailMap);
+        detailCitiesGroup = L.layerGroup().addTo(detailMap);
+      } else {
+        detailMap.setView([target.lat, target.lon], target.zoom, { animate: false });
+      }
+
+      refreshDetailCities();
+      if (detailTargetMarker) detailMap.removeLayer(detailTargetMarker);
+      const pinIcon = L.divIcon({
+        className: '',
+        html: '<div class="dm-orloj-pin"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+      });
+      detailTargetMarker = L.marker([target.lat, target.lon], { icon: pinIcon })
+        .addTo(detailMap)
+        .bindPopup(`<strong>${target.name}</strong><br><span style="font-size:11px;opacity:.8">${formatLonLat(target.lat, target.lon)}</span>`)
+        .openPopup();
+
+      setTimeout(() => { if (detailMap) detailMap.invalidateSize(); }, 60);
+    } catch {
+      dmStatus.textContent = t().dmError;
+      dmStatus.classList.add('visible');
+    }
+  }
+
+  function closeDetailMap() {
+    if (!detailMapOpen) return;
+    detailMapOpen = false;
+    detailMapBackdrop.classList.remove('open');
+    detailOverscrollTicks = 0;
+    if (detailOpenedByAutoZoom) {
+      detailAutoCooldownUntil = Date.now() + 1600;
+      state.targetZoom = Math.min(state.targetZoom, 4.25);
+      detailOpenedByAutoZoom = false;
+    }
+    lastDetailPillTick = 0;
+  }
+
+  mcDetailMapBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    openDetailMap(state.pinnedCity || state.hoveredCity, false);
+  });
+  detailZoomPill.addEventListener('click', () => openDetailMap(null, false));
+  btnDmClose.addEventListener('click', closeDetailMap);
+  detailMapBackdrop.addEventListener('click', e => {
+    if (e.target === detailMapBackdrop) closeDetailMap();
+  });
+  document.querySelectorAll('.dm-layer-btn').forEach(btn => {
+    btn.addEventListener('click', () => setDetailMapLayer(btn.dataset.dmlayer));
+  });
+
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
     const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+    if (e.deltaY < 0 && state.targetZoom >= 4.78 && state.zoom >= 4.45 && !detailMapOpen && Date.now() > detailAutoCooldownUntil) {
+      detailOverscrollTicks++;
+      if (detailOverscrollTicks >= 2) {
+        openDetailMap(null, true);
+        return;
+      }
+    } else if (e.deltaY > 0) {
+      detailOverscrollTicks = 0;
+    }
     state.targetZoom = Math.max(0.45, Math.min(4.8, state.targetZoom * factor));
     scheduleURLSync();
   }, { passive: false });
@@ -7512,6 +8055,10 @@
   updateCompassUI();
   document.getElementById('btn-reset').addEventListener('click', resetView);
   document.getElementById('btn-zoom-in').addEventListener('click', () => {
+    if (state.targetZoom >= 4.78 && !detailMapOpen) {
+      openDetailMap(null, true);
+      return;
+    }
     state.targetZoom = Math.min(4.8, state.targetZoom * 1.25);
     scheduleURLSync();
   });
@@ -7980,6 +8527,10 @@
   });
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (detailMapOpen) {
+        closeDetailMap();
+        return;
+      }
       if (state.zenMode) setZenMode(false);
       else if (state.pinnedCity || state.pinnedSky) {
         state.pinnedCity = null;
